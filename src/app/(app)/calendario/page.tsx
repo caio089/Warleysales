@@ -28,6 +28,16 @@ interface AppointmentRow {
   description: string;
   starts_at: string;
   ends_at: string;
+  root_id: string | null;
+  parent_id: string | null;
+  source_type: string | null;
+  source_id: string | null;
+  source_href: string | null;
+  event_type: AgendaEvent["type"];
+  status: NonNullable<AgendaEvent["status"]>;
+  outcome: string | null;
+  reschedule_reason: string | null;
+  completed_at: string | null;
 }
 
 async function Content({ searchParams }: { searchParams: Promise<Query> }) {
@@ -36,7 +46,7 @@ async function Content({ searchParams }: { searchParams: Promise<Query> }) {
     const db = await createSessionClient();
     const appointments: AppointmentRow[] = [];
     for (let from = 0; ; from += 500) {
-      const response = await db.from("calendar_appointments").select("id,council_id,created_by,title,description,starts_at,ends_at")
+      const response = await db.from("calendar_appointments").select("id,council_id,created_by,title,description,starts_at,ends_at,root_id,parent_id,source_type,source_id,source_href,event_type,status,outcome,reschedule_reason,completed_at")
         .order("id").range(from, from + 499).returns<AppointmentRow[]>();
       if (response.error) return fail("INTERNAL", "Não foi possível consultar os compromissos do calendário.");
       appointments.push(...response.data);
@@ -60,6 +70,9 @@ async function Content({ searchParams }: { searchParams: Promise<Query> }) {
     ).map((p) => ({ councilId: c.value, value: p.id, label: p.fullName || p.id }))))).flat();
     const processesById = new Map(processes.data.map(({ process }) => [process.id, process]));
     const requestsById = new Map(requests.data.map((request) => [request.id, request]));
+    const persistedSourceKeys = new Set(appointments
+      .filter((appointment) => appointment.source_type && appointment.source_id)
+      .map((appointment) => `${appointment.source_type}:${appointment.source_id}`));
     const marks = calendarMarks(requests.data.map((request) => ({
       id: request.id, councilId: request.councilId, title: request.title,
       estimatedValue: request.estimatedValue, notes: request.events.map((event) => event.note),
@@ -71,14 +84,25 @@ async function Content({ searchParams }: { searchParams: Promise<Query> }) {
       const process = request?.processId ? processesById.get(request.processId) : undefined;
       mark.href = process ? `/solicitacoes/processos/${process.id}` : `/solicitacoes/${mark.requestId}`;
       if (process) mark.processNumber = process.number;
-      if (mark.day) events.push({ id: `plan:${mark.id}`, type: "processo", councilId: mark.councilId,
-        title: mark.title, day: mark.day, href: mark.href, description: mark.detail, personId: process?.responsibleId ?? undefined });
-      else monthPlans.push({ id: mark.id, month: `${mark.year}-${String(mark.month + 1).padStart(2, "0")}`,
-        councilId: mark.councilId, title: mark.title, href: mark.href, personId: process?.responsibleId ?? undefined });
+      if (mark.day) {
+        if (!persistedSourceKeys.has(`pca:${mark.id}`)) events.push({
+          id: `plan:${mark.id}`, type: "processo", councilId: mark.councilId,
+          title: mark.title, day: mark.day, href: mark.href, description: mark.detail,
+          personId: process?.responsibleId ?? undefined, sourceType: "pca", sourceId: mark.id,
+          chainId: `pca:${mark.id}`, status: "agendado",
+          followUpEligible: can(actor, "meeting.manage", mark.councilId),
+        });
+      } else {
+        monthPlans.push({ id: mark.id, month: `${mark.year}-${String(mark.month + 1).padStart(2, "0")}`,
+          councilId: mark.councilId, title: mark.title, href: mark.href, personId: process?.responsibleId ?? undefined });
+      }
     }
-    const addSource = (event: AgendaEvent, origin: string, includeInReport = true) => {
+    const addSource = (event: AgendaEvent, origin: string, sourceType: string, sourceId: string, includeInReport = true) => {
       if (!isValidDateOnly(event.day)) return;
-      events.push(event);
+      if (!persistedSourceKeys.has(`${sourceType}:${sourceId}`)) events.push({
+        ...event, sourceType, sourceId, chainId: `${sourceType}:${sourceId}`, status: "agendado",
+        followUpEligible: can(actor, "meeting.manage", event.councilId),
+      });
       if (includeInReport) {
         const [year, month] = event.day.split("-").map(Number);
         marks.push({ id: event.id, requestId: event.id, councilId: event.councilId, title: event.title,
@@ -94,31 +118,46 @@ async function Content({ searchParams }: { searchParams: Promise<Query> }) {
         personId: meeting.responsibleId ?? undefined,
         personIds: [meeting.createdBy, ...(meeting.participantIds ?? []), ...(meeting.attendance ?? []).map((row) => row.participantId)],
         description: meeting.agenda ?? undefined,
-      }, "Reunião");
+      }, "Reunião", "meeting", meeting.id);
       for (const task of meeting.actionItems) {
         if (task.dueDate) addSource({
           id: `task:${task.id}`, type: "tarefa", councilId: meeting.councilId, title: task.description,
           day: task.dueDate, href, personId: task.responsibleId ?? undefined,
           description: task.done ? "Tarefa concluída." : "Tarefa pendente.",
-        }, "Prazo de tarefa", false);
+        }, "Prazo de tarefa", "meeting_task", task.id, false);
       }
     }
     for (const { contract, terms } of contracts.data) addSource({
       id: `contract:${contract.id}`, type: "contrato", councilId: contract.councilId,
       title: `Contrato ${contract.number}`, description: contract.object, day: terms.endDate, href: `/contratos/${contract.id}`,
-    }, "Vencimento de contrato");
+    }, "Vencimento de contrato", "contract", contract.id);
     for (const { ata, endDate } of atas.data) addSource({
       id: `ata:${ata.id}`, type: "ata", councilId: ata.councilId,
       title: `Ata ${ata.number}`, day: endDate, href: `/atas/${ata.id}`,
-    }, "Vencimento de ata");
+    }, "Vencimento de ata", "ata", ata.id);
+    for (const { process } of processes.data) {
+      if (!process.publicSessionDate) continue;
+      addSource({
+        id: `public-session:${process.id}`, type: "sessao_publica", councilId: process.councilId,
+        title: `Sessão pública · ${process.number}`, description: process.title,
+        day: process.publicSessionDate, href: `/solicitacoes/processos/${process.id}`,
+        personId: process.responsibleId ?? undefined,
+      }, "Sessão pública", "public_session", process.id);
+    }
     for (const appointment of appointments) {
       const start = new Date(appointment.starts_at), end = new Date(appointment.ends_at);
       events.push({
-        id: appointment.id, type: "compromisso", councilId: appointment.council_id,
+        id: appointment.id, appointmentId: appointment.id, type: appointment.event_type, councilId: appointment.council_id,
         title: appointment.title, description: appointment.description, day: toFortalezaDate(start),
         personId: appointment.created_by, time: localTime(start), until: localTime(end),
         startsAt: appointment.starts_at, endsAt: appointment.ends_at,
+        href: appointment.source_href ?? undefined,
+        sourceType: appointment.source_type ?? undefined, sourceId: appointment.source_id ?? undefined,
+        chainId: appointment.root_id ?? appointment.id, status: appointment.status,
+        outcome: appointment.outcome ?? undefined, rescheduleReason: appointment.reschedule_reason ?? undefined,
+        completedAt: appointment.completed_at ?? undefined,
         editable: can(actor, "meeting.manage", appointment.council_id),
+        followUpEligible: appointment.status === "agendado" && can(actor, "meeting.manage", appointment.council_id),
       });
     }
 

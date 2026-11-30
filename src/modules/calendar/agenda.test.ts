@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLocalInstant, period, selectEvents, shiftPeriod } from "./agenda";
+import { eventHistory, parseLocalInstant, period, selectEvents, shiftPeriod } from "./agenda";
 
 describe("agenda do calendário", () => {
   it("usa somente os dias reais do mês selecionado", () => {
@@ -42,5 +42,13 @@ describe("agenda do calendário", () => {
       expect(selectEvents([meeting], "reuniao", id, "a")).toEqual([meeting]);
     }
     expect(selectEvents([meeting], "reuniao", "participante", "b")).toEqual([]);
+  });
+
+  it("mantém a cadeia de reagendamentos em ordem cronológica", () => {
+    const common = { type: "compromisso" as const, councilId: "a", title: "Retorno", chainId: "root" };
+    const later = { ...common, id: "next", day: "2027-01-30", status: "agendado" as const };
+    const original = { ...common, id: "first", day: "2027-01-20", status: "realizado" as const, outcome: "Proposta enviada" };
+    const unrelated = { ...common, id: "other", chainId: "other", day: "2027-01-21" };
+    expect(eventHistory([later, unrelated, original], later).map((event) => event.id)).toEqual(["first", "next"]);
   });
 });

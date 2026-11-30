@@ -2,9 +2,10 @@ import { addDays, addMonths, APP_TIME_ZONE, isValidDateOnly, toFortalezaDate } f
 
 export const categories = {
   reuniao: "Reunião", contrato: "Contrato", ata: "Ata", processo: "Processo",
-  tarefa: "Tarefa", compromisso: "Compromisso",
+  sessao_publica: "Sessão pública", tarefa: "Tarefa", compromisso: "Compromisso",
 } as const;
 export type EventType = keyof typeof categories;
+export type EventStatus = "agendado" | "realizado" | "cancelado";
 export type View = "mes" | "semana" | "dia" | "agenda";
 export interface AgendaEvent {
   id: string;
@@ -19,8 +20,23 @@ export interface AgendaEvent {
   description?: string;
   href?: string;
   editable?: boolean;
+  followUpEligible?: boolean;
+  appointmentId?: string;
+  chainId?: string;
+  sourceType?: string;
+  sourceId?: string;
+  status?: EventStatus;
+  outcome?: string;
+  rescheduleReason?: string;
+  completedAt?: string;
   startsAt?: string;
   endsAt?: string;
+}
+
+export function eventHistory(events: readonly AgendaEvent[], selected: AgendaEvent): AgendaEvent[] {
+  if (!selected.chainId) return [selected];
+  return events.filter((event) => event.chainId === selected.chainId)
+    .sort((a, b) => (a.startsAt ?? a.day).localeCompare(b.startsAt ?? b.day));
 }
 
 export const localTime = (date: Date) => new Intl.DateTimeFormat("pt-BR", {

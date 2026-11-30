@@ -24,7 +24,7 @@ describe("calendário do plano", () => {
   it("marca a conclusão em 2027 e o vencimento no dia informado", () => {
     const marks = calendarMarks([{ id: "req-1", councilId: "org-1", title: "Locação", notes: [note] }]);
     expect(marks).toEqual([
-      expect.objectContaining({ kind: "concluir", year: 2027, month: 9, day: null }),
+      expect.objectContaining({ kind: "concluir", year: 2027, month: 9, day: "2027-10-01" }),
       expect.objectContaining({ kind: "vencimento", day: "2026-10-24", year: 2026, month: 9 }),
     ]);
   });

@@ -102,13 +102,18 @@ export function calendarMarks(sources: readonly CalendarSource[], planYear = PLA
     const year = date?.getUTCFullYear() ?? planYear;
     const months = date ? [date.getUTCMonth()] : plannedMonthIndexes(dossier.plannedMonth);
     for (const month of months) {
+      // Quando o PCA informa somente um mês, o dia 1º funciona como data provisória.
+      // O reagendamento posterior preserva essa ocorrência na trilha do calendário.
+      const provisionalDay = !date && months.length === 1
+        ? `${year}-${String(month + 1).padStart(2, "0")}-01`
+        : null;
       marks.push({
         id: `${source.id}:concluir:${year}-${month}`,
         requestId: source.id,
         councilId: source.councilId,
         title: source.title,
         kind: "concluir",
-        day: date ? plannedDay : null,
+        day: date ? plannedDay : provisionalDay,
         year,
         month,
         detail: dossier.plannedMonth,

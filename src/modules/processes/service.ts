@@ -105,7 +105,8 @@ export class ProcessService {
     if (!saved) return fail("NOT_FOUND", "Processo não encontrado.");
     await this.audit.record({
       actorId: actor.userId, action: "process.public_session_date", entity: "administrative_process",
-      entityId: process.id, councilId: process.councilId, result: "success", details: { publicSessionDate },
+      entityId: process.id, councilId: process.councilId, result: "success",
+      details: { publicSessionDate: { from: process.publicSessionDate ?? null, to: publicSessionDate } },
     });
     return ok(saved);
   }

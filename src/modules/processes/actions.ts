@@ -47,7 +47,10 @@ export async function savePublicSessionDateFormAction(_previous: ActionState, fo
     }),
     "Data da sessão pública atualizada.",
   );
-  if (result.status === "success") revalidatePath(`/solicitacoes/processos/${processId}`);
+  if (result.status === "success") {
+    revalidatePath(`/solicitacoes/processos/${processId}`);
+    revalidatePath("/calendario");
+  }
   return result.status === "success" ? { status: "success", message: result.message } : result;
 }
 

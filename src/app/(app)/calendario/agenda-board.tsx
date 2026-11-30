@@ -8,16 +8,18 @@ import { Input } from "@/components/ui/input";
 import { ActionForm } from "@/shared/ui/forms/action-form";
 import { SelectField, TextAreaField, TextField } from "@/shared/ui/forms/fields";
 import { addDays, formatDateOnly, isValidDateOnly } from "@/shared/lib/time";
-import { categories, localInput, period, selectEvents, shiftPeriod, type AgendaEvent, type EventType, type View } from "@/modules/calendar/agenda";
-import { saveAppointment } from "@/modules/calendar/appointment-actions";
+import { categories, eventHistory, localInput, period, selectEvents, shiftPeriod, type AgendaEvent, type EventType, type View } from "@/modules/calendar/agenda";
+import { saveAppointment, scheduleFollowUp } from "@/modules/calendar/appointment-actions";
 import { cn } from "@/lib/utils";
 
 const views: Record<View, string> = { mes: "Mês", semana: "Semana", dia: "Dia", agenda: "Agenda" };
 const tones: Record<EventType, string> = {
   reuniao: "border-blue-400 bg-blue-500/10", contrato: "border-amber-500 bg-amber-500/10",
   ata: "border-violet-500 bg-violet-500/10", processo: "border-sky-500 bg-sky-500/10",
-  tarefa: "border-emerald-600 bg-emerald-500/10", compromisso: "border-rose-400 bg-rose-500/10",
+  sessao_publica: "border-red-500 bg-red-500/10", tarefa: "border-emerald-600 bg-emerald-500/10",
+  compromisso: "border-rose-400 bg-rose-500/10",
 };
+const statusLabels = { agendado: "Agendado", realizado: "Realizado", cancelado: "Cancelado" } as const;
 const dateLabel = (day: string) => new Intl.DateTimeFormat("pt-BR", {
   timeZone: "UTC", weekday: "short", day: "numeric", month: "short",
 }).format(new Date(day));
@@ -25,7 +27,7 @@ const monthLabel = (day: string) => new Intl.DateTimeFormat("pt-BR", {
   timeZone: "UTC", month: "long", year: "numeric",
 }).format(new Date(day));
 const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
-type FormState = { day: string; time: string; event?: AgendaEvent };
+type FormState = { day: string; time: string };
 type Option = { value: string; label: string };
 type Person = Option & { councilId: string };
 type MonthPlan = {
@@ -45,6 +47,7 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
   const [person, setPerson] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [form, setForm] = useState<FormState | null>(null);
+  const [followUp, setFollowUp] = useState<AgendaEvent | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const editedStart = useRef("");
   const writableCouncils = writable.filter((option) => !council || option.value === council);
@@ -64,23 +67,24 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
     return grouped;
   }, [filtered, first, count]);
   const selected = events.find((event) => event.id === selectedId);
-  const open = Boolean(form || selected);
+  const history = selected ? eventHistory(events, selected) : [];
+  const open = Boolean(form || selected || followUp);
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal();
     if (!open && dialog.current?.open) dialog.current.close();
   }, [open]);
-  const close = () => { setForm(null); setSelectedId(""); };
+  const close = () => { setForm(null); setFollowUp(null); setSelectedId(""); };
   const create = (day: string, time = "09:00") => {
     editedStart.current = "";
     setSelectedId("");
     setForm({ day, time });
   };
-  const show = (event: AgendaEvent) => { setForm(null); setSelectedId(event.id); };
+  const show = (event: AgendaEvent) => { setForm(null); setFollowUp(null); setSelectedId(event.id); };
 
   const eventButton = (event: AgendaEvent, compact = false) => (
     <button key={event.id} type="button" onClick={() => show(event)}
-      className={cn("block w-full min-w-0 rounded-md border-l-4 px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-ring", tones[event.type])}>
-      <span className="block text-xs font-semibold">{event.time ? `${event.time} · ` : ""}{categories[event.type]}</span>
+      className={cn("block w-full min-w-0 rounded-md border-l-4 px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-ring", tones[event.type], event.status && event.status !== "agendado" && "opacity-70")}>
+      <span className="block text-xs font-semibold">{event.time ? `${event.time} · ` : ""}{categories[event.type]}{event.status && event.status !== "agendado" ? ` · ${statusLabels[event.status]}` : ""}</span>
       <span className={cn("block break-words text-sm", compact && "line-clamp-2")}>{event.title}</span>
     </button>
   );
@@ -88,8 +92,13 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
   const agendaDays = days.filter((day) => byDay.has(day));
   const undatedPlans = type && type !== "processo" ? [] : monthPlans.filter((plan) =>
     plan.month === date.slice(0, 7) && (!council || plan.councilId === council) && (!person || plan.personId === person));
-  const formStart = form?.event?.startsAt ? localInput(form.event.startsAt) : form ? `${form.day}T${form.time}` : "";
-  const formEnd = form?.event?.endsAt ? localInput(form.event.endsAt) : form ? localInput(new Date(new Date(`${formStart}:00-03:00`).getTime() + 30 * 60_000).toISOString()) : "";
+  const formStart = form ? `${form.day}T${form.time}` : "";
+  const formEnd = form ? localInput(new Date(new Date(`${formStart}:00-03:00`).getTime() + 30 * 60_000).toISOString()) : "";
+  const previousStart = followUp?.startsAt ?? (followUp ? new Date(`${followUp.day}T${followUp.time ?? "09:00"}:00-03:00`).toISOString() : "");
+  const previousEnd = followUp?.endsAt ?? (previousStart ? new Date(new Date(previousStart).getTime() + 30 * 60_000).toISOString() : "");
+  const nextStart = followUp ? `${addDays(followUp.day, 1)}T${followUp.time ?? "09:00"}` : "";
+  const previousDuration = previousStart && previousEnd ? Math.max(30 * 60_000, new Date(previousEnd).getTime() - new Date(previousStart).getTime()) : 30 * 60_000;
+  const nextEnd = nextStart ? localInput(new Date(new Date(`${nextStart}:00-03:00`).getTime() + previousDuration).toISOString()) : "";
   return (
     <section aria-label="Agenda do calendário" className="mb-8 min-w-0 space-y-4 print:hidden">
       <div className="surface-card space-y-3 p-3 sm:p-4">
@@ -207,16 +216,37 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
       <dialog ref={dialog} onClose={close} aria-labelledby="agenda-dialog-heading"
         className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border bg-popover p-4 text-popover-foreground shadow-xl backdrop:bg-black/40 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="agenda-dialog-heading" className="text-lg font-semibold">{form ? form.event ? "Editar compromisso" : "Novo compromisso" : selected?.title}</h2>
+          <h2 id="agenda-dialog-heading" className="text-lg font-semibold">{followUp ? "Registrar andamento e agendar próximo" : form ? "Novo compromisso" : selected?.title}</h2>
           <Button variant="outline" size="sm" onClick={close}>Fechar</Button>
         </div>
-        {form ? <ActionForm key={form.event?.id ?? formStart} action={saveAppointment} submitLabel="Salvar compromisso" onSuccess={() => { setDate((editedStart.current || formStart).slice(0, 10)); close(); }}
-          hiddenFields={form.event ? { id: form.event.id, councilId: form.event.councilId } : undefined}>
+        {followUp ? <ActionForm key={`follow-up:${followUp.id}`} action={scheduleFollowUp}
+          submitLabel="Registrar e agendar próximo" pendingLabel="Registrando…" resetOnSuccess={false} refreshOnSuccess={false}
+          onSuccess={() => { setDate((editedStart.current || nextStart).slice(0, 10)); close(); }}
+          hiddenFields={{
+            previousId: followUp.appointmentId ?? "", councilId: followUp.councilId,
+            title: followUp.title, description: followUp.description ?? "", eventType: followUp.type,
+            sourceType: followUp.sourceType ?? "", sourceId: followUp.sourceId ?? "", sourceHref: followUp.href ?? "",
+            previousStart, previousEnd,
+          }}>
           {(errors) => <>
-            {form.event ? <p className="text-sm">{councils.find((c) => c.value === form.event!.councilId)?.label}</p>
-              : <SelectField name="councilId" label="Órgão" required options={writableCouncils} defaultValue={council || (writableCouncils.length === 1 ? writableCouncils[0].value : "")} errors={errors.councilId} />}
-            <TextField name="title" label="Título" required defaultValue={form.event?.title} errors={errors.title} />
-            <TextAreaField name="description" label="Descrição" defaultValue={form.event?.description} errors={errors.description} />
+            <p className="rounded-lg border bg-muted/40 p-3 text-sm">
+              A ocorrência de {formatDateOnly(followUp.day)} será preservada no histórico. Uma nova ocorrência será criada para o próximo acompanhamento.
+            </p>
+            <TextAreaField name="outcome" label="O que aconteceu nesta etapa?" required
+              placeholder="Ex.: proposta enviada; órgão informou que continua em análise." errors={errors.outcome} />
+            <TextAreaField name="reason" label="Motivo ou objetivo do próximo acompanhamento" required
+              placeholder="Ex.: cobrar retorno do órgão e confirmar a análise da proposta." errors={errors.reason} />
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+              <TextField name="nextStart" label="Próximo acompanhamento" type="datetime-local" required defaultValue={nextStart}
+                onChange={(event) => { editedStart.current = event.target.value; }} errors={errors.nextStart} />
+              <TextField name="nextEnd" label="Término previsto" type="datetime-local" required defaultValue={nextEnd} errors={errors.nextEnd} />
+            </div>
+          </>}
+        </ActionForm> : form ? <ActionForm key={formStart} action={saveAppointment} submitLabel="Salvar compromisso" onSuccess={() => { setDate((editedStart.current || formStart).slice(0, 10)); close(); }}>
+          {(errors) => <>
+            <SelectField name="councilId" label="Órgão" required options={writableCouncils} defaultValue={council || (writableCouncils.length === 1 ? writableCouncils[0].value : "")} errors={errors.councilId} />
+            <TextField name="title" label="Título" required errors={errors.title} />
+            <TextAreaField name="description" label="Descrição" errors={errors.description} />
             <div className="grid min-w-0 gap-3 sm:grid-cols-2">
               <TextField name="start" label="Início (Fortaleza)" type="datetime-local" required defaultValue={formStart} onChange={(e) => { editedStart.current = e.target.value; }} errors={errors.start} />
               <TextField name="end" label="Término (Fortaleza)" type="datetime-local" required defaultValue={formEnd} errors={errors.end} />
@@ -230,7 +260,19 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
           {selected.href && <Link className={buttonVariants({ variant: "outline" })} href={selected.href} onClick={(event) => {
             if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.current?.close();
           }}>Abrir registro original</Link>}
-          {selected.editable && <Button onClick={() => { editedStart.current = ""; setForm({ day: selected.day, time: selected.time ?? "09:00", event: selected }); }}>Editar ou reagendar</Button>}
+          {history.length > 1 || history.some((entry) => entry.outcome) ? <section className="space-y-2 border-t pt-3" aria-label="Histórico de acompanhamentos">
+            <h3 className="font-semibold">Histórico de acompanhamentos</h3>
+            <ol className="space-y-3">
+              {history.map((entry) => <li key={entry.id} className="rounded-lg border p-3">
+                <p className="font-medium">{formatDateOnly(entry.day)}{entry.time ? ` às ${entry.time}` : ""} · {statusLabels[entry.status ?? "agendado"]}</p>
+                {entry.outcome && <p className="mt-1 whitespace-pre-wrap">{entry.outcome}</p>}
+                {entry.rescheduleReason && <p className="mt-1 text-muted-foreground">Próximo passo: {entry.rescheduleReason}</p>}
+              </li>)}
+            </ol>
+          </section> : null}
+          {selected.followUpEligible && <Button onClick={() => { editedStart.current = ""; setFollowUp(selected); setSelectedId(""); }}>
+            Registrar andamento e agendar próximo
+          </Button>}
         </div>}
       </dialog>
     </section>

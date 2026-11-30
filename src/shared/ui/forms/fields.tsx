@@ -90,10 +90,10 @@ export function SelectField({
   );
 }
 
-export function TextAreaField({ name, label, errors, hint, required, defaultValue }: BaseFieldProps & { defaultValue?: string }) {
+export function TextAreaField({ name, label, errors, hint, required, defaultValue, placeholder }: BaseFieldProps & { defaultValue?: string; placeholder?: string }) {
   return (
     <FormField label={label} errors={errors} hint={hint} required={required}>
-      {(p) => <TextareaControl {...p} name={name} required={required} defaultValue={defaultValue} />}
+      {(p) => <TextareaControl {...p} name={name} required={required} defaultValue={defaultValue} placeholder={placeholder} />}
     </FormField>
   );
 }
