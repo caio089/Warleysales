@@ -3528,9 +3528,9 @@
     "semantic_hash": ""
   },
   "src/app/(app)/calendario/agenda-board.tsx": {
-    "mtime": 1796053366.837288,
-    "seen": 1796055011.21746,
-    "ast_hash": "167a5d1ca41beb4ce8eb1a1a7a5de706",
+    "mtime": 1796145113.4227138,
+    "seen": 1796145147.1179252,
+    "ast_hash": "1d9c80606064fa95a9e65ff01ef17319",
     "semantic_hash": ""
   },
   "src/modules/calendar/agenda.test.ts": {
@@ -3735,6 +3735,12 @@
     "mtime": 1796055059.4957292,
     "seen": 1796055241.0825942,
     "ast_hash": "d6ddcb8b9957dbccbe36649da7f2acee",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/calendario/agenda-board.test.tsx": {
+    "mtime": 1796145139.681845,
+    "seen": 1796145147.117923,
+    "ast_hash": "87c12e16f022954b0b7180c95b029a49",
     "semantic_hash": ""
   },
   "package-lock.json": {

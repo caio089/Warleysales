@@ -16,7 +16,7 @@ const views: Record<View, string> = { mes: "Mês", semana: "Semana", dia: "Dia",
 const tones: Record<EventType, string> = {
   reuniao: "border-blue-400 bg-blue-500/10", contrato: "border-amber-500 bg-amber-500/10",
   ata: "border-violet-500 bg-violet-500/10", processo: "border-sky-500 bg-sky-500/10",
-  sessao_publica: "border-red-500 bg-red-500/10", tarefa: "border-emerald-600 bg-emerald-500/10",
+  sessao_publica: "border-red-600 bg-red-500/20 text-red-950 ring-1 ring-red-500/40 dark:text-red-100", tarefa: "border-emerald-600 bg-emerald-500/10",
   compromisso: "border-rose-400 bg-rose-500/10",
 };
 const statusLabels = { agendado: "Agendado", realizado: "Realizado", cancelado: "Cancelado" } as const;
