@@ -81,11 +81,11 @@ export type RejectFormalizationInput = z.infer<typeof rejectFormalizationSchema>
 
 /**
  * Calcula a economia gerada em valor absoluto e percentual.
- * Economia = Valor Estimado − Valor Contratado.
+ * Economia = max(Valor Estimado − Valor Contratado, 0).
  * Percentual = (Economia / Estimado) * 100, arredondado a 2 casas.
  */
 export function calculateSavings(estimated: number, contracted: number): { savingsValue: number; savingsPercent: number } {
-  const savingsValue = Math.round((estimated - contracted) * 100) / 100;
+  const savingsValue = Math.max(0, Math.round((estimated - contracted) * 100) / 100);
   const savingsPercent = estimated > 0 ? Math.round(((savingsValue / estimated) * 100) * 100) / 100 : 0;
   return { savingsValue, savingsPercent };
 }

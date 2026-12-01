@@ -26,10 +26,10 @@ describe("Formalização — cálculo de economia (calculateSavings)", () => {
     expect(res.savingsPercent).toBe(0);
   });
 
-  it("calcula valor negativo quando contratado > estimado (estouro)", () => {
+  it("zera a economia quando contratado > estimado", () => {
     const res = calculateSavings(100, 120);
-    expect(res.savingsValue).toBe(-20);
-    expect(res.savingsPercent).toBe(-20);
+    expect(res.savingsValue).toBe(0);
+    expect(res.savingsPercent).toBe(0);
   });
 
   it("calcula zero de economia quando contratado == estimado", () => {

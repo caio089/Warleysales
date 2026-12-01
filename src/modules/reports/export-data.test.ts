@@ -11,6 +11,8 @@ describe("dados oficiais de exportação", () => {
   it("calcula a economia a partir do conjunto filtrado de formalizações", () => {
     const item = { estimatedValue: 1000, contractedValue: 800 } as ProcessFormalization;
     expect(savingsForExport([item])).toMatchObject({ totalEstimated: 1000, totalContracted: 800, totalSavings: 200, averageSavingsPercent: 20, count: 1 });
+    const overBudget = { estimatedValue: 1000, contractedValue: 1200 } as ProcessFormalization;
+    expect(savingsForExport([overBudget])).toMatchObject({ totalSavings: 0, averageSavingsPercent: 0 });
     expect(savingsForExport([])).toMatchObject({ totalSavings: 0, count: 0 });
   });
   it("distingue relatório oficial vazio de relatório com registros", () => {

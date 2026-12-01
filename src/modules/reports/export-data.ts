@@ -1,4 +1,4 @@
-import type { ProcessFormalization } from "@/modules/formalizations/domain/formalization";
+import { calculateSavings, type ProcessFormalization } from "@/modules/formalizations/domain/formalization";
 import type { Council } from "@/modules/identity/schemas";
 import type { SavingsReportData } from "./pdf";
 import type { OperationalSummary } from "./service";
@@ -16,7 +16,12 @@ export function hasOperationalData(summary: OperationalSummary, savingsCount: nu
 export function savingsForExport(formalizations: readonly ProcessFormalization[]): SavingsReportData {
   const totalEstimated = Math.round(formalizations.reduce((sum, item) => sum + item.estimatedValue, 0) * 100) / 100;
   const totalContracted = Math.round(formalizations.reduce((sum, item) => sum + item.contractedValue, 0) * 100) / 100;
-  const totalSavings = Math.round((totalEstimated - totalContracted) * 100) / 100;
+  const totalSavings = Math.round(
+    formalizations.reduce(
+      (sum, item) => sum + calculateSavings(item.estimatedValue, item.contractedValue).savingsValue,
+      0,
+    ) * 100,
+  ) / 100;
   return {
     totalEstimated,
     totalContracted,

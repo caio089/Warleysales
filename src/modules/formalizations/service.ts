@@ -364,10 +364,12 @@ export class FormalizationService {
 
     let totalEstimated = 0;
     let totalContracted = 0;
+    let totalSavings = 0;
 
     for (const item of list) {
       totalEstimated += item.estimatedValue;
       totalContracted += item.contractedValue;
+      totalSavings += calculateSavings(item.estimatedValue, item.contractedValue).savingsValue;
     }
 
     let count = list.length;
@@ -405,13 +407,14 @@ export class FormalizationService {
         if (estimatedValue <= 0) continue;
         totalEstimated += estimatedValue;
         totalContracted += contractedValue;
+        totalSavings += calculateSavings(estimatedValue, contractedValue).savingsValue;
         count += 1;
       }
     }
 
     totalEstimated = Math.round(totalEstimated * 100) / 100;
     totalContracted = Math.round(totalContracted * 100) / 100;
-    const totalSavings = Math.round((totalEstimated - totalContracted) * 100) / 100;
+    totalSavings = Math.round(totalSavings * 100) / 100;
     const averageSavingsPercent =
       totalEstimated > 0 ? Math.round(((totalSavings / totalEstimated) * 100) * 100) / 100 : 0;
 
