@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/app/(app)/calendario/page.tsx": {
-    "mtime": 1796055059.474648,
-    "seen": 1796055241.0810099,
-    "ast_hash": "fd464752ffd4aa370893bd42e46aa372",
+    "mtime": 1796644043.9643207,
+    "seen": 1796644172.3196712,
+    "ast_hash": "5c3ea767ea277893b6cf668f63db03fd",
     "semantic_hash": ""
   },
   "src/app/(app)/conselhos/[id]/page.test.tsx": {
@@ -978,15 +978,15 @@
     "semantic_hash": ""
   },
   "src/app/(app)/solicitacoes/request-facets.test.ts": {
-    "mtime": 1795175529.2501109,
-    "seen": 1795789455.2516348,
-    "ast_hash": "5ab970c6a4d38ef864a1b8a432bb35ef",
+    "mtime": 1796644073.7382927,
+    "seen": 1796644172.319786,
+    "ast_hash": "a31cab13aad66b78f353d92c50f723b7",
     "semantic_hash": ""
   },
   "src/app/(app)/solicitacoes/request-facets.ts": {
-    "mtime": 1795519969.879327,
-    "seen": 1795789455.251636,
-    "ast_hash": "2f2ffa193e395e5deacd5a8a70220d4c",
+    "mtime": 1796644029.2570317,
+    "seen": 1796644172.319786,
+    "ast_hash": "1994c88533c078a6696bb8e43929e844",
     "semantic_hash": ""
   },
   "src/app/(app)/transferencias/[id]/page.tsx": {
@@ -1284,15 +1284,15 @@
     "semantic_hash": ""
   },
   "src/modules/calendar/plan-calendar.test.ts": {
-    "mtime": 1796053521.1090684,
-    "seen": 1796055011.218316,
-    "ast_hash": "5790a2a0d79b632c8ac51477c8c555db",
+    "mtime": 1796644085.3139324,
+    "seen": 1796644172.319841,
+    "ast_hash": "961eb20a55f93cd6df58bb13bb023d26",
     "semantic_hash": ""
   },
   "src/modules/calendar/plan-calendar.ts": {
-    "mtime": 1796053521.0184193,
-    "seen": 1796055011.21832,
-    "ast_hash": "7efd24473e4413b6451c9aeb62d851f8",
+    "mtime": 1796644043.3449585,
+    "seen": 1796644172.319842,
+    "ast_hash": "0219abf7285e099638e19b19b1f8b86e",
     "semantic_hash": ""
   },
   "src/modules/contracts/actions.ts": {
@@ -3741,6 +3741,12 @@
     "mtime": 1796145139.681845,
     "seen": 1796145147.117923,
     "ast_hash": "87c12e16f022954b0b7180c95b029a49",
+    "semantic_hash": ""
+  },
+  "scripts/import-pca-cref15-2027.mjs": {
+    "mtime": 1796149163.1980565,
+    "seen": 1796149348.4206772,
+    "ast_hash": "cffd6f4b9ffa1cc36f6179e5f48145db",
     "semantic_hash": ""
   },
   "package-lock.json": {

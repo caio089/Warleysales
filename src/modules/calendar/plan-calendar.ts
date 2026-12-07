@@ -89,37 +89,180 @@ function exactCalendarDate(day: string | null): Date | null {
   return !Number.isNaN(date.valueOf()) && date.toISOString().startsWith(`${day}T`) ? date : null;
 }
 
-/** Uma marca por data que o plano realmente informa. Sem mês, a contratação fica fora do calendário. */
-export function calendarMarks(sources: readonly CalendarSource[], planYear = PLAN_YEAR): CalendarMark[] {
+export interface CalendarMarksOptions {
+  /**
+   * Órgãos em que a licitação sem dia próprio entra nos primeiros dias do mês.
+   * Várias demandas do mesmo mês ocupam o dia 1, o dia 2 e assim por diante.
+   */
+  spreadFirstDaysCouncilIds?: readonly string[];
+}
+
+interface SpreadConclusion {
+  source: CalendarSource;
+  item: number;
+  year: number;
+  /** Meses da licitação. Null quando o plano só diz que ocorre ao longo do ano. */
+  months: number[] | null;
+  detail: string;
+  priority: string;
+  origin: string;
+  fixedDay: string | null;
+}
+
+function dayStamp(year: number, month: number, day: number): string {
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+}
+
+/** Um item sem mês cai no começo do ano; vários se espalham até dezembro. */
+function spacedMonths(count: number): number[] {
+  if (count <= 1) return count === 1 ? [0] : [];
+  return Array.from({ length: count }, (_, index) => Math.round((index * 11) / (count - 1)));
+}
+
+/**
+ * O dia 1º gravado na importação só representa o mês. Data com outro dia permanece.
+ * Faixa (trimestre, semestre) reparte as demandas entre os meses da faixa.
+ */
+function spreadTarget(plannedMonth: string, planYear: number): Pick<SpreadConclusion, "year" | "months" | "fixedDay"> {
+  const exact = plannedMonth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (exact) {
+    const day = Number(exact[1]);
+    const month = Number(exact[2]) - 1;
+    const year = Number(exact[3]);
+    if (month >= 0 && month <= 11 && day !== 1 && exactCalendarDate(`${exact[3]}-${exact[2]}-${exact[1]}`)) {
+      return { year, months: [month], fixedDay: `${exact[3]}-${exact[2]}-${exact[1]}` };
+    }
+    if (month >= 0 && month <= 11) return { year, months: [month], fixedDay: null };
+  }
+  const months = plannedMonthIndexes(plannedMonth);
+  return months.length > 0
+    ? { year: planYear, months, fixedDay: null }
+    : { year: planYear, months: null, fixedDay: null };
+}
+
+function conclusionMark(item: SpreadConclusion, year: number, month: number, day: string): CalendarMark {
+  return {
+    id: `${item.source.id}:concluir:${year}-${month}`,
+    requestId: item.source.id,
+    councilId: item.source.councilId,
+    title: item.source.title,
+    kind: "concluir",
+    day,
+    year,
+    month,
+    detail: item.detail,
+    priority: item.priority,
+    origin: item.origin,
+  };
+}
+
+/** Distribui conclusões sem dia nos primeiros dias do mês da licitação. */
+function placeSpreadConclusions(items: readonly SpreadConclusion[]): CalendarMark[] {
   const marks: CalendarMark[] = [];
+  const monthOf = new Map<SpreadConclusion, number>();
+  const ranges = new Map<string, SpreadConclusion[]>();
+  const acrossYear: SpreadConclusion[] = [];
+
+  for (const item of items) {
+    if (item.fixedDay && item.months?.length === 1) {
+      marks.push(conclusionMark(item, item.year, item.months[0]!, item.fixedDay));
+      continue;
+    }
+    if (!item.months) {
+      acrossYear.push(item);
+      continue;
+    }
+    const key = `${item.year}:${item.months.join(",")}`;
+    const group = ranges.get(key) ?? [];
+    group.push(item);
+    ranges.set(key, group);
+  }
+
+  for (const group of ranges.values()) {
+    group.sort((left, right) => left.item - right.item);
+    group.forEach((item, index) => monthOf.set(item, item.months![index % item.months!.length]!));
+  }
+  acrossYear.sort((left, right) => left.item - right.item);
+  spacedMonths(acrossYear.length).forEach((month, index) => monthOf.set(acrossYear[index]!, month));
+
+  const buckets = new Map<string, SpreadConclusion[]>();
+  for (const item of items) {
+    if (item.fixedDay) continue;
+    const month = monthOf.get(item);
+    if (month == null) continue;
+    const key = `${item.year}-${month}`;
+    const bucket = buckets.get(key) ?? [];
+    bucket.push(item);
+    buckets.set(key, bucket);
+  }
+  for (const [key, bucket] of buckets) {
+    const [yearText, monthText] = key.split("-");
+    const year = Number(yearText);
+    const month = Number(monthText);
+    const lastDay = daysInMonth(year, month);
+    bucket.sort((left, right) => left.item - right.item);
+    bucket.forEach((item, index) => {
+      marks.push(conclusionMark(item, year, month, dayStamp(year, month, Math.min(index + 1, lastDay))));
+    });
+  }
+  return marks;
+}
+
+/** Uma marca por data que o plano realmente informa. Sem mês, a contratação fica fora do calendário. */
+export function calendarMarks(
+  sources: readonly CalendarSource[],
+  planYear = PLAN_YEAR,
+  options?: CalendarMarksOptions,
+): CalendarMark[] {
+  const spreadIds = new Set(options?.spreadFirstDaysCouncilIds ?? []);
+  const marks: CalendarMark[] = [];
+  const spreadQueue: SpreadConclusion[] = [];
   for (const source of sources) {
     const dossier = planDossier(source.notes, source.estimatedValue, source.title);
     if (!dossier.itemNumber) continue;
 
-    const exact = dossier.plannedMonth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    const plannedDay = exact ? `${exact[3]}-${exact[2]}-${exact[1]}` : null;
-    const date = exactCalendarDate(plannedDay);
-    const year = date?.getUTCFullYear() ?? planYear;
-    const months = date ? [date.getUTCMonth()] : plannedMonthIndexes(dossier.plannedMonth);
-    for (const month of months) {
-      // Quando o PCA informa somente um mês, o dia 1º funciona como data provisória.
-      // O reagendamento posterior preserva essa ocorrência na trilha do calendário.
-      const provisionalDay = !date && months.length === 1
-        ? `${year}-${String(month + 1).padStart(2, "0")}-01`
-        : null;
-      marks.push({
-        id: `${source.id}:concluir:${year}-${month}`,
-        requestId: source.id,
-        councilId: source.councilId,
-        title: source.title,
-        kind: "concluir",
-        day: date ? plannedDay : provisionalDay,
-        year,
-        month,
+    if (spreadIds.has(source.councilId)) {
+      const target = spreadTarget(dossier.plannedMonth, planYear);
+      spreadQueue.push({
+        source,
+        item: Number(dossier.itemNumber),
+        year: target.year,
+        months: target.months,
         detail: dossier.plannedMonth,
         priority: dossier.priority,
         origin: dossier.origin,
+        fixedDay: target.fixedDay,
       });
+    } else {
+      const exact = dossier.plannedMonth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const plannedDay = exact ? `${exact[3]}-${exact[2]}-${exact[1]}` : null;
+      const date = exactCalendarDate(plannedDay);
+      const year = date?.getUTCFullYear() ?? planYear;
+      const months = date ? [date.getUTCMonth()] : plannedMonthIndexes(dossier.plannedMonth);
+      for (const month of months) {
+        // Quando o PCA informa somente um mês, o dia 1º funciona como data provisória.
+        // O reagendamento posterior preserva essa ocorrência na trilha do calendário.
+        const provisionalDay = !date && months.length === 1
+          ? `${year}-${String(month + 1).padStart(2, "0")}-01`
+          : null;
+        marks.push({
+          id: `${source.id}:concluir:${year}-${month}`,
+          requestId: source.id,
+          councilId: source.councilId,
+          title: source.title,
+          kind: "concluir",
+          day: date ? plannedDay : provisionalDay,
+          year,
+          month,
+          detail: dossier.plannedMonth,
+          priority: dossier.priority,
+          origin: dossier.origin,
+        });
+      }
     }
 
     if (dossier.expiry?.day) {
@@ -160,6 +303,7 @@ export function calendarMarks(sources: readonly CalendarSource[], planYear = PLA
       }
     }
   }
+  marks.push(...placeSpreadConclusions(spreadQueue));
   return marks;
 }
 

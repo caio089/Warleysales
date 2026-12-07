@@ -59,6 +59,24 @@ describe("facetas da solicitação", () => {
     expect(dossier.instruments).toContain("Disp. 004/2025");
   });
 
+  it("lê o item do CREF mesmo com a sigla entre o ano e o número", () => {
+    const note = [
+      "PCA 2027 CREF15, item 14.",
+      "Grupo: Materiais.",
+      "Classificação no documento: sugestão em vermelho, a validar pela Presidência.",
+      "Vencimento atual: não informado.",
+      "Forma prevista: Pregão eletrônico.",
+      "Valor do plano: a estimar.",
+      "Valor numérico não gravado porque o PCA não definiu montante fechado.",
+      "Mês previsto: 1º trim.",
+      "Manter em rascunho até a validação da Presidência.",
+    ].join(" ");
+    const dossier = planDossier([note], null, "Material de expediente");
+    expect(dossier.itemNumber).toBe("14");
+    expect(dossier.plannedMonth).toBe("1º trim");
+    expect(dossier.origin).toBe("Sugestão do PCA");
+  });
+
   it("reconhece vencimento com dia, mês e ano", () => {
     const note = "PCA 2027, item 1. Grupo: A. Apoio. Prioridade Alta. Mês previsto: Dez/Jan. Vencimento atual: 02/01/2027. Forma prevista: Nova inexigibilidade. Valor no plano: R$ 13.177,08. Valor estimado gravado: R$ 13.177,08.";
     expect(planDossier([note], 13177.08).expiry).toMatchObject({ day: "2027-01-02", monthLabel: null });

@@ -76,7 +76,9 @@ async function Content({ searchParams }: { searchParams: Promise<Query> }) {
     const marks = calendarMarks(requests.data.map((request) => ({
       id: request.id, councilId: request.councilId, title: request.title,
       estimatedValue: request.estimatedValue, notes: request.events.map((event) => event.note),
-    })));
+    })), PLAN_YEAR, {
+      spreadFirstDaysCouncilIds: councils.data.filter((council) => council.acronym === "CREF15").map((council) => council.id),
+    });
     const events: AgendaEvent[] = [];
     const monthPlans: { id: string; month: string; councilId: string; title: string; href: string; personId?: string }[] = [];
     for (const mark of marks) {

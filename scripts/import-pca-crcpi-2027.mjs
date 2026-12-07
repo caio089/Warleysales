@@ -9,6 +9,7 @@ import { createHash } from "crypto";
 import { createRequire } from "module";
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import { pathToFileURL } from "url";
 
 const require = createRequire(import.meta.url);
 const XLSX = require("xlsx");
@@ -70,22 +71,14 @@ function priorityLabel(raw) {
   return "Não informado";
 }
 
-function plannedMonth(value) {
-  if (value instanceof Date && !Number.isNaN(value.getTime())) return MONTHS[value.getMonth()];
+export function plannedDate(value) {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return `01/${String(value.getUTCMonth() + 1).padStart(2, "0")}/${YEAR}`;
+  }
   const text = cleanText(value).toLowerCase();
   if (!text) return "Não informado";
-  if (text.includes("out")) return "Out";
-  if (text.includes("nov")) return "Nov";
-  if (text.includes("dez")) return "Dez";
-  if (text.includes("jan")) return "Jan";
-  if (text.includes("fev")) return "Fev";
-  if (text.includes("mar")) return "Mar";
-  if (text.includes("abr")) return "Abr";
-  if (text.includes("mai")) return "Mai";
-  if (text.includes("jun")) return "Jun";
-  if (text.includes("jul")) return "Jul";
-  if (text.includes("ago")) return "Ago";
-  if (text.includes("set")) return "Set";
+  const month = MONTHS.findIndex((label) => text.includes(label.toLowerCase()));
+  if (month >= 0) return `01/${String(month + 1).padStart(2, "0")}/${YEAR}`;
   return "Não informado";
 }
 
@@ -162,7 +155,7 @@ function buildNote(item, estimated) {
     `PCA 2027, item ${item.seq}.`,
     `Grupo: ${groupLabel(item.unit)}.`,
     `Prioridade ${priorityLabel(item.priority)}.`,
-    `Mês previsto: ${plannedMonth(item.planned)}.`,
+    `Mês previsto: ${plannedDate(item.planned)}.`,
     "Vencimento atual: —.",
     `Forma prevista: ${contractingForm(item.kind)}.`,
     `Valor no plano: ${valueText}.`,
@@ -312,7 +305,9 @@ async function main() {
   console.log(`OK: importados ${created}. CRCPI agora tem ${procCount} processos e ${reqCount} solicitações.`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

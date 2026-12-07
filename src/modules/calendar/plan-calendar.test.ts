@@ -48,6 +48,40 @@ describe("calendário do plano", () => {
     expect(weeks[0]?.[6]).toBe(1);
   });
 
+  it("distribui o CREF nos primeiros dias do mês da licitação", () => {
+    const cref = "cref15";
+    const crefNote = (item: number, planned: string, suggestion = false) => [
+      `PCA 2027 CREF15, item ${item}.`,
+      "Grupo: Frota.",
+      `Classificação no documento: ${suggestion ? "sugestão em vermelho, a validar pela Presidência" : "contratação confirmada"}.`,
+      "Vencimento atual: não informado.",
+      "Forma prevista: Pregão eletrônico.",
+      "Valor do plano: a estimar.",
+      "Valor numérico não gravado porque o PCA não definiu montante fechado.",
+      `Mês previsto: ${planned}.`,
+      suggestion ? "Manter em rascunho até a validação da Presidência." : "Demanda confirmada no PCA e encaminhada para condução do processo.",
+    ].join(" ");
+    const source = (id: string, item: number, planned: string) => ({
+      id, councilId: cref, title: `Item ${item}`, notes: [crefNote(item, planned)],
+    });
+    const marks = calendarMarks([
+      source("a", 11, "01/01/2027"),
+      source("b", 1, "01/01/2027"),
+      source("c", 14, "1º trim"),
+      source("d", 27, "1º trim"),
+      source("e", 9, "15/06/2027"),
+      { id: "crc", councilId: "crc", title: "Locação", notes: [note] },
+    ], 2027, { spreadFirstDaysCouncilIds: [cref] });
+    const dayOf = (id: string) => marks.find((mark) => mark.requestId === id && mark.kind === "concluir")?.day;
+    expect(dayOf("b")).toBe("2027-01-01");
+    expect(dayOf("a")).toBe("2027-01-02");
+    expect(dayOf("c")).toBe("2027-01-03");
+    expect(dayOf("d")).toBe("2027-02-01");
+    expect(dayOf("e")).toBe("2027-06-15");
+    expect(marks.find((mark) => mark.requestId === "crc" && mark.kind === "concluir")).toMatchObject({ day: "2027-10-01", month: 9 });
+    expect(marks.filter((mark) => mark.requestId === "c" && mark.kind === "concluir")).toHaveLength(1);
+  });
+
   it("abre a grade mensal no domingo e preserva datas e períodos sem duplicar a demanda", () => {
     expect(monthWeeks(2026, 10, 0)[0]?.[0]).toBe(1);
     const notes = [note.replace("Out.", "02/01/2027.").replace("24/10/2026 [VERIFICAR]", "DEZ/JAN")];

@@ -183,13 +183,13 @@ export function planDossier(notes: readonly (string | null | undefined)[], estim
   const contractingForm = sliceBetween(text, "Forma prevista:", "Valor no plano:") ?? NOT_INFORMED;
   const planValueText = sliceBetween(text, "Valor no plano:", "Valor estimado") ?? NOT_INFORMED;
   const valueReading = sliceBetween(text, "Valor estimado", "A quantidade 1") ?? "";
-  const origin = /Sugest[aã]o do plano/i.test(text)
+  const origin = /sugest[aã]o/i.test(text)
     ? "Sugestão do PCA"
     : /PCA\s*2027/i.test(text)
       ? "Demanda do PCA 2027"
       : "Cadastro avulso";
   return {
-    itemNumber: text.match(/PCA\s*2027,\s*item\s+(\d+)/i)?.[1] ?? null,
+    itemNumber: text.match(/PCA\s*2027(?:\s+[A-Z0-9]+)?,\s*item\s+(\d+)/i)?.[1] ?? null,
     group,
     priority,
     plannedMonth,
