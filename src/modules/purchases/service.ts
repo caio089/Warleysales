@@ -39,7 +39,7 @@ export class PurchaseRequestService {
     const now = this.runtime.now();
     let processId: string | null = null;
     if (d.createProcess) {
-      const createdProc = await this.processes.createForRequest(actor, d.councilId, d.title, now.getFullYear());
+      const createdProc = await this.processes.createForRequest(actor, d.councilId, d.title, now.getFullYear(), d.estimatedValue ?? null);
       if (!createdProc.ok) return createdProc;
       processId = createdProc.data.id;
     }

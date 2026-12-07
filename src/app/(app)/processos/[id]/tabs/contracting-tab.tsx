@@ -20,6 +20,7 @@ import {
   type FormalizationSupplier,
 } from "../formalization-card";
 import type { ProcessFormalization } from "@/modules/formalizations/domain/formalization";
+import { formalizationDraft } from "@/modules/formalizations/defaults";
 
 export interface LinkedAtaItem {
   id: string;
@@ -37,6 +38,7 @@ export interface LinkedContractItem {
   object: string;
   value: number;
   endDate: string | null;
+  supplierName?: string | null;
 }
 
 export interface ContractingTabProps {
@@ -56,6 +58,7 @@ export interface ContractingTabProps {
   availableContracts?: { value: string; label: string }[];
   canLink?: boolean;
   contractingMode?: ProcessContractingMode | null;
+  publicSessionDate?: string | null;
   /** Dados para criar ata e contrato sem sair deste processo. */
   draft?: {
     councilLabel: string;
@@ -88,6 +91,7 @@ export function ContractingTab({
   canLink = false,
   draft,
   contractingMode = null,
+  publicSessionDate = null,
 }: ContractingTabProps) {
   const [showFormalization, setShowFormalization] = useState(false);
   const [replacementFor, setReplacementFor] = useState<string | null>(null);
@@ -97,6 +101,12 @@ export function ContractingTab({
   const instrumentsReady =
     (!showAta || linkedAtas.length > 0) && linkedContracts.length > 0;
   const linkedContractValue = linkedContracts.reduce((sum, item) => sum + item.value, 0);
+  const pulled = formalizationDraft({
+    contractingMode,
+    publicSessionDate,
+    atas: linkedAtas.map((ata) => ({ number: ata.number, status: ata.status, supplierName: ata.supplierName })),
+    contracts: linkedContracts.map((contract) => ({ number: contract.number, supplierName: contract.supplierName, value: contract.value })),
+  });
   const recorded = formalization?.status !== "rejeitada" ? formalization : null;
   const canOpenFormalization = formalization?.status === "aguardando_homologacao"
     ? isWarley
@@ -375,6 +385,10 @@ export function ContractingTab({
           isWarley={isWarley}
           defaultEstimatedValue={defaultEstimatedValue}
           defaultContractedValue={instrumentsReady ? linkedContractValue : undefined}
+          defaultSupplierName={pulled.supplierName}
+          defaultAuctionDate={pulled.auctionDate}
+          defaultInstrumentType={pulled.instrumentType}
+          defaultInstrumentNumber={pulled.instrumentNumber}
           requestId={requestId}
           requestItems={requestItems}
           instrumentsReady={instrumentsReady}

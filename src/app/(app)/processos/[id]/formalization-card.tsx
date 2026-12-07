@@ -39,6 +39,10 @@ export interface FormalizationCardProps {
   isWarley: boolean;
   defaultEstimatedValue?: number | null;
   defaultContractedValue?: number;
+  defaultSupplierName?: string;
+  defaultAuctionDate?: string;
+  defaultInstrumentType?: InstrumentType;
+  defaultInstrumentNumber?: string;
   requestId?: string | null;
   requestItems?: { materialId: string; name: string; quantity: number }[];
   /** Ata e contrato já vinculados. Sem os dois, a conclusão fica bloqueada. */
@@ -75,6 +79,10 @@ export function FormalizationCard({
   isWarley,
   defaultEstimatedValue,
   defaultContractedValue,
+  defaultSupplierName = "",
+  defaultAuctionDate = "",
+  defaultInstrumentType = "ata",
+  defaultInstrumentNumber = "",
   requestId,
   requestItems = [],
   instrumentsReady = true,
@@ -486,6 +494,7 @@ export function FormalizationCard({
           councilId,
           ...(releasingExceptionally ? { exceptionalRelease: "true" } : {}),
           ...(requestId ? { requestId } : {}),
+          ...(defaultInstrumentNumber ? { instrumentType: defaultInstrumentType, instrumentNumber: defaultInstrumentNumber } : {}),
         }}
       >
         {(fieldErrors) => (
@@ -506,6 +515,15 @@ export function FormalizationCard({
                 <p className="text-xs text-muted-foreground">Para incluir um novo arquivo como evidência, anexe-o primeiro na aba Documentação.</p>
               </div>
             )}
+            {(defaultInstrumentNumber || defaultSupplierName || defaultAuctionDate) && (
+              <p className="rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                Dados puxados do processo
+                {defaultInstrumentNumber ? `: ${defaultInstrumentType === "contrato" ? "contrato" : "ata"} ${defaultInstrumentNumber}` : ""}
+                {defaultSupplierName ? ` · ${defaultSupplierName}` : ""}
+                {defaultAuctionDate ? " · data da sessão pública" : ""}
+                . Confira antes de gravar.
+              </p>
+            )}
             {/* Linha 1: Fornecedor * */}
             <div>
               <FormField
@@ -520,6 +538,7 @@ export function FormalizationCard({
                       {...p}
                       name="supplierName"
                       required
+                      defaultValue={defaultSupplierName}
                       list={`fornecedores-${processId}`}
                       placeholder="Ex.: Papelaria Central Ltda"
                       autoComplete="off"
@@ -543,6 +562,7 @@ export function FormalizationCard({
                   label="Data do pregão"
                   type="date"
                   required
+                  defaultValue={defaultAuctionDate}
                   errors={fieldErrors.auctionDate}
                 />
               </div>

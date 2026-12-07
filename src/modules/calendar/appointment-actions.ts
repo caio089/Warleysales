@@ -9,12 +9,18 @@ import { fail, ok } from "@/shared/lib/result";
 import type { ActionState } from "@/shared/ui/forms/action-state";
 import { parseLocalInstant } from "./agenda";
 
+const eventTypes = ["reuniao", "contrato", "ata", "processo", "sessao_publica", "tarefa", "compromisso"] as const;
+
 const input = z.object({
   councilId: z.uuid(),
   title: z.string().trim().min(3).max(200),
   description: z.string().trim().max(2000),
   start: z.string(),
   end: z.string(),
+  sourceType: z.string().trim().min(1).max(80).optional(),
+  sourceId: z.string().trim().min(1).max(200).optional(),
+  sourceHref: z.string().trim().max(1000).optional(),
+  eventType: z.enum(eventTypes).optional(),
 });
 
 export async function saveAppointment(_state: ActionState, form: FormData): Promise<ActionState> {
@@ -22,9 +28,13 @@ export async function saveAppointment(_state: ActionState, form: FormData): Prom
     const parsed = input.safeParse({
       councilId: form.get("councilId"),
       title: form.get("title"), description: form.get("description"), start: form.get("start"), end: form.get("end"),
+      sourceType: form.get("sourceType") || undefined,
+      sourceId: form.get("sourceId") || undefined,
+      sourceHref: form.get("sourceHref") || undefined,
+      eventType: form.get("eventType") || undefined,
     });
     if (!parsed.success) return fail("VALIDATION", "Confira o título, o órgão e os horários do compromisso.");
-    const { councilId, title, description, start, end } = parsed.data;
+    const { councilId, title, description, start, end, sourceType, sourceId, sourceHref, eventType } = parsed.data;
     if (!can(actor, "meeting.manage", councilId)) return fail("FORBIDDEN", "Você não pode editar a agenda deste órgão.");
     const instant = (value: string) => {
       const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(value);
@@ -33,9 +43,19 @@ export async function saveAppointment(_state: ActionState, form: FormData): Prom
     const startsAt = instant(start), endsAt = instant(end);
     if (!startsAt || !endsAt || startsAt >= endsAt) return fail("VALIDATION", "Informe horários válidos. O término deve ser depois do início.");
     const db = await createSessionClient();
+    const sourced = Boolean(sourceType && sourceId);
     const { data, error } = await db.from("calendar_appointments")
-      .insert({ title, description, starts_at: startsAt, ends_at: endsAt, council_id: councilId })
+      .insert({
+        title, description, starts_at: startsAt, ends_at: endsAt, council_id: councilId,
+        ...(sourced ? {
+          source_type: sourceType,
+          source_id: sourceId,
+          source_href: sourceHref || null,
+          event_type: eventType ?? "compromisso",
+        } : {}),
+      })
       .select("id").maybeSingle();
+    if (error?.code === "23505") return fail("CONFLICT", "Este compromisso já está na agenda.");
     if (error || !data) return fail("FORBIDDEN", "Não foi possível salvar o compromisso neste órgão.");
     revalidatePath("/calendario");
     return ok(true);

@@ -328,6 +328,7 @@ describe("PurchaseRequestService", () => {
     if (!proc.ok) return;
     expect(proc.data.process.number).toBe("001/2026");
     expect(proc.data.process.title).toBe("Aquisição de computadores");
+    expect(proc.data.process.estimatedValue ?? null).toBeNull();
     expect(await ctx.service.listLinkedNotes(operatorOf(COUNCIL_A))).toEqual({
       ok: true,
       data: [{ processId: r.data.processId, notes: r.data.events.map((event) => event.note) }],
@@ -337,6 +338,20 @@ describe("PurchaseRequestService", () => {
       .toEqual(await ctx.service.get(operatorOf(COUNCIL_A), r.data.id));
     expect(await ctx.service.findLinkedByProcess(operatorOf(COUNCIL_B), r.data.processId!))
       .toEqual({ ok: true, data: null });
+  });
+
+  it("grava no processo o valor estimado que já veio na solicitação", async () => {
+    const r = await ctx.service.create(operatorOf(COUNCIL_A), {
+      councilId: COUNCIL_A,
+      title: "Aquisição com valor do pedido",
+      createProcess: true,
+      estimatedValue: 1500,
+      items: [{ materialId: MATERIAL, quantity: 1 }],
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok || !r.data.processId) return;
+    const proc = await ctx.processes.get(operatorOf(COUNCIL_A), r.data.processId);
+    expect(proc.ok && proc.data.process.estimatedValue).toBe(1500);
   });
   it("provisiona estoque bloqueado ao criar solicitacao com itens", async () => {
     const r = await ctx.service.create(operatorOf(COUNCIL_A), {

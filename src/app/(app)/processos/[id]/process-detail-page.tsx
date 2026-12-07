@@ -147,7 +147,14 @@ export async function ProcessContent({
         })),
       linkedContracts: contracts.data
         .filter((item) => item.contract.processId === id)
-        .map((item) => ({ id: item.contract.id, number: item.contract.number, object: item.contract.object, value: item.terms.value, endDate: item.terms.endDate })),
+        .map((item) => ({
+          id: item.contract.id,
+          number: item.contract.number,
+          object: item.contract.object,
+          value: item.terms.value,
+          endDate: item.terms.endDate,
+          supplierName: suppliers.data.find((supplier) => supplier.id === item.contract.supplierId)?.name ?? null,
+        })),
       availableAtas: atas.data
         .filter((item) => item.ata.councilId === councilId && !item.ata.processId)
         .map((item) => ({ value: item.ata.id, label: item.ata.number })),

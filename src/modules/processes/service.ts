@@ -38,15 +38,26 @@ export class ProcessService {
     return this.createWithPermission(actor, input, "process.create");
   }
 
-  async createForRequest(actor: Actor, councilId: string, title: string, year: number): Promise<Result<AdministrativeProcess>> {
+  async createForRequest(
+    actor: Actor,
+    councilId: string,
+    title: string,
+    year: number,
+    estimatedValue?: number | null,
+  ): Promise<Result<AdministrativeProcess>> {
     const number = await this.getNextNumber(councilId, year);
-    return this.createWithPermission(actor, { councilId, title, number }, "request.create");
+    return this.createWithPermission(actor, {
+      councilId,
+      title,
+      number,
+      ...(estimatedValue != null ? { estimatedValue } : {}),
+    }, "request.create");
   }
 
   private async createWithPermission(actor: Actor, input: unknown, permission: "process.create" | "request.create"): Promise<Result<AdministrativeProcess>> {
     const parsed = parseInput(createProcessSchema, input);
     if (!parsed.ok) return parsed;
-    const { councilId, number, title, responsibleId, processType } = parsed.data;
+    const { councilId, number, title, responsibleId, processType, estimatedValue } = parsed.data;
 
     const allowed = await guard(this.audit, actor, permission, councilId, "administrative_process");
     if (!allowed.ok) return allowed;
@@ -68,6 +79,7 @@ export class ProcessService {
         documentalCompletedAt: null,
         snapshot: null,
         closingReportRegistered: false,
+        estimatedValue: estimatedValue ?? null,
         createdBy: actor.userId,
         createdAt: this.runtime.now(),
       });

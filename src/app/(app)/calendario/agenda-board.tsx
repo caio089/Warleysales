@@ -8,17 +8,12 @@ import { Input } from "@/components/ui/input";
 import { ActionForm } from "@/shared/ui/forms/action-form";
 import { SelectField, TextAreaField, TextField } from "@/shared/ui/forms/fields";
 import { addDays, formatDateOnly, isValidDateOnly } from "@/shared/lib/time";
-import { categories, eventHistory, localInput, period, selectEvents, shiftPeriod, type AgendaEvent, type EventType, type View } from "@/modules/calendar/agenda";
+import { categories, eventHistory, localInput, period, selectEvents, shiftPeriod, type AgendaEvent, type View } from "@/modules/calendar/agenda";
+import { councilShortLabel, councilToneClasses } from "@/modules/calendar/council-display";
 import { saveAppointment, scheduleFollowUp } from "@/modules/calendar/appointment-actions";
 import { cn } from "@/lib/utils";
 
 const views: Record<View, string> = { mes: "Mês", semana: "Semana", dia: "Dia", agenda: "Agenda" };
-const tones: Record<EventType, string> = {
-  reuniao: "border-blue-400 bg-blue-500/10", contrato: "border-amber-500 bg-amber-500/10",
-  ata: "border-violet-500 bg-violet-500/10", processo: "border-sky-500 bg-sky-500/10",
-  sessao_publica: "border-red-600 bg-red-500/20 text-red-950 ring-1 ring-red-500/40 dark:text-red-100", tarefa: "border-emerald-600 bg-emerald-500/10",
-  compromisso: "border-rose-400 bg-rose-500/10",
-};
 const statusLabels = { agendado: "Agendado", realizado: "Realizado", cancelado: "Cancelado" } as const;
 const dateLabel = (day: string) => new Intl.DateTimeFormat("pt-BR", {
   timeZone: "UTC", weekday: "short", day: "numeric", month: "short",
@@ -27,7 +22,7 @@ const monthLabel = (day: string) => new Intl.DateTimeFormat("pt-BR", {
   timeZone: "UTC", month: "long", year: "numeric",
 }).format(new Date(day));
 const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
-type FormState = { day: string; time: string };
+type FormState = { day: string; time: string; origin?: AgendaEvent };
 type Option = { value: string; label: string };
 type Person = Option & { councilId: string };
 type MonthPlan = {
@@ -81,13 +76,19 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
   };
   const show = (event: AgendaEvent) => { setForm(null); setFollowUp(null); setSelectedId(event.id); };
 
-  const eventButton = (event: AgendaEvent, compact = false) => (
-    <button key={event.id} type="button" onClick={() => show(event)}
-      className={cn("block w-full min-w-0 rounded-md border-l-4 px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-ring", tones[event.type], event.status && event.status !== "agendado" && "opacity-70")}>
-      <span className="block text-xs font-semibold">{event.time ? `${event.time} · ` : ""}{categories[event.type]}{event.status && event.status !== "agendado" ? ` · ${statusLabels[event.status]}` : ""}</span>
-      <span className={cn("block break-words text-sm", compact && "line-clamp-2")}>{event.title}</span>
-    </button>
-  );
+  const councilAcronym = (councilId: string) => councils.find((c) => c.value === councilId)?.label ?? "";
+
+  const eventButton = (event: AgendaEvent, compact = false) => {
+    const acronym = councilAcronym(event.councilId);
+    return (
+      <button key={event.id} type="button" onClick={() => show(event)}
+        className={cn("block w-full min-w-0 rounded-md border-l-4 px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-ring", councilToneClasses(acronym, event.councilId), event.status && event.status !== "agendado" && "opacity-70")}>
+        <span className="block text-[11px] font-bold uppercase tracking-wide text-foreground">{councilShortLabel(acronym)}</span>
+        <span className="block text-xs font-semibold">{event.time ? `${event.time} · ` : ""}{categories[event.type]}{event.status && event.status !== "agendado" ? ` · ${statusLabels[event.status]}` : ""}</span>
+        <span className={cn("block break-words text-sm", compact && "line-clamp-2")}>{event.title}</span>
+      </button>
+    );
+  };
 
   const agendaDays = days.filter((day) => byDay.has(day));
   const undatedPlans = type && type !== "processo" ? [] : monthPlans.filter((plan) =>
@@ -167,7 +168,18 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
         {undatedPlans.length > 0 && <section className="surface-card space-y-2 p-4" aria-label="Prazos sem dia definido">
           <h3 className="font-semibold">Prazos sem dia definido</h3>
           <ul className="space-y-2 text-sm">
-            {undatedPlans.map((plan) => <li key={plan.id}><Link className="rounded underline focus-visible:outline-2 focus-visible:outline-ring" href={plan.href}>{plan.title}</Link></li>)}
+            {undatedPlans.map((plan) => {
+              const acronym = councilAcronym(plan.councilId);
+              return (
+                <li key={plan.id}>
+                  <Link href={plan.href}
+                    className={cn("block w-full min-w-0 rounded-md border-l-4 px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-ring", councilToneClasses(acronym, plan.councilId))}>
+                    <span className="block text-[11px] font-bold uppercase tracking-wide text-foreground">{councilShortLabel(acronym)}</span>
+                    <span className="block break-words text-sm">{plan.title}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>}
       </>}
@@ -242,11 +254,18 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
               <TextField name="nextEnd" label="Término previsto" type="datetime-local" required defaultValue={nextEnd} errors={errors.nextEnd} />
             </div>
           </>}
-        </ActionForm> : form ? <ActionForm key={formStart} action={saveAppointment} submitLabel="Salvar compromisso" onSuccess={() => { setDate((editedStart.current || formStart).slice(0, 10)); close(); }}>
+        </ActionForm> : form ? <ActionForm key={form.origin?.id ?? formStart} action={saveAppointment} submitLabel="Salvar compromisso" onSuccess={() => { setDate((editedStart.current || formStart).slice(0, 10)); close(); }}
+          hiddenFields={form.origin?.sourceType && form.origin.sourceId ? {
+            sourceType: form.origin.sourceType,
+            sourceId: form.origin.sourceId,
+            sourceHref: form.origin.href ?? "",
+            eventType: form.origin.type,
+          } : undefined}>
           {(errors) => <>
-            <SelectField name="councilId" label="Órgão" required options={writableCouncils} defaultValue={council || (writableCouncils.length === 1 ? writableCouncils[0].value : "")} errors={errors.councilId} />
-            <TextField name="title" label="Título" required errors={errors.title} />
-            <TextAreaField name="description" label="Descrição" errors={errors.description} />
+            {form.origin?.sourceId ? <p className="rounded-lg border bg-muted/40 p-3 text-sm">Este horário continua ligado ao registro que já está no calendário. Não nasce um segundo compromisso solto.</p> : null}
+            <SelectField name="councilId" label="Órgão" required options={writableCouncils} defaultValue={form.origin?.councilId || council || (writableCouncils.length === 1 ? writableCouncils[0].value : "")} errors={errors.councilId} />
+            <TextField name="title" label="Título" required defaultValue={form.origin?.title ?? ""} errors={errors.title} />
+            <TextAreaField name="description" label="Descrição" defaultValue={form.origin?.description ?? ""} errors={errors.description} />
             <div className="grid min-w-0 gap-3 sm:grid-cols-2">
               <TextField name="start" label="Início (Fortaleza)" type="datetime-local" required defaultValue={formStart} onChange={(e) => { editedStart.current = e.target.value; }} errors={errors.start} />
               <TextField name="end" label="Término (Fortaleza)" type="datetime-local" required defaultValue={formEnd} errors={errors.end} />
@@ -270,6 +289,11 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
               </li>)}
             </ol>
           </section> : null}
+          {!selected.appointmentId && selected.sourceType && selected.sourceId && selected.followUpEligible && (
+            <Button variant="outline" onClick={() => { editedStart.current = ""; setForm({ day: selected.day, time: selected.time ?? "09:00", origin: selected }); setSelectedId(""); }}>
+              Guardar na agenda sem digitar de novo
+            </Button>
+          )}
           {selected.followUpEligible && <Button onClick={() => { editedStart.current = ""; setFollowUp(selected); setSelectedId(""); }}>
             Registrar andamento e agendar próximo
           </Button>}

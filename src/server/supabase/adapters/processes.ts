@@ -89,7 +89,8 @@ export class SupabaseProcessRepository implements ProcessRepository {
     const row = {
       id: process.id, council_id: process.councilId, sequence: process.sequence, year: process.year, number: process.number,
       responsible_id: process.responsibleId ?? null, process_type: process.processType ?? null,
-      title: process.title, status: process.status, documental_completed_at: toIsoOrNull(process.documentalCompletedAt),
+      title: process.title, status: process.status, estimated_value: process.estimatedValue ?? null,
+      documental_completed_at: toIsoOrNull(process.documentalCompletedAt),
       documental_snapshot: snapshotToJson(process.snapshot), closing_report_registered: process.closingReportRegistered,
       created_by: process.createdBy, created_at: toIso(process.createdAt),
     };

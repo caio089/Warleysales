@@ -413,6 +413,7 @@ export function ProcessView({
               canLink={canLinkInstruments}
               draft={instrumentDraft}
               contractingMode={view.process.contractingMode ?? null}
+              publicSessionDate={view.process.publicSessionDate ?? null}
             />
           )}
         </div>

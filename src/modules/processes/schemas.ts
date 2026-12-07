@@ -40,6 +40,8 @@ export const createProcessSchema = z.object({
   processType: z.string().trim().max(80).nullable().optional(),
   number: z.string().trim().regex(/^\d{1,6}\/\d{4}$/, "Use o formato NNN/AAAA."),
   title: z.string().trim().min(3, "Informe ao menos 3 caracteres.").max(200),
+  /** Valor já informado na solicitação. Só entra na criação; edição posterior usa a pesquisa de preços. */
+  estimatedValue: z.number().min(0).max(9_999_999_999_999.99).nullable().optional(),
 });
 export const publicSessionDateSchema = z.object({
   processId: idSchema,

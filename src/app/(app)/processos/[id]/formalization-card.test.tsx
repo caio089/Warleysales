@@ -130,6 +130,32 @@ describe("FormalizationCard", () => {
     expect(html).toContain("Recusar com Justificativa");
   });
 
+  it("mostra fornecedor, ata e sessão pública já puxados do processo", () => {
+    const html = renderToStaticMarkup(
+      <FormalizationCard
+        processId="proc-1"
+        councilId="council-a"
+        documentalComplete
+        formalization={null}
+        suppliers={MOCK_SUPPLIERS}
+        isWarley
+        instrumentsReady
+        defaultSupplierName="Papelaria Central Ltda"
+        defaultAuctionDate="2027-03-15"
+        defaultInstrumentType="ata"
+        defaultInstrumentNumber="ARP 2"
+        defaultEstimatedValue={1500}
+        requestItems={[{ materialId: "mat-1", name: "Papel", quantity: 4 }]}
+      />,
+    );
+    expect(html).toContain("Dados puxados do processo");
+    expect(html).toContain("ata ARP 2");
+    expect(html).toContain("Papelaria Central Ltda");
+    expect(html).toContain("2027-03-15");
+    expect(html).toContain("value=\"ARP 2\"");
+    expect(html).toContain("Papel");
+  });
+
   it("exibe badge verde e resumo consolidado com economia obtida quando status é homologado", () => {
     const homologated: ProcessFormalization = {
       ...BASE_FORMALIZATION,
