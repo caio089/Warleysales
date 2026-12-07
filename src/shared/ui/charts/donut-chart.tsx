@@ -62,51 +62,53 @@ export function DonutChart({
           });
 
   return (
-    <div className={cn("flex flex-col items-center gap-4 sm:flex-row sm:items-center", className)}>
-      <div className="relative shrink-0" style={{ width: size, height: size }}>
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="overflow-visible">
-          <circle cx={cx} cy={cy} r={radius} fill="none" stroke="currentColor" strokeWidth={stroke} className="text-muted/40" />
-          {total <= 0 ? null : arcs.map((arc) =>
-            arc.full ? (
-              <circle
-                key={arc.id}
-                cx={cx}
-                cy={cy}
-                r={radius}
-                fill="none"
-                stroke={arc.color}
-                strokeWidth={stroke}
-                className="transition-[stroke-dashoffset] duration-700"
-              />
-            ) : (
-              <path
-                key={arc.id}
-                d={arc.path ?? undefined}
-                fill="none"
-                stroke={arc.color}
-                strokeWidth={stroke}
-                strokeLinecap="round"
-                className="origin-center animate-in fade-in duration-700"
-              />
-            ),
-          )}
-        </svg>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p className="text-2xl font-semibold tabular-nums tracking-tight text-primary">{centerValue}</p>
-          <p className="text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground">{centerLabel}</p>
+    <div className="@container w-full min-w-0">
+      <div className={cn("flex flex-col items-center gap-4 @[290px]:flex-row @[290px]:items-center", className)}>
+        <div className="relative shrink-0" style={{ width: size, height: size }}>
+          <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="overflow-visible">
+            <circle cx={cx} cy={cy} r={radius} fill="none" stroke="currentColor" strokeWidth={stroke} className="text-muted/40" />
+            {total <= 0 ? null : arcs.map((arc) =>
+              arc.full ? (
+                <circle
+                  key={arc.id}
+                  cx={cx}
+                  cy={cy}
+                  r={radius}
+                  fill="none"
+                  stroke={arc.color}
+                  strokeWidth={stroke}
+                  className="transition-[stroke-dashoffset] duration-700"
+                />
+              ) : (
+                <path
+                  key={arc.id}
+                  d={arc.path ?? undefined}
+                  fill="none"
+                  stroke={arc.color}
+                  strokeWidth={stroke}
+                  strokeLinecap="round"
+                  className="origin-center animate-in fade-in duration-700"
+                />
+              ),
+            )}
+          </svg>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-3 text-center">
+            <p className="text-2xl font-semibold tabular-nums tracking-tight text-primary">{centerValue}</p>
+            <p className="text-[0.68rem] font-medium uppercase tracking-wide text-muted-foreground">{centerLabel}</p>
+          </div>
         </div>
+        <ul className="w-full min-w-0 flex-1 space-y-2" aria-label={centerLabel}>
+          {slices.map((slice) => (
+            <li key={slice.id} className="flex items-center justify-between gap-3 text-sm">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: slice.color }} aria-hidden />
+                <span className="truncate text-muted-foreground">{slice.label}</span>
+              </span>
+              <span className="shrink-0 font-semibold tabular-nums text-foreground">{slice.value}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="min-w-0 flex-1 space-y-2" aria-label={centerLabel}>
-        {slices.map((slice) => (
-          <li key={slice.id} className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: slice.color }} aria-hidden />
-              <span className="truncate text-muted-foreground">{slice.label}</span>
-            </span>
-            <span className="shrink-0 font-semibold tabular-nums text-foreground">{slice.value}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

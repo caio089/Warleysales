@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { can } from "@/shared/lib/authz/policy";
+import { parseCurrencyInput } from "@/shared/lib/money-input";
 import { ok } from "@/shared/lib/result";
 import { runAction } from "@/server/action-runner";
 import { parseQuantityInput } from "@/shared/lib/quantity-input";
@@ -18,11 +19,19 @@ function readItems(formData: FormData) {
 
 export async function createRequestFormAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
   const createProcess = formData.get("createProcess") === "on" || formData.get("createProcess") === "true";
+  const rawEstimated = String(formData.get("estimatedValue") ?? "").trim();
+  const parsedEstimated = rawEstimated ? parseCurrencyInput(rawEstimated) : "";
+  const estimatedValue =
+    parsedEstimated && Number.isFinite(Number(parsedEstimated))
+      ? Number(parsedEstimated)
+      : null;
+
   const result = await runAction(
     async ({ services, actor }) => {
       const created = await services.purchases.create(actor, {
         councilId: formData.get("councilId"),
         title: formData.get("title"),
+        estimatedValue,
         createProcess,
         items: readItems(formData),
       });
@@ -80,7 +89,10 @@ export async function requestStepFormAction(_previous: ActionState, formData: Fo
     revalidatePath("/atas");
     revalidatePath("/estoque");
     const processId = result.data?.processId;
-    if (processId) revalidatePath(`/processos/${processId}`);
+    if (processId) {
+      revalidatePath(`/processos/${processId}`);
+      revalidatePath(`/solicitacoes/processos/${processId}`);
+    }
     // Fila rápida (Início/Processos): fica na página. Só redireciona quando a tela pedir.
     const redirectTo = String(formData.get("redirectTo") ?? "");
     if (step === "approve" && redirectTo.startsWith("/")) {
@@ -114,9 +126,17 @@ export async function receiveFormAction(_previous: ActionState, formData: FormDa
   );
   if (result.status === "success") {
     revalidatePath(`/solicitacoes/${requestId}`);
+    revalidatePath("/solicitacoes");
+    revalidatePath("/processos");
+    revalidatePath("/contratos");
     revalidatePath("/estoque");
     revalidatePath("/estoque/movimentacoes");
     revalidatePath("/entregas");
+    const processId = result.data?.processId;
+    if (processId) {
+      revalidatePath(`/processos/${processId}`);
+      revalidatePath(`/solicitacoes/processos/${processId}`);
+    }
   }
   return result.status === "success" ? { status: "success", message: result.message } : result;
 }

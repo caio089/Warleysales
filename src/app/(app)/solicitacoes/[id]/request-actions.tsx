@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { receiveFormAction, requestStepFormAction } from "@/modules/purchases/actions";
 import { nextStates } from "@/shared/lib/state-machine";
 import { REQUEST_TRANSITIONS, type PurchaseRequestStatus } from "@/modules/purchases/domain/request-status";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ActionForm } from "@/shared/ui/forms/action-form";
 import { SelectField, TextAreaField, TextField } from "@/shared/ui/forms/fields";
 
@@ -16,6 +17,8 @@ interface Props {
   canReceive: boolean;
   pendingItems: { id: string; label: string; pending: number }[];
   receiptContracts?: { value: string; label: string; items: { id: string; pending: number }[] }[];
+  /** Motivo pelo qual o recebimento no estoque ainda não está liberado (ex.: falta contrato). */
+  receiveBlocker?: { message: string; href?: string; actionLabel?: string } | null;
   /** Após aprovar, leva direto à documentação do processo. */
   /** Modo resumido: só aprovar / não. */
   summaryOnly?: boolean;
@@ -32,6 +35,7 @@ export function RequestActions({
   canReceive,
   pendingItems,
   receiptContracts = [],
+  receiveBlocker = null,
   summaryOnly = false,
 }: Props) {
   const [panel, setPanel] = useState<Panel>(null);
@@ -144,7 +148,7 @@ export function RequestActions({
       ) : null}
 
       {receiving && panel === null ? (
-        <div className="surface-card w-full max-w-3xl p-4 sm:p-6">
+        <div id="recebimento" className="surface-card w-full max-w-3xl p-4 sm:p-6">
           <h3 className="mb-1 font-heading text-lg font-semibold tracking-tight text-primary">Registrar recebimento</h3>
           <p className="mb-4 text-sm text-muted-foreground">Confira as quantidades e ajuste os itens entregues parcialmente.</p>
           <ActionForm action={receiveFormAction} submitLabel="Lançar no estoque" pendingLabel="Lançando…" hiddenFields={{ requestId, ...(onlyReceiptContract ? { contractId: onlyReceiptContract.value } : {}) }} idempotencyField="receiptKey" onSuccess={() => setReceiptContractId("")}>
@@ -170,6 +174,25 @@ export function RequestActions({
               </div> : null}
             </>}
           </ActionForm>
+        </div>
+      ) : null}
+
+      {!summaryOnly &&
+      !receiving &&
+      panel === null &&
+      canReceive &&
+      ["aprovada", "em_atendimento", "parcialmente_atendida"].includes(status) &&
+      receiveBlocker ? (
+        <div id="recebimento" className="surface-card max-w-3xl space-y-3 border-amber-500/30 bg-amber-500/5 p-4 sm:p-5">
+          <h3 className="font-heading text-base font-semibold text-foreground">Recebimento no estoque ainda bloqueado</h3>
+          <p className="text-sm text-muted-foreground">{receiveBlocker.message}</p>
+          {receiveBlocker.href ? (
+            <div>
+              <Link href={receiveBlocker.href} className={buttonVariants({ size: "sm" })}>
+                {receiveBlocker.actionLabel ?? "Resolver no processo"}
+              </Link>
+            </div>
+          ) : null}
         </div>
       ) : null}
 

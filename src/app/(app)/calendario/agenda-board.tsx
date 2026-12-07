@@ -43,6 +43,7 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
   const [selectedId, setSelectedId] = useState("");
   const [form, setForm] = useState<FormState | null>(null);
   const [followUp, setFollowUp] = useState<AgendaEvent | null>(null);
+  const [showAllHours, setShowAllHours] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const editedStart = useRef("");
   const writableCouncils = writable.filter((option) => !council || option.value === council);
@@ -80,12 +81,32 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
 
   const eventButton = (event: AgendaEvent, compact = false) => {
     const acronym = councilAcronym(event.councilId);
+    const meta = `${event.time ? `${event.time} · ` : ""}${categories[event.type]}${event.status && event.status !== "agendado" ? ` · ${statusLabels[event.status]}` : ""}`;
     return (
       <button key={event.id} type="button" onClick={() => show(event)}
-        className={cn("block w-full min-w-0 rounded-md border-l-4 px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-ring", councilToneClasses(acronym, event.councilId), event.status && event.status !== "agendado" && "opacity-70")}>
-        <span className="block text-[11px] font-bold uppercase tracking-wide text-foreground">{councilShortLabel(acronym)}</span>
-        <span className="block text-xs font-semibold">{event.time ? `${event.time} · ` : ""}{categories[event.type]}{event.status && event.status !== "agendado" ? ` · ${statusLabels[event.status]}` : ""}</span>
-        <span className={cn("block break-words text-sm", compact && "line-clamp-2")}>{event.title}</span>
+        className={cn(
+          "block w-full min-w-0 rounded-lg border-l-4 text-left transition-colors hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-ring",
+          compact ? "px-2 py-1" : "px-3 py-2",
+          councilToneClasses(acronym, event.councilId),
+          event.status && event.status !== "agendado" && "opacity-70",
+        )}>
+        {compact ? (
+          <>
+            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-tight">
+              <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-foreground">{councilShortLabel(acronym)}</span>
+              <span className="min-w-0 truncate text-[11px] font-medium opacity-85">{meta}</span>
+            </span>
+            <span className="mt-0.5 block break-words text-xs font-medium leading-snug line-clamp-2">{event.title}</span>
+          </>
+        ) : (
+          <>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-foreground">{councilShortLabel(acronym)}</span>
+              <span className="text-xs font-semibold opacity-90">{meta}</span>
+            </span>
+            <span className="mt-0.5 block break-words text-sm font-medium">{event.title}</span>
+          </>
+        )}
       </button>
     );
   };
@@ -102,39 +123,52 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
   const nextEnd = nextStart ? localInput(new Date(new Date(`${nextStart}:00-03:00`).getTime() + previousDuration).toISOString()) : "";
   return (
     <section aria-label="Agenda do calendário" className="mb-8 min-w-0 space-y-4 print:hidden">
-      <div className="surface-card space-y-3 p-3 sm:p-4">
+      <div className="surface-card space-y-3 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="icon" aria-label="Período anterior" onClick={() => setDate(shiftPeriod(date, view, -1))}><ChevronLeft /></Button>
-            <Button variant="outline" onClick={() => setDate(today)}>Hoje</Button>
-            <Button variant="outline" size="icon" aria-label="Próximo período" onClick={() => setDate(shiftPeriod(date, view, 1))}><ChevronRight /></Button>
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-1">
+              <Button variant="outline" size="icon-sm" aria-label="Período anterior" onClick={() => setDate(shiftPeriod(date, view, -1))}><ChevronLeft className="size-4" /></Button>
+              <Button variant="outline" size="sm" onClick={() => setDate(today)}>Hoje</Button>
+              <Button variant="outline" size="icon-sm" aria-label="Próximo período" onClick={() => setDate(shiftPeriod(date, view, 1))}><ChevronRight className="size-4" /></Button>
+            </div>
+            <h2 className="min-w-0 font-heading text-lg font-semibold capitalize tracking-tight text-primary sm:text-xl" aria-live="polite">
+              {view === "mes" ? monthLabel(date) : view === "dia" ? dateLabel(date) : `${formatDateOnly(first)} – ${formatDateOnly(days.at(-1)!)}`}
+            </h2>
           </div>
-          {writableCouncils.length > 0 && <Button onClick={() => create(date)}><Plus /> Novo compromisso</Button>}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border/80 bg-secondary/50 p-1" role="group" aria-label="Visualização">
+              {Object.entries(views).map(([key, label]) => (
+                <Button
+                  key={key}
+                  size="sm"
+                  aria-pressed={key === view}
+                  variant={key === view ? "default" : "ghost"}
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => setView(key as View)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            {writableCouncils.length > 0 && <Button size="sm" onClick={() => create(date)}><Plus className="size-4" aria-hidden /> Novo compromisso</Button>}
+          </div>
         </div>
-        <h2 className="text-xl font-semibold capitalize" aria-live="polite">
-          {view === "mes" ? monthLabel(date) : view === "dia" ? dateLabel(date) : `${formatDateOnly(first)} – ${formatDateOnly(days.at(-1)!)}`}
-        </h2>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Visualização">
-          {Object.entries(views).map(([key, label]) => (
-            <Button key={key} aria-pressed={key === view} variant={key === view ? "default" : "outline"} onClick={() => setView(key as View)}>{label}</Button>
-          ))}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <label className="grid gap-1 text-sm">Ir para data
-            <Input type="date" value={date} onChange={(e) => { if (isValidDateOnly(e.target.value)) setDate(e.target.value); }} />
+        <div className="grid gap-2.5 border-t border-border/60 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Ir para data
+            <Input type="date" className="h-9 text-sm text-foreground" value={date} onChange={(e) => { if (isValidDateOnly(e.target.value)) setDate(e.target.value); }} />
           </label>
-          <label className="grid gap-1 text-sm">Órgão
-            <select className="min-w-0 rounded-lg border bg-card p-2" value={council} onChange={(e) => { setCouncil(e.target.value); setPerson(""); }}>
+          <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Órgão
+            <select className="h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm font-medium text-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none" value={council} onChange={(e) => { setCouncil(e.target.value); setPerson(""); }}>
               <option value="">Órgãos acessíveis</option>{councils.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </label>
-          <label className="grid gap-1 text-sm">Tipo de evento
-            <select className="min-w-0 rounded-lg border bg-card p-2" value={type} onChange={(e) => setType(e.target.value)}>
+          <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Tipo de evento
+            <select className="h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm font-medium text-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none" value={type} onChange={(e) => setType(e.target.value)}>
               <option value="">Todos</option>{Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </label>
-          <label className="grid gap-1 text-sm">Colaborador
-            <select className="min-w-0 rounded-lg border bg-card p-2" value={person} onChange={(e) => setPerson(e.target.value)}>
+          <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Colaborador
+            <select className="h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm font-medium text-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none" value={person} onChange={(e) => setPerson(e.target.value)}>
               <option value="">Todos</option>{scopedPeople.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
           </label>
@@ -142,40 +176,72 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
       </div>
 
       {view === "mes" && <>
-        <div className="grid grid-cols-7 gap-1 sm:gap-2">
-          {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((weekday) => <span className="text-center text-xs font-semibold text-muted-foreground" key={weekday}>{weekday}</span>)}
-          {days.map((day) => {
-            const entries = byDay.get(day) ?? [];
-            return <div key={day} style={day === first ? { gridColumnStart: new Date(first).getUTCDay() + 1 } : undefined}
-              className={cn("min-w-0 rounded-lg border p-1 sm:p-2", day === date ? "border-primary bg-primary/5" : "bg-card")}>
-              <button type="button" aria-label={`${dateLabel(day)}: ${entries.length} eventos`} aria-pressed={day === date} aria-current={day === today ? "date" : undefined}
-                className="w-full rounded p-1 text-center font-semibold focus-visible:outline-2 focus-visible:outline-ring" onClick={() => setDate(day)}>
-                {Number(day.slice(-2))}<span className="block text-xs font-normal lg:hidden">{entries.length || "\u00a0"}</span>
-              </button>
-              <div className="hidden space-y-1 lg:block">{entries.slice(0, 3).map((event) => eventButton(event, true))}
-                {entries.length > 3 && <button className="rounded p-1 text-xs underline" onClick={() => setDate(day)}>+{entries.length - 3} eventos</button>}
-              </div>
-            </div>;
-          })}
+        <div className="surface-card overflow-hidden p-2 sm:p-3">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+            {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((weekday) => (
+              <span className="py-1.5 text-center text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase" key={weekday}>
+                {weekday}
+              </span>
+            ))}
+            {days.map((day) => {
+              const entries = byDay.get(day) ?? [];
+              const isToday = day === today;
+              const isSelected = day === date;
+              return <div key={day} style={day === first ? { gridColumnStart: new Date(first).getUTCDay() + 1 } : undefined}
+                className={cn(
+                  "flex min-h-[4.25rem] min-w-0 flex-col rounded-xl border p-1 transition-colors sm:p-1.5 lg:min-h-[8.25rem]",
+                  isSelected
+                    ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                    : "border-border/70 bg-card hover:border-primary/30",
+                )}>
+                <button type="button" aria-label={`${dateLabel(day)}: ${entries.length} eventos`} aria-pressed={isSelected} aria-current={isToday ? "date" : undefined}
+                  className="mb-1 flex w-full flex-col items-center justify-center gap-0.5 rounded-lg py-0.5 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring lg:flex-row lg:justify-between lg:px-1" onClick={() => setDate(day)}>
+                  <span className={cn(
+                    "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
+                    isToday ? "bg-primary text-primary-foreground" : "text-foreground",
+                  )}>
+                    {Number(day.slice(-2))}
+                  </span>
+                  {entries.length > 0 ? (
+                    <span className="inline-flex items-center rounded-full bg-secondary px-1.5 py-0.2 text-[10px] font-semibold tabular-nums text-primary lg:hidden">
+                      {entries.length}
+                    </span>
+                  ) : (
+                    <span className="block text-[10px] lg:hidden">&nbsp;</span>
+                  )}
+                </button>
+                <div className="hidden flex-1 space-y-1 lg:block">{entries.slice(0, 3).map((event) => eventButton(event, true))}
+                  {entries.length > 3 && (
+                    <button type="button" className="w-full rounded-md px-1.5 py-0.5 text-left text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10" onClick={() => setDate(day)}>
+                      +{entries.length - 3} eventos
+                    </button>
+                  )}
+                </div>
+              </div>;
+            })}
+          </div>
         </div>
-        <section className="surface-card space-y-2 p-3 sm:p-4" aria-label="Eventos do dia selecionado">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{dateLabel(date)}</h3>
+        <section className="surface-card space-y-2.5 p-4" aria-label="Eventos do dia selecionado">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-heading text-base font-semibold capitalize text-primary">{dateLabel(date)}</h3>
             {writableCouncils.length > 0 && <Button variant="outline" size="sm" onClick={() => create(date)}>Adicionar neste dia</Button>}
           </div>
-          {(byDay.get(date) ?? []).map((event) => eventButton(event))}
-          {!byDay.has(date) && <p className="text-sm text-muted-foreground">Nenhum evento neste dia.</p>}
+          <div className="space-y-2">
+            {(byDay.get(date) ?? []).map((event) => eventButton(event))}
+            {!byDay.has(date) && <p className="text-sm text-muted-foreground">Nenhum evento neste dia.</p>}
+          </div>
         </section>
-        {undatedPlans.length > 0 && <section className="surface-card space-y-2 p-4" aria-label="Prazos sem dia definido">
-          <h3 className="font-semibold">Prazos sem dia definido</h3>
-          <ul className="space-y-2 text-sm">
+        {undatedPlans.length > 0 && <section className="surface-card space-y-2.5 p-4" aria-label="Prazos sem dia definido">
+          <h3 className="font-heading text-base font-semibold text-primary">Prazos sem dia definido</h3>
+          <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {undatedPlans.map((plan) => {
               const acronym = councilAcronym(plan.councilId);
               return (
-                <li key={plan.id}>
+                <li key={plan.id} className="min-w-0">
                   <Link href={plan.href}
-                    className={cn("block w-full min-w-0 rounded-md border-l-4 px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-ring", councilToneClasses(acronym, plan.councilId))}>
+                    className={cn("block h-full w-full min-w-0 rounded-lg border-l-4 px-3 py-2 text-left transition-colors hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-ring", councilToneClasses(acronym, plan.councilId))}>
                     <span className="block text-[11px] font-bold uppercase tracking-wide text-foreground">{councilShortLabel(acronym)}</span>
-                    <span className="block break-words text-sm">{plan.title}</span>
+                    <span className="mt-0.5 block break-words text-sm font-medium">{plan.title}</span>
                   </Link>
                 </li>
               );
@@ -184,19 +250,34 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
         </section>}
       </>}
 
-      {(view === "semana" || view === "dia") && <div className={cn("grid min-w-0 gap-2", view === "semana" && "md:grid-cols-2 xl:grid-cols-7")}>
+      {(view === "semana" || view === "dia") && <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>{showAllHours ? "Mostrando grade completa (00h–23h)" : "Focando horário comercial (07h–20h) e horários com compromissos"}</span>
+          <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setShowAllHours((v) => !v)}>
+            {showAllHours ? "Focar 07h–20h" : "Mostrar 24 horas"}
+          </Button>
+        </div>
+        <div className={cn("grid min-w-0 gap-2", view === "semana" && "md:grid-cols-2 xl:grid-cols-7")}>
         {days.map((day) => {
           const entries = byDay.get(day) ?? [];
+          const isToday = day === today;
           const showSlotsOnMobile = view !== "semana" || day === date;
-          return <section key={day} className="surface-card min-w-0 space-y-2 p-2" aria-label={dateLabel(day)}>
-            <h3 className="font-semibold capitalize">{dateLabel(day)}</h3>
+          const visibleHours = showAllHours
+            ? hours
+            : hours.filter((hour) => {
+                const h = Number(hour.slice(0, 2));
+                if (h >= 7 && h <= 20) return true;
+                return entries.some((e) => e.time && (e.day < day ? hour === "00:00" : e.time.slice(0, 2) === hour.slice(0, 2)));
+              });
+          return <section key={day} className={cn("surface-card min-w-0 space-y-2 p-2.5", isToday && "border-primary/40 ring-1 ring-primary/20")} aria-label={dateLabel(day)}>
+            <h3 className={cn("text-sm font-semibold capitalize", isToday ? "text-primary" : "text-foreground")}>{dateLabel(day)}</h3>
             {entries.filter((event) => !event.time).map((event) => eventButton(event, true))}
             {view === "semana" && !showSlotsOnMobile && <div className="space-y-2 md:hidden">
               {entries.filter((event) => event.time).map((event) => eventButton(event, true))}
               <Button size="sm" variant="outline" onClick={() => setDate(day)}>Ver horários</Button>
             </div>}
             <div className={cn("space-y-1", !showSlotsOnMobile && "hidden md:block")}>
-              {hours.map((hour) => {
+              {visibleHours.map((hour) => {
                 const hourEvents = entries.filter((e) => e.time && (e.day < day ? hour === "00:00" : e.time.slice(0, 2) === hour.slice(0, 2)));
                 const occupied = entries.some((e) => {
                   if (!e.time) return false;
@@ -205,16 +286,17 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
                   const endTime = end && end.slice(0, 10) === day ? end.slice(-5) : "24:00";
                   return start.slice(0, 2) === hour.slice(0, 2) || Boolean(end && start <= hour && hour < endTime);
                 });
-                return <div key={hour} className="space-y-1 border-t pt-1">
+                return <div key={hour} className="space-y-1 border-t border-border/60 pt-1">
                   {writableCouncils.length > 0 ? <button type="button" aria-label={`Adicionar em ${dateLabel(day)} às ${hour}`} onClick={() => create(day, hour)}
-                    className="flex w-full justify-between gap-1 rounded px-1 py-1 text-xs focus-visible:outline-2 focus-visible:outline-ring"><span>{hour}</span><span className="text-muted-foreground">{occupied ? "Ocupado" : "Livre"}</span></button>
-                    : <p className="flex justify-between gap-1 px-1 text-xs"><span>{hour}</span><span>{occupied ? "Ocupado" : "Livre"}</span></p>}
+                    className="flex w-full justify-between gap-1 rounded px-1 py-0.5 text-xs tabular-nums transition-colors hover:bg-secondary/70 focus-visible:outline-2 focus-visible:outline-ring"><span className="font-medium text-foreground/80">{hour}</span><span className={occupied ? "font-medium text-primary" : "text-muted-foreground/70"}>{occupied ? "Ocupado" : "Livre"}</span></button>
+                    : <p className="flex justify-between gap-1 px-1 text-xs tabular-nums"><span className="font-medium text-foreground/80">{hour}</span><span className={occupied ? "font-medium text-primary" : "text-muted-foreground/70"}>{occupied ? "Ocupado" : "Livre"}</span></p>}
                   {hourEvents.map((event) => eventButton(event, true))}
                 </div>;
               })}
             </div>
           </section>;
         })}
+        </div>
       </div>}
 
       {view === "agenda" && <div className="space-y-3">
@@ -275,28 +357,30 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
           <p>{categories[selected.type]} · {formatDateOnly(selected.day)}{selected.time ? ` às ${selected.time}` : " · Sem horário registrado"}{selected.until ? ` até ${selected.until}` : ""}</p>
           <p>{councils.find((c) => c.value === selected.councilId)?.label}</p>
           {selected.personId && people.some((p) => p.value === selected.personId) && <p>Colaborador: {people.find((p) => p.value === selected.personId)?.label}</p>}
-          {selected.description && <p className="whitespace-pre-wrap break-words">{selected.description}</p>}
-          {selected.href && <Link className={buttonVariants({ variant: "outline" })} href={selected.href} onClick={(event) => {
-            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.current?.close();
-          }}>Abrir registro original</Link>}
-          {history.length > 1 || history.some((entry) => entry.outcome) ? <section className="space-y-2 border-t pt-3" aria-label="Histórico de acompanhamentos">
+          {selected.description && <p className="whitespace-pre-wrap break-words rounded-lg bg-muted/40 p-3">{selected.description}</p>}
+          {history.length > 1 || history.some((entry) => entry.outcome) ? <section className="space-y-2 border-t border-border/70 pt-3" aria-label="Histórico de acompanhamentos">
             <h3 className="font-semibold">Histórico de acompanhamentos</h3>
-            <ol className="space-y-3">
-              {history.map((entry) => <li key={entry.id} className="rounded-lg border p-3">
+            <ol className="space-y-2.5">
+              {history.map((entry) => <li key={entry.id} className="rounded-lg border border-border/70 p-3">
                 <p className="font-medium">{formatDateOnly(entry.day)}{entry.time ? ` às ${entry.time}` : ""} · {statusLabels[entry.status ?? "agendado"]}</p>
                 {entry.outcome && <p className="mt-1 whitespace-pre-wrap">{entry.outcome}</p>}
                 {entry.rescheduleReason && <p className="mt-1 text-muted-foreground">Próximo passo: {entry.rescheduleReason}</p>}
               </li>)}
             </ol>
           </section> : null}
-          {!selected.appointmentId && selected.sourceType && selected.sourceId && selected.followUpEligible && (
-            <Button variant="outline" onClick={() => { editedStart.current = ""; setForm({ day: selected.day, time: selected.time ?? "09:00", origin: selected }); setSelectedId(""); }}>
-              Guardar na agenda sem digitar de novo
-            </Button>
-          )}
-          {selected.followUpEligible && <Button onClick={() => { editedStart.current = ""; setFollowUp(selected); setSelectedId(""); }}>
-            Registrar andamento e agendar próximo
-          </Button>}
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
+            {selected.followUpEligible && <Button onClick={() => { editedStart.current = ""; setFollowUp(selected); setSelectedId(""); }}>
+              Registrar andamento e agendar próximo
+            </Button>}
+            {selected.href && <Link className={buttonVariants({ variant: "outline" })} href={selected.href} onClick={(event) => {
+              if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.current?.close();
+            }}>Abrir registro original</Link>}
+            {!selected.appointmentId && selected.sourceType && selected.sourceId && selected.followUpEligible && (
+              <Button variant="outline" onClick={() => { editedStart.current = ""; setForm({ day: selected.day, time: selected.time ?? "09:00", origin: selected }); setSelectedId(""); }}>
+                Guardar na agenda sem digitar de novo
+              </Button>
+            )}
+          </div>
         </div>}
       </dialog>
     </section>

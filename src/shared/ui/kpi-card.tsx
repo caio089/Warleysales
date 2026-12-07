@@ -14,36 +14,48 @@ interface KpiCardProps {
 }
 
 export function KpiCard({ label, value, hint, icon, href, accent = false }: KpiCardProps) {
+  const formatted = value ?? "—";
+  const isLongValue = typeof formatted === "string" && formatted.length >= 12;
+
   const inner = (
     <>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">{label}</span>
+      <div className="flex items-start justify-between gap-2.5">
+        <span className="min-w-0 text-[0.7rem] font-semibold leading-snug tracking-wider text-muted-foreground uppercase">
+          {label}
+        </span>
         {icon ? (
           <div
             className={cn(
-              "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105",
+              "flex size-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105",
               accent
-                ? "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400"
-                : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+                ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
+                : "bg-secondary text-primary",
             )}
           >
             {icon}
           </div>
         ) : null}
       </div>
-      <div className="mt-1 flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-        <span className="min-w-0 break-words text-xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100 sm:text-2xl">
-          {value ?? "—"}
-        </span>
-        {hint ? <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{hint}</span> : null}
+      <div className="mt-2.5 min-w-0 space-y-0.5">
+        <p
+          className={cn(
+            "font-bold leading-tight tracking-tight tabular-nums text-foreground",
+            isLongValue ? "text-lg sm:text-xl whitespace-nowrap" : "text-xl sm:text-2xl",
+          )}
+        >
+          {formatted}
+        </p>
+        {hint ? (
+          <p className="text-xs leading-snug text-muted-foreground">{hint}</p>
+        ) : null}
       </div>
     </>
   );
 
   const className = cn(
-    "bg-white dark:bg-card rounded-2xl p-4 border border-slate-200/80 dark:border-border/80 border-l-4 shadow-xs flex flex-col justify-between min-h-28 transition-all group",
-    accent ? "border-l-amber-500" : "border-l-emerald-500",
-    href && "hover:border-slate-300 dark:hover:border-border hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942]/20",
+    "kpi-card group flex h-full min-h-[6.75rem] min-w-0 flex-col justify-between rounded-2xl border border-border/80 border-l-4 bg-card p-4 shadow-xs transition-all",
+    accent ? "border-l-amber-500" : "border-l-primary",
+    href && "hover:border-primary/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   );
 
   if (href) {

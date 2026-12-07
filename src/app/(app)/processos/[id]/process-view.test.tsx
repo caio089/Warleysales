@@ -320,4 +320,49 @@ describe("ProcessView", () => {
     expect(html).toContain('id="panel-governanca" aria-labelledby="tab-governanca"');
     expect(html).toContain('id="panel-historico" aria-labelledby="tab-historico"');
   });
+
+  it("exibe o banner de próximo passo no fluxo e aponta para recebimento após homologação", () => {
+    const html = renderToStaticMarkup(
+      <ProcessView
+        {...BASE_PROPS}
+        view={{
+          ...BASE_PROPS.view,
+          process: {
+            ...BASE_PROPS.view.process,
+            contractingMode: "registro_precos",
+            publicSessionDate: "2026-12-20",
+          },
+          progress: {
+            ...BASE_PROPS.view.progress,
+            isComplete: true,
+            validTypes: ["DFD", "ETP", "MR", "TR", "PP", "PJ", "ED"],
+          },
+          completion: "completa",
+        }}
+        formalization={{
+          id: "form-1",
+          processId: "proc-101",
+          requestId: "req-1",
+          councilId: "council-1",
+          supplierId: "sup-1",
+          instrumentType: "contrato",
+          instrumentNumber: "CTR 05/2026",
+          estimatedValue: 50000,
+          contractedValue: 48000,
+          savingsValue: 2000,
+          savingsPercent: 4,
+          status: "homologado",
+          homologatedBy: "user-1",
+          homologatedAt: new Date("2026-01-20T10:00:00Z"),
+          homologationNote: null,
+          createdBy: "user-1",
+          createdAt: new Date("2026-01-15T10:00:00Z"),
+        }}
+      />,
+    );
+
+    expect(html).toContain("Próximo passo no fluxo");
+    expect(html).toContain("/solicitacoes/req-1#recebimento");
+    expect(html).toContain("/estoque");
+  });
 });

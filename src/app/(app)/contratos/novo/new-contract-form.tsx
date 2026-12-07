@@ -52,6 +52,7 @@ export function NewContractForm({
     processNumber: string;
     object?: string;
     defaultValue?: number | null;
+    defaultSupplierId?: string | null;
     validityStartDate?: string | null;
     requestMaterials?: { materialId: string; name: string; quantity: number }[];
     /** Atas do processo para consumir saldo (registro de preços). */
@@ -62,7 +63,11 @@ export function NewContractForm({
   const [councilId, setCouncilId] = useState(lockedProcess?.councilId ?? initial?.councilId ?? "");
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [extracted, setExtracted] = useState<ExtractedContract | null>(null);
-  const [supplierId, setSupplierId] = useState(lockedProcess?.atas?.find((ata) => ata.status === "Vigente")?.supplierId ?? "");
+  const [supplierId, setSupplierId] = useState(
+    lockedProcess?.atas?.find((ata) => ata.status === "Vigente")?.supplierId ??
+      lockedProcess?.defaultSupplierId ??
+      "",
+  );
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState("");
   const [pdfVersion, setPdfVersion] = useState(0);
@@ -170,7 +175,7 @@ export function NewContractForm({
         <ActionForm
           key={`ctr-${ataId}-${pdfVersion}`}
           action={createContractFormAction}
-          submitLabel="Registrar contrato e descontar da ata"
+          submitLabel={valueFromQuantities ? "Registrar contrato e descontar da ata" : "Registrar contrato"}
           hiddenFields={{
             councilId: lockedProcess.councilId,
             processId: lockedProcess.processId,

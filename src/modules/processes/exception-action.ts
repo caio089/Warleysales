@@ -29,6 +29,7 @@ export async function documentExceptionAction(_previous: ActionState, form: Form
   }, "Etapa documental atualizada.");
   if (result.status === "success") {
     revalidatePath(`/processos/${processId}`);
+    revalidatePath(`/solicitacoes/processos/${processId}`);
     revalidatePath("/processos");
     revalidatePath("/dashboard");
   }

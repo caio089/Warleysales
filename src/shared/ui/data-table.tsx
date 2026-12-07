@@ -24,6 +24,7 @@ export interface DataTableColumn<T> {
   sortable?: boolean;
   searchable?: boolean;
   className?: string;
+  headerClassName?: string;
 }
 
 interface DataTableProps<T> {
@@ -89,47 +90,70 @@ export function DataTable<T>({
   const hasActiveQuery = search.trim().length > 0 || Object.values(activeFilters).some(Boolean);
   const clearQuery = () => updateTableState({ ...tableState, search: "", filters: {}, page: 1 });
 
+  const filterGridClass =
+    filters.length === 0
+      ? "grid gap-3"
+      : filters.length === 1
+        ? "grid items-end gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(11rem,1fr)]"
+        : filters.length === 2
+          ? "grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(10rem,1fr))]"
+          : filters.length === 3
+            ? "grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(10rem,1fr))]"
+            : "grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4";
+
   return (
-    <section aria-label={caption} className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-card text-primary" aria-hidden><SlidersHorizontal className="size-4" /></span>
-          <div>
-            <h2 className="font-heading text-lg font-semibold text-primary">{caption}</h2>
-            <p className="text-xs text-muted-foreground" aria-live="polite">{result.total} de {data.length} registros</p>
+    <section aria-label={caption} className="space-y-3">
+      <div className="surface-card space-y-3 p-3.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-secondary/70 text-primary" aria-hidden>
+              <SlidersHorizontal className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="break-words font-heading text-base font-semibold leading-tight text-primary sm:text-lg">{caption}</h2>
+              <p className="text-xs text-muted-foreground" aria-live="polite">
+                {result.total} de {data.length} registros
+              </p>
+            </div>
           </div>
+          {hasActiveQuery ? (
+            <Button type="button" variant="ghost" size="sm" onClick={clearQuery} className="shrink-0">
+              <X className="size-3.5" aria-hidden /> Limpar filtros
+            </Button>
+          ) : null}
         </div>
-        {hasActiveQuery ? <Button type="button" variant="ghost" size="sm" onClick={clearQuery}><X className="size-3.5" aria-hidden /> Limpar filtros</Button> : null}
-      </div>
-      <div className="surface-card grid items-end gap-3 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
-        <div className="min-w-0">
-          <label htmlFor={searchId} className="mb-1.5 block text-sm font-medium">Buscar em {caption}</label>
-          <div className="relative">
-          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" aria-hidden />
-          <Input
-            id={searchId}
-            type="text"
-            placeholder={`Buscar em ${caption.toLowerCase()}…`}
-            className="pl-9"
-            value={search}
-            onChange={(e) => updateTableState({ ...tableState, search: e.target.value, page: 1 })}
-            autoComplete="off"
-          />
+        <div className={filterGridClass}>
+          <div className={filters.length > 3 ? "min-w-0 sm:col-span-2" : filters.length === 0 ? "min-w-0 sm:max-w-md" : "min-w-0"}>
+            <label htmlFor={searchId} className="mb-1 block text-xs font-medium text-muted-foreground">
+              Buscar em {caption}
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" aria-hidden />
+              <Input
+                id={searchId}
+                type="text"
+                placeholder={`Buscar em ${caption.toLowerCase()}…`}
+                className="h-9 pl-9"
+                value={search}
+                onChange={(e) => updateTableState({ ...tableState, search: e.target.value, page: 1 })}
+                autoComplete="off"
+              />
+            </div>
           </div>
+          {filters.map((filter) => (
+            <label key={filter.id} className="flex min-w-0 flex-col gap-1">
+              <span className="truncate text-xs font-medium text-muted-foreground">{filter.label}</span>
+              <select
+                className="h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm font-medium text-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none"
+                value={activeFilters[filter.id] ?? ""}
+                onChange={(e) => updateTableState({ ...tableState, filters: { ...activeFilters, [filter.id]: e.target.value }, page: 1 })}
+              >
+                <option value="">Todos</option>
+                {filter.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </label>
+          ))}
         </div>
-        {filters.map((filter) => (
-          <label key={filter.id} className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-sm font-medium">{filter.label}</span>
-            <select
-              className="h-10 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm font-medium text-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none"
-              value={activeFilters[filter.id] ?? ""}
-              onChange={(e) => updateTableState({ ...tableState, filters: { ...activeFilters, [filter.id]: e.target.value }, page: 1 })}
-            >
-              <option value="">Todos</option>
-              {filter.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-          </label>
-        ))}
       </div>
 
       {result.total === 0 ? (
@@ -149,19 +173,25 @@ export function DataTable<T>({
                     const active = sortKey === col.key;
                     const ariaSort = active ? (sortDirection === "asc" ? "ascending" : "descending") : "none";
                     const Icon = !active ? ArrowUpDown : sortDirection === "asc" ? ArrowUp : ArrowDown;
+                    const isRight = col.headerClassName?.includes("text-right");
                     return (
-                      <th key={col.key} scope="col" aria-sort={col.sortable ? ariaSort : undefined} className="px-4 py-3.5 text-[0.7rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                      <th
+                        key={col.key}
+                        scope="col"
+                        aria-sort={col.sortable ? ariaSort : undefined}
+                        className={`px-4 py-3 text-[0.7rem] font-semibold tracking-[0.1em] text-muted-foreground uppercase whitespace-nowrap ${col.headerClassName ?? ""}`}
+                      >
                         {col.sortable ? (
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 rounded-md tracking-[0.12em] uppercase transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className={`inline-flex items-center gap-1 rounded-md tracking-[0.1em] uppercase whitespace-nowrap transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${isRight ? "flex-row-reverse" : ""}`}
                             onClick={() => {
                               const next = nextSort({ key: sortKey, direction: sortDirection }, col.key);
                               updateTableState({ ...tableState, sortKey: next.key, sortDirection: next.direction, page: 1 });
                             }}
                           >
                             {col.header}
-                            <Icon className="size-3.5" aria-hidden />
+                            <Icon className="size-3.5 shrink-0" aria-hidden />
                           </button>
                         ) : col.header}
                       </th>
@@ -173,7 +203,7 @@ export function DataTable<T>({
                 {result.rows.map((row) => (
                   <tr key={getRowId(row)} className="border-t border-border/70 transition-colors even:bg-secondary/20 hover:bg-primary/[0.06] focus-within:bg-primary/[0.06]">
                     {columns.map((col) => (
-                      <td key={col.key} className={col.className ?? "px-4 py-3.5"}>
+                      <td key={col.key} className={col.className ?? "px-4 py-3"}>
                         {col.render ? col.render(row) : (col.accessor(row) ?? "—")}
                       </td>
                     ))}

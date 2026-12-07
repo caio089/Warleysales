@@ -118,18 +118,12 @@ async function Content() {
         const councils = lookups.councils.map((c) => ({ value: c.id, label: c.label }));
         const materials = lookups.materials.map((m) => ({ value: m.id, label: m.label }));
 
+        const showMinimumPanel = canAdjust && materials.length > 0 && councils.length > 0;
+
         return (
-          <div className="space-y-8">
-            <Suspense fallback={<ModuleInsightFallback />}>
-              <ModuleInsight moduleName="Estoque" sourceHref="/estoque" facts={[
-                { label: "Bloqueado", value: summary.totalBlocked },
-                { label: "Pronto para uso", value: summary.totalReady },
-                { label: "Reservado", value: summary.totalReserved },
-                { label: "Itens críticos", value: levels.filter((l) => l.level === "critico").length },
-              ]} />
-            </Suspense>
+          <div className="space-y-6">
             {/* KPIs de Estoque */}
-            <section aria-label="Métricas de Estoque" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <section aria-label="Métricas de Estoque" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <KpiCard
                 icon={<Lock className="size-4" aria-hidden />}
                 label="Bloqueado em Formalização"
@@ -156,47 +150,79 @@ async function Content() {
               />
             </section>
 
-            {canMove ? (
-              <section id="movimentar" aria-labelledby="informar-quantidade" className="surface-card max-w-4xl scroll-mt-24 p-6">
-                <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary">
-                      <PackagePlus className="size-4" aria-hidden />
-                    </span>
-                    <div>
-                      <h2 id="informar-quantidade" className="font-heading text-base font-semibold tracking-tight text-primary">
-                        Movimentar estoque
-                      </h2>
-                      <p className="text-xs text-muted-foreground">
-                        Entrada no estoque, saída como entrega ao órgão, ou um ajuste de saldo.
-                      </p>
-                    </div>
-                  </div>
-                  <Link href="/estoque/movimentacoes" className="text-xs font-medium text-primary underline-offset-4 hover:underline">
-                    Ver histórico
-                  </Link>
-                </div>
+            <Suspense fallback={<ModuleInsightFallback />}>
+              <ModuleInsight moduleName="Estoque" sourceHref="/estoque" facts={[
+                { label: "Bloqueado", value: summary.totalBlocked },
+                { label: "Pronto para uso", value: summary.totalReady },
+                { label: "Reservado", value: summary.totalReserved },
+                { label: "Itens críticos", value: levels.filter((l) => l.level === "critico").length },
+              ]} />
+            </Suspense>
 
-                {materials.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    Cadastre um material em{" "}
-                    <Link href="/estoque/materiais" className="font-medium text-primary underline-offset-4 hover:underline">
-                      Materiais
-                    </Link>{" "}
-                    antes de lançar quantidade.
-                  </p>
-                ) : councils.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Cadastre uma empresa antes de lançar estoque.</p>
-                ) : (
-                  <MovementForm
-                    councils={councils}
-                    materials={materials}
-                    entrySources={entrySources}
-                    defaultType="entry"
-                    allowAdjust={canAdjust}
-                  />
-                )}
-              </section>
+            {canMove || showMinimumPanel ? (
+              <div className={canMove && showMinimumPanel ? "grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]" : ""}>
+                {canMove ? (
+                  <section id="movimentar" aria-labelledby="informar-quantidade" className="surface-card min-w-0 scroll-mt-24 p-5 sm:p-6">
+                    <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                          <PackagePlus className="size-4" aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                          <h2 id="informar-quantidade" className="font-heading text-base font-semibold tracking-tight text-primary">
+                            Movimentar estoque
+                          </h2>
+                          <p className="text-xs text-muted-foreground">
+                            Entrada no estoque, saída como entrega ao órgão, ou ajuste de saldo.
+                          </p>
+                        </div>
+                      </div>
+                      <Link href="/estoque/movimentacoes" className="shrink-0 text-xs font-medium text-primary underline-offset-4 hover:underline">
+                        Ver histórico
+                      </Link>
+                    </div>
+
+                    {materials.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">
+                        Cadastre um material em{" "}
+                        <Link href="/estoque/materiais" className="font-medium text-primary underline-offset-4 hover:underline">
+                          Materiais
+                        </Link>{" "}
+                        antes de lançar quantidade.
+                      </p>
+                    ) : councils.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">Cadastre uma empresa antes de lançar estoque.</p>
+                    ) : (
+                      <MovementForm
+                        councils={councils}
+                        materials={materials}
+                        entrySources={entrySources}
+                        defaultType="entry"
+                        allowAdjust={canAdjust}
+                      />
+                    )}
+                  </section>
+                ) : null}
+
+                {showMinimumPanel ? (
+                  <section aria-labelledby="estoque-minimo" className="surface-card min-w-0 p-5 sm:p-6">
+                    <div className="mb-4 flex items-center gap-2.5">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                        <AlertTriangle className="size-4" aria-hidden />
+                      </span>
+                      <div className="min-w-0">
+                        <h2 id="estoque-minimo" className="font-heading text-base font-semibold tracking-tight text-primary">
+                          Estoque mínimo
+                        </h2>
+                        <p className="text-xs text-muted-foreground">
+                          Define quando o saldo pronto para uso entra em atenção ou crítico.
+                        </p>
+                      </div>
+                    </div>
+                    <MinimumForm councils={councils} materials={materials} />
+                  </section>
+                ) : null}
+              </div>
             ) : null}
 
             <section aria-label="Solicitações no estoque" className="space-y-3">
@@ -271,25 +297,6 @@ async function Content() {
                 emptyDescription="Use Movimentar estoque acima para lançar a primeira entrada."
               />
             </section>
-
-            {canAdjust && materials.length > 0 && councils.length > 0 ? (
-              <section aria-labelledby="estoque-minimo" className="surface-card p-6">
-                <div className="mb-4 flex items-center gap-2">
-                  <span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary">
-                    <AlertTriangle className="size-4" aria-hidden />
-                  </span>
-                  <div>
-                    <h2 id="estoque-minimo" className="font-heading text-base font-semibold tracking-tight text-primary">
-                      Estoque mínimo
-                    </h2>
-                    <p className="text-xs text-muted-foreground">
-                      Linha de alerta para avisar quando o saldo pronto para uso ficar baixo.
-                    </p>
-                  </div>
-                </div>
-                <MinimumForm councils={councils} materials={materials} />
-              </section>
-            ) : null}
           </div>
         );
       }}

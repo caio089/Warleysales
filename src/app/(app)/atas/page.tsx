@@ -27,7 +27,7 @@ async function Content() {
       {({ atas, lookups, processLabel }) => (
         <>
         <PageHeader eyebrow="Acompanhamento · Compras" title="Atas de registro de preços" description="Acompanhe vigência, prorrogações e o vínculo de cada ata com seu processo. Rascunhos ainda não consomem saldo." />
-        <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo das atas">
+        <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo das atas">
           <KpiCard icon={<Archive className="size-4" aria-hidden />} label="Total de atas" value={atas.length} />
           <KpiCard icon={<Clock3 className="size-4" aria-hidden />} label="Rascunhos" value={atas.filter((a) => a.ata.status === "rascunho").length} hint="Aguardam ativação" />
           <KpiCard icon={<FileCheck2 className="size-4" aria-hidden />} label="Vigentes" value={atas.filter((a) => a.validity === "vigente" && a.ata.status !== "rascunho").length} />
@@ -47,10 +47,10 @@ async function Content() {
           columns={[
             { key: "number", header: "Número", kind: "link", hrefKey: "href" }, { key: "council", header: "Órgão gerenciador" },
             { key: "process", header: "Processo", kind: "link", hrefKey: "processHref" },
-            { key: "status", header: "Situação" }, { key: "endDate", header: "Vigência até", kind: "date" }, { key: "extensions", header: "Prorrogações", kind: "number" },
+            { key: "status", header: "Situação", kind: "status", dictionary: "ata" }, { key: "endDate", header: "Vigência até", kind: "date" }, { key: "extensions", header: "Prorrogações", kind: "number" },
           ]}
-          filterKeys={[{ key: "status", label: "Situação" }]}
-          emptyTitle="Nenhuma ata no banco"
+          filterKeys={[{ key: "status", label: "Situação", dictionary: "ata" }]}
+          emptyTitle="Nenhuma ata cadastrada"
           emptyDescription="Cadastre a ata, ative e use nas solicitações para o saldo comprometido aparecer."
 
         />

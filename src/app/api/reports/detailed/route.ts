@@ -11,7 +11,11 @@ export async function GET(request: Request) {
   if (!services) return Response.json({ error: "Relatórios indisponíveis." }, { status: 503 });
   const filter = parseDetailedFilter(Object.fromEntries(new URL(request.url).searchParams));
   const result = await buildDetailedReport(services, session.actor, filter);
-  if (!result.ok) return Response.json({ error: result.message }, { status: result.code === "FORBIDDEN" ? 403 : 400 });
+  if (!result.ok) {
+    const status = result.code === "FORBIDDEN" ? 403 : result.code === "NOT_FOUND" ? 404 : 400;
+    return Response.json({ error: result.message }, { status });
+  }
   const pdf = await detailedReportPdf(result.data, session.displayName || "Usuário autenticado", new Date());
-  return new Response(pdf as BodyInit, { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="relatorio-${filter.kind}.pdf"`, "Cache-Control": "private, no-store" } });
+  const filename = `relatorio-${filter.kind}${filter.month ? `-${filter.month}` : ""}.pdf`;
+  return new Response(pdf as BodyInit, { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${filename}"`, "Cache-Control": "private, no-store" } });
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ClipboardCheck, FolderKanban, Handshake, History, ShieldCheck } from "lucide-react";
 import { DOCUMENT_TYPES } from "@/modules/processes/domain/document-types";
+import { resolveProcessNextStep } from "@/modules/processes/domain/flow-next-step";
 import { needsAta } from "@/modules/processes/contracting-mode";
 import Link from "next/link";
 import type { Attachment } from "@/modules/documents/schemas";
@@ -19,6 +20,7 @@ import type { FormalizationSupplier } from "./formalization-card";
 import { PlanDossierCard } from "@/app/(app)/solicitacoes/plan-dossier-card";
 import { planDossier } from "@/app/(app)/solicitacoes/request-facets";
 import type { TimelineEntry } from "@/shared/ui/activity-timeline";
+import { FlowNextStepBanner } from "./process-flow-banner";
 import { ProcessHeader } from "./process-header";
 import { ProcessClassificationForm } from "./process-classification-form";
 import {
@@ -130,12 +132,12 @@ export function ProcessView({
 
   useEffect(() => {
     const syncTabFromUrl = () => {
-      setActiveTab(processTabFromSearch(window.location.search));
+      setActiveTab(processTabFromSearch(window.location.search, initialTab));
     };
     syncTabFromUrl();
     window.addEventListener("popstate", syncTabFromUrl);
     return () => window.removeEventListener("popstate", syncTabFromUrl);
-  }, []);
+  }, [initialTab]);
 
   function selectTab(tab: ProcessTabId) {
     setActiveTab(tab);
@@ -209,6 +211,27 @@ export function ProcessView({
   const canManageDocs = canManage && workUnlocked;
   const canLinkInstruments = canManage && workUnlocked;
 
+  const totalRequested = relatedRequests.reduce((sum, item) => sum + item.requested, 0);
+  const totalReceived = relatedRequests.reduce((sum, item) => sum + item.received, 0);
+  const nextStep = resolveProcessNextStep({
+    processId: view.process.id,
+    councilId: view.process.councilId,
+    processStatus: view.process.status,
+    requestId,
+    requestStatus: approvalRequest?.status ?? null,
+    contractingMode: view.process.contractingMode ?? null,
+    validDocumentTypesCount: typesCount,
+    totalDocumentTypesCount: totalTypesCount,
+    documentalComplete: documentsReady,
+    publicSessionDate: view.process.publicSessionDate ?? null,
+    linkedAtasCount: linkedAtas.length,
+    linkedContractsCount: linkedContracts.length,
+    formalizationStatus: formalization?.status ?? null,
+    totalRequested: relatedRequests.length > 0 ? totalRequested : undefined,
+    totalReceived: relatedRequests.length > 0 ? totalReceived : undefined,
+    isWarley,
+  });
+
   const tabs: TabDefinition[] = [
     {
       id: "aprovacoes",
@@ -269,7 +292,17 @@ export function ProcessView({
       )}
 
       <PlanDossierCard dossier={dossier} objectText={productName} />
-      {requestId && canManage ? <Link href={`/solicitacoes/${requestId}`} className="inline-flex rounded-md border px-4 py-2 text-sm font-medium">Corrigir solicitação vinculada</Link> : null}
+
+      {/* Guia contextual de próximo passo no fluxo completo */}
+      <FlowNextStepBanner nextStep={nextStep} onSelectTab={selectTab} />
+
+      {requestId && canManage ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/solicitacoes/${requestId}`} className="inline-flex rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted/40">
+            Corrigir solicitação vinculada
+          </Link>
+        </div>
+      ) : null}
 
       {/* 2. Barra de Navegação por Abas */}
       <nav
@@ -361,6 +394,7 @@ export function ProcessView({
                 </div>
               ) : null}
               <DocumentationTab
+                councilId={view.process.councilId}
                 estimatedValue={initialValue}
                 canEditEstimatedValue={canManageDocs && !view.process.snapshot && !["cancelado", "arquivado"].includes(view.process.status)}
                 priceResearchItems={requestItems}

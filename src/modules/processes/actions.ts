@@ -34,7 +34,10 @@ export async function classifyProcessFormAction(_previous: ActionState, formData
     }
     return services.processes.classify(actor, { processId, responsibleId, processType: formData.get("processType") || null });
   }, "Dados do processo atualizados.");
-  if (result.status === "success") revalidatePath(`/solicitacoes/processos/${processId}`);
+  if (result.status === "success") {
+    revalidatePath(`/processos/${processId}`);
+    revalidatePath(`/solicitacoes/processos/${processId}`);
+  }
   return result.status === "success" ? { status: "success", message: result.message } : result;
 }
 
@@ -48,20 +51,25 @@ export async function savePublicSessionDateFormAction(_previous: ActionState, fo
     "Data da sessão pública atualizada.",
   );
   if (result.status === "success") {
+    revalidatePath(`/processos/${processId}`);
     revalidatePath(`/solicitacoes/processos/${processId}`);
+    revalidatePath("/processos");
+    revalidatePath("/solicitacoes");
     revalidatePath("/calendario");
   }
   return result.status === "success" ? { status: "success", message: result.message } : result;
 }
 
 export async function changeProcessStatusFormAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const processId = String(formData.get("processId") ?? "");
   const result = await runAction(
-    ({ services, actor }) => services.processes.changeStatus(actor, { processId: formData.get("processId"), status: formData.get("status") }),
+    ({ services, actor }) => services.processes.changeStatus(actor, { processId, status: formData.get("status") }),
     "Situação do processo atualizada.",
   );
   if (result.status === "success") {
     revalidatePath("/processos");
-    revalidatePath(`/processos/${formData.get("processId")}`);
+    revalidatePath(`/processos/${processId}`);
+    revalidatePath(`/solicitacoes/processos/${processId}`);
     revalidatePath("/administracao/retencao");
   }
   return result.status === "success" ? { status: "success", message: result.message } : result;
@@ -81,6 +89,7 @@ export async function registerClosingReportFormAction(_previous: ActionState, fo
   if (result.status === "success") {
     revalidatePath("/processos");
     revalidatePath(`/processos/${processId}`);
+    revalidatePath(`/solicitacoes/processos/${processId}`);
     revalidatePath("/administracao/retencao");
   }
   return result.status === "success" ? { status: "success", message: result.message } : result;

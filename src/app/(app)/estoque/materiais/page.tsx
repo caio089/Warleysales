@@ -27,7 +27,7 @@ async function Content() {
       {({ materials, canCreate }) => (
         <>
           <PageHeader eyebrow="Estoque · Cadastro" backHref="/estoque" backLabel="Voltar para Estoque" title="Materiais" description="Organize o catálogo usado nas solicitações, pedidos e movimentações de estoque." actions={canCreate ? <a href="#novo-material" className={buttonVariants()}><Plus className="size-4" aria-hidden /> Novo material</a> : undefined} />
-          <div className="mb-6 grid gap-3 sm:grid-cols-3" aria-label="Resumo dos materiais">
+          <div className="mb-5 grid gap-3 sm:grid-cols-3" aria-label="Resumo dos materiais">
             <KpiCard icon={<Archive className="size-4" aria-hidden />} label="Cadastrados" value={materials.length} />
             <KpiCard icon={<CheckCircle2 className="size-4" aria-hidden />} label="Ativos" value={materials.filter((m) => m.active).length} />
             <KpiCard icon={<CirclePause className="size-4" aria-hidden />} label="Inativos" value={materials.filter((m) => !m.active).length} />
@@ -38,12 +38,12 @@ async function Content() {
               { label: "Ativos", value: materials.filter((m) => m.active).length },
             ]} />
           </Suspense>
-          <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className={canCreate ? "mt-5 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]" : "mt-5"}>
             <SimpleTable
               caption="Catálogo de materiais"
               rows={materials.map((m) => ({ id: m.id, code: m.code, name: m.name, unit: m.unit, active: m.active ? "Ativo" : "Inativo" }))}
-              columns={[{ key: "code", header: "Código" }, { key: "name", header: "Nome" }, { key: "unit", header: "Unidade" }, { key: "active", header: "Situação" }]}
-              filterKeys={[{ key: "active", label: "Situação" }]}
+              columns={[{ key: "code", header: "Código" }, { key: "name", header: "Nome" }, { key: "unit", header: "Unidade" }, { key: "active", header: "Situação", kind: "status", dictionary: "active" }]}
+              filterKeys={[{ key: "active", label: "Situação", dictionary: "active" }]}
               emptyTitle="Nenhum material cadastrado"
               emptyDescription="Cadastre um material para usá-lo nas solicitações e no estoque."
             />

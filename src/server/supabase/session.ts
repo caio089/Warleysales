@@ -25,11 +25,13 @@ export async function resolveActorFromSession(): Promise<SessionState> {
     if (error || !userId) return { status: "anonymous" };
 
     const admin = getServiceClient();
-    const profileResponse = await admin.from("profiles").select("full_name, is_central_admin, is_special_deleter, active").eq("id", userId).maybeSingle<ProfileRow>();
+    // Executa as duas consultas de autorização em paralelo para eliminar um round-trip sequencial.
+    const [profileResponse, membershipsResponse] = await Promise.all([
+      admin.from("profiles").select("full_name, is_central_admin, is_special_deleter, active").eq("id", userId).maybeSingle<ProfileRow>(),
+      admin.from("council_memberships").select("council_id, role").eq("user_id", userId).returns<{ council_id: string; role: CouncilRole }[]>(),
+    ]);
     const profile = profileResponse.data;
     if (profileResponse.error || !profile || !profile.active) return { status: "anonymous" }; // inativo = sem acesso
-
-    const membershipsResponse = await admin.from("council_memberships").select("council_id, role").eq("user_id", userId).returns<{ council_id: string; role: CouncilRole }[]>();
     if (membershipsResponse.error) throw new Error(membershipsResponse.error.message);
     const memberships: Membership[] = (membershipsResponse.data ?? []).map((m) => ({ councilId: m.council_id, role: m.role }));
 

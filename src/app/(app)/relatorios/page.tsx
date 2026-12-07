@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BarChart3, Download, ShieldCheck } from "lucide-react";
+import { BarChart3, Download, FileDown, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AuditFilter } from "@/modules/audit/schemas";
 import { auditSources, operationalSources } from "@/modules/reports/analysis";
@@ -12,7 +12,6 @@ import { canReportOnPerson } from "@/shared/lib/authz/policy";
 import { formatCurrency, formatPercent } from "@/shared/lib/format";
 import { fail, ok } from "@/shared/lib/result";
 import { toFortalezaDate } from "@/shared/lib/time";
-import { LoadingState } from "@/shared/ui/feedback-states";
 import { KpiCard } from "@/shared/ui/kpi-card";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Screen } from "@/shared/ui/screen";
@@ -81,8 +80,8 @@ async function OperationalContent({ officialOnly }: { officialOnly: boolean }) {
               <KpiCard label="Economia gerada" value={formatCurrency(savings.totalSavings)} hint={`${formatPercent(savings.averageSavingsPercent)} de redução média`} accent={savings.totalSavings > 0} />
             </div>
           </section>
-          {preview ? <div role="status" className="rounded-xl border border-warning-foreground/30 bg-warning p-4 text-sm text-warning-foreground"><strong>Dados de demonstração.</strong> Ainda não há registros operacionais oficiais. Os números abaixo e o PDF são uma prévia e não devem ser usados como prestação de contas. <Link href="/relatorios?tab=indicadores&mode=official" className="font-semibold underline">Ver somente dados oficiais</Link>.</div> : null}
-          {onlyOfficial && !hasOperationalData(s, savings.count) ? <div role="status" className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">Ainda não há registros operacionais oficiais. <Link href="/relatorios?tab=indicadores" className="font-semibold text-primary underline">Ver prévia de demonstração</Link>.</div> : null}
+          {preview ? <div role="status" className="rounded-xl border border-warning-foreground/30 bg-warning p-4 text-sm text-warning-foreground"><strong>Dados de demonstração.</strong> Ainda não há registros operacionais oficiais. Os números abaixo e o PDF são uma prévia e não devem ser usados como prestação de contas. <Link href="/relatorios?tab=indicadores&mode=official" prefetch={false} className="font-semibold underline">Ver somente dados oficiais</Link>.</div> : null}
+          {onlyOfficial && !hasOperationalData(s, savings.count) ? <div role="status" className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">Ainda não há registros operacionais oficiais. <Link href="/relatorios?tab=indicadores" prefetch={false} className="font-semibold text-primary underline">Ver prévia de demonstração</Link>.</div> : null}
           <Suspense fallback={<ModuleInsightFallback />}>
             <ReportAnalysisPanel sources={operationalSources(s, savings)} />
           </Suspense>
@@ -253,9 +252,24 @@ async function ReportTabs(props: ReportsPageProps) {
   return (
       <div className="space-y-6">
         <div role="tablist" aria-label="Abas de relatórios" className="flex flex-wrap gap-2 border-b border-border pb-4">
-          <Link href="/relatorios?tab=central" role="tab" aria-selected={tab === "central"} className={cn("inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium", tab === "central" ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>Central de Relatórios</Link>
+          <Link
+            href="/relatorios?tab=central"
+            prefetch={false}
+            role="tab"
+            aria-selected={tab === "central"}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all",
+              tab === "central"
+                ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                : "border-border bg-card text-muted-foreground hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary hover:shadow-xs",
+            )}
+          >
+            <FileDown className="size-4" aria-hidden />
+            Central de Relatórios
+          </Link>
           <Link
             href="/relatorios?tab=indicadores"
+            prefetch={false}
             role="tab"
             aria-selected={tab === "indicadores"}
             className={cn(
@@ -270,6 +284,7 @@ async function ReportTabs(props: ReportsPageProps) {
           </Link>
           <Link
             href="/relatorios?tab=auditoria"
+            prefetch={false}
             role="tab"
             aria-selected={tab === "auditoria"}
             className={cn(
@@ -284,13 +299,13 @@ async function ReportTabs(props: ReportsPageProps) {
           </Link>
         </div>
 
-        <Suspense key={`${tab}-${officialOnly}`} fallback={<LoadingState />}>
-          {tab === "central" ? <ReportCentral raw={rawParams} /> : tab === "indicadores" ? (
-            <OperationalContent officialOnly={officialOnly} />
-          ) : (
-            <AuditContent rawParams={rawParams} />
-          )}
-        </Suspense>
+        {tab === "central" ? (
+          <ReportCentral raw={rawParams} />
+        ) : tab === "indicadores" ? (
+          <OperationalContent officialOnly={officialOnly} />
+        ) : (
+          <AuditContent rawParams={rawParams} />
+        )}
       </div>
   );
 }
@@ -298,8 +313,8 @@ async function ReportTabs(props: ReportsPageProps) {
 export default function ReportsPage(props: ReportsPageProps) {
   return (
     <>
-      <PageHeader title="Relatórios" description="Gere, baixe e acompanhe os principais relatórios e indicadores da operação." />
-      <Suspense fallback={<LoadingState title="Carregando relatórios…" />}>
+      <PageHeader title="Relatórios" description="Baixe rapidamente os relatórios em PDF e acompanhe os indicadores da operação." />
+      <Suspense fallback={null}>
         <ReportTabs searchParams={props.searchParams} />
       </Suspense>
     </>

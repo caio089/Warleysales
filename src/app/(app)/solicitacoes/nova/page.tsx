@@ -17,13 +17,22 @@ async function Content({
 }) {
   const { councilId: requestedCouncilId } = await searchParams;
   const result = await loadScreen(async (ctx) => {
-    const lookups = await loadLookups(ctx);
+    const [lookups, materials] = await Promise.all([
+      loadLookups(ctx),
+      ctx.services.inventory.listMaterials(ctx.actor),
+    ]);
     if (!lookups.ok) return lookups;
-    return ok({ lookups: lookups.data });
+    if (!materials.ok) return materials;
+    return ok({
+      lookups: lookups.data,
+      materials: materials.data
+        .filter((material) => material.active)
+        .map((material) => ({ name: material.name, unit: material.unit })),
+    });
   });
   return (
     <Screen result={result}>
-      {({ lookups: l }) => {
+      {({ lookups: l, materials }) => {
         const councils = l.councils.map((c) => ({ value: c.id, label: c.label }));
         const fromQuery =
           requestedCouncilId && councils.some((council) => council.value === requestedCouncilId)
@@ -36,6 +45,7 @@ async function Content({
         return (
           <NewRequestForm
             councils={councils}
+            materials={materials}
             defaultCouncilId={defaultCouncilId}
             lockCouncil={lockCouncil}
           />

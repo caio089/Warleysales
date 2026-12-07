@@ -21,13 +21,14 @@ type LockedContract = {
   processNumber: string;
   object: string;
   defaultValue: number | null;
+  defaultSupplierId?: string | null;
   validityStartDate: string | null;
   requestMaterials: { materialId: string; name: string; quantity: number }[];
   atas: ContractAtaOption[];
   suppliers: { value: string; label: string; cnpj: string | null }[];
 };
 
-/** Mesmo rascunho da aba do processo: materiais, vigência, valor e atas. */
+/** Mesmo rascunho da aba do processo: materiais, vigência, valor, fornecedor e atas. */
 async function contractDraft(
   ctx: { services: Services; actor: Actor },
   processId: string,
@@ -36,14 +37,16 @@ async function contractDraft(
   const detail = await ctx.services.processes.getDetail(ctx.actor, processId);
   if (!detail.ok) return detail.code === "NOT_FOUND" ? ok(null) : detail;
   const councilId = detail.data.view.process.councilId;
-  const [request, atas, suppliers] = await Promise.all([
+  const [request, atas, suppliers, formalization] = await Promise.all([
     ctx.services.purchases.findLinkedByProcess(ctx.actor, processId),
     ctx.services.atas.list(ctx.actor, { id: processId, councilId }),
     ctx.services.suppliers.list(ctx.actor),
+    ctx.services.formalizations.getByProcess(ctx.actor, processId),
   ]);
   if (!request.ok) return request;
   if (!atas.ok) return atas;
   if (!suppliers.ok) return suppliers;
+  if (!formalization.ok) return formalization;
   const process = detail.data.view.process;
   return ok({
     councilId,
@@ -52,7 +55,8 @@ async function contractDraft(
     processLabel: `${process.number} — ${process.title}`,
     processNumber: process.number,
     object: process.title,
-    defaultValue: request.data?.estimatedValue ?? process.estimatedValue ?? null,
+    defaultValue: formalization.data?.contractedValue ?? request.data?.estimatedValue ?? process.estimatedValue ?? null,
+    defaultSupplierId: formalization.data?.supplierId ?? null,
     validityStartDate: process.validityStartDate ?? null,
     requestMaterials: (request.data?.items ?? []).map((item) => ({
       materialId: item.materialId,

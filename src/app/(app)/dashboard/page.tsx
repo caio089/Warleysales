@@ -6,10 +6,13 @@ import {
   CalendarDays,
   ClipboardList,
   FilePlus,
+  FolderKanban,
+  FolderPlus,
   Moon,
   Package,
   Sun,
   Sunrise,
+  Users,
 } from "lucide-react";
 import { buildBriefingFacts } from "@/modules/insights/briefing";
 import { parseDashboardQuery } from "@/modules/reports/dashboard-query";
@@ -42,10 +45,10 @@ export const metadata: Metadata = { title: "Início" };
 const quickActions = [
   { href: "/solicitacoes/nova", icon: FilePlus, title: "Novo pedido" },
   { href: "/solicitacoes", icon: ClipboardList, title: "Consultar solicitações" },
-  { href: "/solicitacoes/processos/novo", icon: FilePlus, title: "Novo processo" },
-  { href: "/processos", icon: ClipboardList, title: "Ver processos" },
+  { href: "/solicitacoes/processos/novo", icon: FolderPlus, title: "Novo processo" },
+  { href: "/processos", icon: FolderKanban, title: "Ver processos" },
   { href: "/estoque", icon: Package, title: "Ver estoque" },
-  { href: "/reunioes", icon: CalendarDays, title: "Reuniões e tarefas" },
+  { href: "/reunioes", icon: Users, title: "Reuniões e tarefas" },
   { href: "/calendario", icon: CalendarDays, title: "Ver agenda" },
 ] as const;
 
@@ -366,17 +369,17 @@ async function DashboardContent({
               <h2 id="quick-actions-heading" className="font-heading text-base font-semibold text-primary">
                 Atalhos
               </h2>
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex flex-wrap gap-2">
                 {visibleActions.map(({ href, icon: Icon, title }) => (
                   <Link
                     key={href}
                     href={href}
                     title={title}
-                    className="group inline-flex shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-primary shadow-xs transition hover:border-highlight/60 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-primary shadow-xs transition hover:border-highlight/60 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span
                       className={cn(
-                        "grid size-7 place-items-center rounded-lg",
+                        "grid size-7 shrink-0 place-items-center rounded-lg",
                         href === "/solicitacoes/nova"
                           ? "bg-highlight/15 text-highlight-foreground"
                           : "bg-secondary text-primary",
@@ -384,9 +387,9 @@ async function DashboardContent({
                     >
                       <Icon className="size-3.5" aria-hidden />
                     </span>
-                    <span>{title}</span>
+                    <span className="whitespace-nowrap">{title}</span>
                     <ArrowUpRight
-                      className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                       aria-hidden
                     />
                   </Link>
@@ -446,7 +449,7 @@ async function DashboardContent({
               <h2 id="details-heading" className="font-heading text-lg font-semibold text-primary">
                 Agenda e avisos
               </h2>
-              <div className="grid items-start gap-3 lg:grid-cols-2">
+              <div className="grid items-stretch gap-3 lg:grid-cols-2">
                 <div className="min-w-0">
                   <AgendaAndDeadlinesPanel meetings={upcomingMeetings} deadlines={dash.deadlines} />
                 </div>
@@ -478,7 +481,7 @@ async function DashboardHeading() {
     <header className="relative mb-3 isolate overflow-hidden rounded-2xl bg-[#0f2942] px-5 py-4 text-white sm:px-6 sm:py-5">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#35556d,transparent_65%)]" />
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div>
+        <div className="min-w-0">
           <p className="flex items-center gap-2 text-xs font-medium text-slate-200">
             <span className="h-0.5 w-5 rounded-full bg-highlight" aria-hidden /> Início
           </p>
@@ -486,7 +489,7 @@ async function DashboardHeading() {
             {greeting}{firstName ? `, ${firstName}` : ""}
           </h1>
         </div>
-        <p className="flex items-center gap-2 text-sm text-slate-200">
+        <p className="flex shrink-0 items-center gap-2 text-sm text-slate-200">
           <Icon className="size-4 shrink-0 text-orange-300" aria-hidden />
           <span className="first-letter:uppercase">{date}</span>
         </p>

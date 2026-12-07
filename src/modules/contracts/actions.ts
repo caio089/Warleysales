@@ -85,9 +85,15 @@ export async function createContractFormAction(_previous: ActionState, formData:
   if (result.status !== "success" || !result.data) return result.status === "success" ? result : result;
   revalidatePath("/contratos");
   revalidatePath("/atas");
+  revalidatePath("/solicitacoes");
+  revalidatePath("/processos");
   revalidatePath("/estoque");
   revalidatePath("/estoque/movimentacoes");
   if (input.ataId) revalidatePath(`/atas/${String(input.ataId)}`);
+  if (input.processId) {
+    revalidatePath(`/processos/${String(input.processId)}`);
+    revalidatePath(`/solicitacoes/processos/${String(input.processId)}`);
+  }
   const backToProcess = processReturnPath(formData);
   if (backToProcess) {
     revalidatePath(backToProcess.split("?")[0] ?? backToProcess);
@@ -129,9 +135,13 @@ export async function linkContractProcessFormAction(_previous: ActionState, form
     revalidatePath("/contratos");
     revalidatePath("/atas");
     revalidatePath("/processos");
+    revalidatePath("/solicitacoes");
     revalidatePath("/estoque");
     revalidatePath("/estoque/movimentacoes");
-    if (processId) revalidatePath(`/processos/${processId}`);
+    if (processId) {
+      revalidatePath(`/processos/${processId}`);
+      revalidatePath(`/solicitacoes/processos/${processId}`);
+    }
   }
   return result.status === "success" ? { status: "success", message: result.message } : result;
 }

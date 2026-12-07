@@ -87,8 +87,8 @@ export async function Content() {
             ]} />
           </Suspense>
           {canMove ? (
-            <section id="nova-movimentacao" aria-labelledby="nova" className="surface-card max-w-3xl scroll-mt-6 p-6">
-              <h2 id="nova" className="mb-4 font-heading text-lg font-medium tracking-tight text-primary">Registrar quantidade</h2>
+            <section id="nova-movimentacao" aria-labelledby="nova" className="surface-card scroll-mt-6 p-5 sm:p-6">
+              <h2 id="nova" className="mb-4 font-heading text-lg font-medium tracking-tight text-primary">Registrar movimentação</h2>
               <MovementForm
                 councils={lookups.councils.map((c) => ({ value: c.id, label: c.label }))}
                 materials={lookups.materials.map((m) => ({ value: m.id, label: m.label }))}
@@ -99,7 +99,7 @@ export async function Content() {
             </section>
           ) : null}
           <SimpleTable
-            caption="Movimentações de estoque (ledger)"
+            caption="Movimentações de estoque"
             rows={movements.map((m) => ({ id: m.id, at: m.createdAt.toISOString(), council: lookups.councilLabel[m.councilId] ?? "—", material: lookups.materialLabel[m.materialId] ?? "—", type: TYPE_LABEL[m.type] ?? m.type, quantity: m.quantity, reason: m.reason }))}
             columns={[{ key: "at", header: "Quando", kind: "datetime" }, { key: "council", header: "Órgão" }, { key: "material", header: "Material" }, { key: "type", header: "Tipo" }, { key: "quantity", header: "Quantidade", kind: "number" }, { key: "reason", header: "Motivo" }]}
             filterKeys={[{ key: "type", label: "Tipo" }]}

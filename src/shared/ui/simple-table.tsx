@@ -9,6 +9,8 @@ import type { FilterDefinition } from "./data-table-logic";
 import { ProgressBar } from "./progress-bar";
 import { StatusBadge } from "./status-badge";
 import {
+  ACTIVE_STATUS,
+  ATA_STATUS,
   COMPLETION_STATUS,
   MEETING_STATUS,
   ORDER_STATUS,
@@ -29,6 +31,8 @@ const DICTIONARIES = {
   completion: COMPLETION_STATUS,
   order: ORDER_STATUS,
   hold: STOCK_HOLD_STATUS,
+  ata: ATA_STATUS,
+  active: ACTIVE_STATUS,
 } as const;
 
 export type StatusDictionary = keyof typeof DICTIONARIES;
@@ -101,15 +105,49 @@ function renderCell(column: SimpleColumn, row: SimpleRow) {
   }
 }
 
+function columnCellClasses(kind?: SimpleColumn["kind"]): { className?: string; headerClassName?: string } {
+  switch (kind) {
+    case "number":
+    case "currency":
+    case "percent":
+      return {
+        className: "px-4 py-3 text-right tabular-nums whitespace-nowrap",
+        headerClassName: "text-right",
+      };
+    case "date":
+    case "datetime":
+      return {
+        className: "px-4 py-3 tabular-nums whitespace-nowrap text-muted-foreground",
+      };
+    case "status":
+      return {
+        className: "px-4 py-3 whitespace-nowrap",
+      };
+    case "progress":
+      return {
+        className: "px-4 py-3 min-w-36",
+      };
+    default:
+      return {
+        className: "px-4 py-3 min-w-0",
+      };
+  }
+}
+
 /** Tabela de leitura com busca/ordenação/paginação, configurada apenas por dados serializáveis. */
 export function SimpleTable({ caption, rows, columns, filterKeys = [], pageSize, queryKey, emptyTitle, emptyDescription, emptyAction }: SimpleTableProps) {
-  const tableColumns: DataTableColumn<SimpleRow>[] = columns.map((c) => ({
-    key: c.key,
-    header: c.header,
-    accessor: (row) => row[c.key],
-    render: (row) => renderCell(c, row),
-    sortable: c.sortable ?? true,
-  }));
+  const tableColumns: DataTableColumn<SimpleRow>[] = columns.map((c) => {
+    const layout = columnCellClasses(c.kind);
+    return {
+      key: c.key,
+      header: c.header,
+      accessor: (row) => row[c.key],
+      render: (row) => renderCell(c, row),
+      sortable: c.sortable ?? true,
+      className: layout.className,
+      headerClassName: layout.headerClassName,
+    };
+  });
 
   const filters: FilterDefinition<SimpleRow>[] = filterKeys.map((f) => {
     const values = orderedFilterValues(

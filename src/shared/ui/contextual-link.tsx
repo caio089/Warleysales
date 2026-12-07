@@ -35,15 +35,15 @@ export function contextualHref(href: string, pathname: string | null, search: st
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-export function ContextualLink({ href, children, ...props }: Omit<LinkProps, "href"> & { href: string; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+export function ContextualLink({ href, prefetch = false, children, ...props }: Omit<LinkProps, "href"> & { href: string; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const effectiveHref = contextualHref(href, pathname, searchParams.toString());
-  return <Link href={effectiveHref} {...props}>{children}</Link>;
+  return <Link href={effectiveHref} prefetch={prefetch} {...props}>{children}</Link>;
 }
 
-export function ReturnLink({ expectedPath, children, ...props }: { expectedPath: string; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+export function ReturnLink({ expectedPath, prefetch = false, children, ...props }: { expectedPath: string; prefetch?: LinkProps["prefetch"]; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const searchParams = useSearchParams();
   const href = safeReturnTo(searchParams?.get(RETURN_TO_KEY) ?? null, expectedPath);
-  return <Link href={href} {...props}>{children}</Link>;
+  return <Link href={href} prefetch={prefetch} {...props}>{children}</Link>;
 }

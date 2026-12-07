@@ -179,16 +179,19 @@ async function Content({ searchParams }: { searchParams: Promise<Query> }) {
     <PageHeader eyebrow="Agenda" title="Calendário" description="Acompanhe compromissos e prazos em horário de Fortaleza."
       actions={<Link href="#relatorio" className={buttonVariants({ variant: "outline" })}>Ver relatório do plano</Link>} />
     <AgendaBoard {...agenda} />
-    <div className="flex flex-wrap items-center gap-3 print:hidden">
-      <nav aria-label="Ano do relatório do plano" className="flex flex-wrap gap-2">
-        {reportYears.map((year) => {
-          const params = new URLSearchParams({ ano: year });
-          if (agenda.initialCouncil) params.set("orgao", agenda.initialCouncil);
-          return <Link key={year} href={`/calendario?${params}#relatorio`}
-            aria-current={Number(year) === report.year ? "page" : undefined}
-            className={buttonVariants({ variant: Number(year) === report.year ? "default" : "outline", size: "sm" })}>{year}</Link>;
-        })}
-      </nav>
+    <div className="surface-card flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 print:hidden">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Filtro do relatório</span>
+        <nav aria-label="Ano do relatório do plano" className="flex flex-wrap gap-1.5">
+          {reportYears.map((year) => {
+            const params = new URLSearchParams({ ano: year });
+            if (agenda.initialCouncil) params.set("orgao", agenda.initialCouncil);
+            return <Link key={year} href={`/calendario?${params}#relatorio`}
+              aria-current={Number(year) === report.year ? "page" : undefined}
+              className={buttonVariants({ variant: Number(year) === report.year ? "default" : "outline", size: "sm" })}>{year}</Link>;
+          })}
+        </nav>
+      </div>
       {agenda.councils.length > 1 && <CalendarOrgFilter
         councils={agenda.councils.map(({ value, label }) => ({ id: value, label }))}
         councilId={agenda.initialCouncil || null} preserved={`ano=${report.year}`} allLabel="Todos os órgãos do relatório" />}

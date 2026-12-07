@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import { ExternalLink, FileCheck2, ScrollText } from "lucide-react";
 import { AtaBalancePanel, type AtaBalanceRow } from "@/app/(app)/atas/ata-balance-panel";
@@ -364,14 +364,32 @@ export function ContractingTab({
         <section className="space-y-3" aria-label="Economia da contratação">
           <SavingsPanel estimatedNum={recorded?.estimatedValue ?? defaultEstimatedValue ?? 0}
             contractedNum={recorded?.contractedValue ?? linkedContractValue} />
-          {formalization?.status !== "homologado" && canOpenFormalization && (
-            <Button type="button" variant="outline" aria-expanded={showFormalization}
-              onClick={() => setShowFormalization((open) => !open)}>
-              {showFormalization ? "Fechar formalização"
-                : formalization?.status === "aguardando_homologacao" ? "Revisar homologação"
-                : isWarley ? "Gravar economia e liberar estoque" : "Enviar para homologação"}
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {formalization?.status !== "homologado" && canOpenFormalization && (
+              <Button type="button" variant="outline" aria-expanded={showFormalization}
+                onClick={() => setShowFormalization((open) => !open)}>
+                {showFormalization ? "Fechar formalização"
+                  : formalization?.status === "aguardando_homologacao" ? "Revisar homologação"
+                  : isWarley ? "Gravar economia e liberar estoque" : "Enviar para homologação"}
+              </Button>
+            )}
+            {requestId ? (
+              <Link
+                href={`/solicitacoes/${requestId}#recebimento`}
+                className={buttonVariants({
+                  variant: formalization?.status === "homologado" ? "default" : "outline",
+                  size: "sm",
+                })}
+              >
+                Registrar recebimento no estoque
+              </Link>
+            ) : null}
+            {formalization?.status === "homologado" ? (
+              <Link href="/estoque" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                Consultar estoque
+              </Link>
+            ) : null}
+          </div>
         </section>
       )}
       {(!instrumentsReady || (showFormalization && canOpenFormalization && formalization?.status !== "homologado")) && (

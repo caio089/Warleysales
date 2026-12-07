@@ -70,16 +70,16 @@ export function FormalizationQueue({ items }: FormalizationQueueProps) {
       className="surface-card relative overflow-hidden rounded-2xl border-2 border-highlight/40 bg-gradient-to-br from-highlight/5 via-card to-card p-5 sm:p-6 shadow-sm"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-highlight/15 text-highlight">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-highlight/15 text-highlight">
             <ShieldCheck className="size-5" aria-hidden />
           </span>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-heading text-lg font-semibold tracking-tight text-primary">
                 Fila de Veredito — Homologação de Contratações
               </h2>
-              <span className="rounded-full bg-highlight/20 px-2 py-0.5 text-xs font-semibold text-highlight">
+              <span className="shrink-0 rounded-full bg-highlight/20 px-2 py-0.5 text-xs font-semibold text-highlight">
                 {items.length} pendente{items.length > 1 ? "s" : ""}
               </span>
             </div>
@@ -139,13 +139,13 @@ export function FormalizationQueue({ items }: FormalizationQueueProps) {
                   <td className="py-3.5 pr-4 text-muted-foreground">
                     {instrumentDisplay}
                   </td>
-                  <td className="py-3.5 pr-4 text-right tabular-nums text-muted-foreground">
+                  <td className="py-3.5 pr-4 text-right tabular-nums whitespace-nowrap text-muted-foreground">
                     {formatCurrency(item.estimatedValue)}
                   </td>
-                  <td className="py-3.5 pr-4 text-right tabular-nums font-medium text-primary">
+                  <td className="py-3.5 pr-4 text-right tabular-nums whitespace-nowrap font-medium text-primary">
                     {formatCurrency(item.contractedValue)}
                   </td>
-                  <td className="py-3.5 pr-4 text-right tabular-nums">
+                  <td className="py-3.5 pr-4 text-right tabular-nums whitespace-nowrap">
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(item.savingsValue)}
                     </span>

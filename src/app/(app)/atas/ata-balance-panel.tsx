@@ -50,15 +50,15 @@ export function AtaBalancePanel({ headingId, items, isDraft }: {
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl bg-muted/40 px-4 py-3">
           <p className="text-xs font-medium text-muted-foreground">Registrada</p>
-          <p className="mt-1 text-xl font-semibold tabular-nums">{formatNumber(totalRegistered)}</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">{formatNumber(totalRegistered)}</p>
         </div>
-        <div className="rounded-xl bg-amber-50 px-4 py-3 ring-1 ring-amber-100">
-          <p className="text-xs font-medium text-amber-800/80">Comprometida</p>
-          <p className="mt-1 text-xl font-semibold tabular-nums text-amber-800">{formatNumber(totalCommitted)}</p>
+        <div className="rounded-xl bg-amber-50 px-4 py-3 ring-1 ring-amber-200/70 dark:bg-amber-500/15 dark:ring-amber-500/25">
+          <p className="text-xs font-medium text-amber-800/90 dark:text-amber-300">Comprometida</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-amber-800 dark:text-amber-200">{formatNumber(totalCommitted)}</p>
         </div>
-        <div className="rounded-xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-100">
-          <p className="text-xs font-medium text-emerald-800/80">Saldo</p>
-          <p className="mt-1 text-xl font-semibold tabular-nums text-emerald-700">{formatNumber(totalBalance)}</p>
+        <div className="rounded-xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-200/70 dark:bg-emerald-500/15 dark:ring-emerald-500/25">
+          <p className="text-xs font-medium text-emerald-800/90 dark:text-emerald-300">Saldo</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-200">{formatNumber(totalBalance)}</p>
         </div>
       </div>
 
@@ -67,27 +67,33 @@ export function AtaBalancePanel({ headingId, items, isDraft }: {
           <caption className="sr-only">Itens da ata com quantidades, valores e saldo</caption>
           <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
-              <th className="px-3 py-2.5 font-semibold">Item</th>
-              <th className="px-3 py-2.5 font-semibold">Material</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Qtd</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Unitário</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Total</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Comprometida</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Saldo</th>
+              <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Item</th>
+              <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Material</th>
+              <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Qtd</th>
+              <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Unitário</th>
+              <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Total</th>
+              <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Comprometida</th>
+              <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Saldo</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
-            {items.map((row) => (
+            {items.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-3 py-6 text-center text-sm text-muted-foreground">
+                  Nenhum item registrado nesta ata.
+                </td>
+              </tr>
+            ) : items.map((row) => (
               <tr key={row.itemId} className="hover:bg-muted/30">
                 <td className="px-3 py-3 font-medium text-foreground">{row.description}</td>
                 <td className="px-3 py-3 text-muted-foreground">
                   {row.materialLabel}
                 </td>
-                <td className="px-3 py-3 text-right tabular-nums">{formatNumber(row.registered)}</td>
-                <td className="px-3 py-3 text-right tabular-nums">{formatCurrency(row.unitPrice)}</td>
-                <td className="px-3 py-3 text-right tabular-nums font-medium">{formatCurrency(row.registered * row.unitPrice)}</td>
-                <td className="px-3 py-3 text-right tabular-nums text-amber-800">{formatNumber(row.committed)}</td>
-                <td className="px-3 py-3 text-right tabular-nums font-semibold text-emerald-700">
+                <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap">{formatNumber(row.registered)}</td>
+                <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap">{formatCurrency(row.unitPrice)}</td>
+                <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap font-medium">{formatCurrency(row.registered * row.unitPrice)}</td>
+                <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap text-amber-800 dark:text-amber-300">{formatNumber(row.committed)}</td>
+                <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap font-semibold text-emerald-700 dark:text-emerald-400">
                   {formatNumber(row.balance)}
                 </td>
               </tr>

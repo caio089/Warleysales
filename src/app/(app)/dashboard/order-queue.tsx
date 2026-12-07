@@ -103,16 +103,16 @@ export function OrderQueue({ items }: OrderQueueProps) {
         className="surface-card relative overflow-hidden rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/5 via-card to-card p-5 sm:p-6 shadow-sm"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary/15 text-primary">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
               <PackageCheck className="size-5" aria-hidden />
             </span>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-heading text-lg font-semibold tracking-tight text-primary">
                   Fila de Expedição — Homologação de Pedidos de Materiais
                 </h2>
-                <span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="shrink-0 rounded-full bg-primary/20 px-2 py-0.5 text-xs font-semibold text-primary">
                   {items.length} pendente{items.length > 1 ? "s" : ""}
                 </span>
               </div>
@@ -176,7 +176,7 @@ export function OrderQueue({ items }: OrderQueueProps) {
                             </Button>
                           }
                           title={`Aprovar e Despachar Pedido ${item.number}`}
-                          description={`Confirma a aprovação do pedido ${item.number} para ${item.councilName}? O estoque reservado (${itemsSummary}) será baixado fisicamente no ledger contábil.`}
+                          description={`Confirma a aprovação do pedido ${item.number} para ${item.councilName}? O estoque reservado (${itemsSummary}) será baixado do saldo disponível em estoque.`}
                           confirmLabel="Aprovar & Despachar"
                           onConfirm={() => handleApprove(item)}
                         />

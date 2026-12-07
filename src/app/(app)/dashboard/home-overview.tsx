@@ -71,34 +71,46 @@ function BigStat({
 }) {
   const toneClass =
     tone === "warn"
-      ? "text-amber-700"
+      ? "text-amber-700 dark:text-amber-400"
       : tone === "ok"
-        ? "text-emerald-700"
+        ? "text-emerald-700 dark:text-emerald-400"
         : tone === "money"
-          ? "text-emerald-700"
+          ? "text-emerald-700 dark:text-emerald-400"
           : "text-primary";
+
+  const isLongValue = typeof value === "string" && value.length >= 10;
 
   const content = (
     <div
       className={cn(
-        "group flex h-full flex-col gap-1.5 rounded-xl border border-border/70 bg-card/80 p-3 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md",
+        "group flex h-full min-w-0 flex-col justify-between gap-2 rounded-xl border border-border/80 bg-card/90 p-3.5 shadow-xs transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md",
         href && "cursor-pointer",
       )}
     >
       <div className="flex items-center gap-2 text-muted-foreground">
-        <span className="flex size-7 items-center justify-center rounded-lg bg-muted/70 text-primary transition group-hover:bg-primary/10">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary transition group-hover:bg-primary/10">
           <Icon className="size-3.5" aria-hidden />
         </span>
-        <span className="text-[0.7rem] font-medium leading-tight">{label}</span>
+        <span className="min-w-0 text-xs font-medium leading-tight">{label}</span>
       </div>
-      <p className={cn("text-xl font-semibold tabular-nums tracking-tight sm:text-2xl", toneClass)}>{value}</p>
-      <p className="text-[0.7rem] leading-snug text-muted-foreground">{hint}</p>
+      <div className="min-w-0 space-y-0.5">
+        <p
+          className={cn(
+            "font-semibold leading-tight tabular-nums tracking-tight",
+            isLongValue ? "text-base sm:text-lg whitespace-nowrap" : "text-xl sm:text-2xl",
+            toneClass,
+          )}
+        >
+          {value}
+        </p>
+        <p className="text-xs leading-snug text-muted-foreground">{hint}</p>
+      </div>
     </div>
   );
 
   if (href) {
     return (
-      <Link href={href} className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Link href={href} className="block h-full min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {content}
       </Link>
     );
@@ -118,12 +130,12 @@ function ChartCard({
   return (
     <article
       className={cn(
-        "rounded-xl border border-border/70 bg-card/90 p-4 shadow-sm transition duration-300 hover:shadow-md",
+        "flex h-full min-w-0 flex-col justify-between rounded-2xl border border-border/80 bg-card/95 p-4 shadow-xs transition duration-300 hover:shadow-md",
         className,
       )}
     >
       <h3 className="mb-3 text-sm font-semibold text-foreground">{title}</h3>
-      {children}
+      <div className="flex flex-1 flex-col justify-between">{children}</div>
     </article>
   );
 }
@@ -199,7 +211,7 @@ export function HomeOverview({
           icon: ClipboardList,
           value: approvalsWaiting,
           label: "Para aprovar",
-          hint: approvalsWaiting === 1 ? "1 pedido te espera" : "Pedidos aguardando sua ok",
+          hint: approvalsWaiting === 1 ? "1 pedido te espera" : "Pedidos aguardando sua aprovação",
           href: "#aprovacoes",
           tone: approvalsWaiting > 0 ? ("warn" as const) : ("default" as const),
         },
@@ -316,13 +328,13 @@ export function HomeOverview({
         </div>
       </div>
 
-      <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 2xl:grid-cols-6">
         {bigStats.map((stat) => (
           <BigStat key={stat.label} {...stat} />
         ))}
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
         <ChartCard title="Solicitações">
           <DonutChart
             size={140}
@@ -380,7 +392,7 @@ export function HomeOverview({
               {deliveries.delivered} recebidas · {deliveries.pending} pendentes
             </p>
             {savingsTotal > 0 ? (
-              <p className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[0.7rem] font-medium text-emerald-800">
+              <p className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
                 Economia: {formatCurrency(savingsTotal)}
               </p>
             ) : null}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Archive, CalendarClock, Download, FileText, Loader2, Plus, ScrollText } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Archive, CalendarClock, Download, ExternalLink, FileText, Loader2, Plus, ScrollText } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { savePublicSessionDateFormAction } from "@/modules/processes/actions";
 import {
@@ -61,6 +62,7 @@ export interface DocumentationTabDocument {
 
 export interface DocumentationTabProps {
   processId: string;
+  councilId?: string;
   publicSessionDate?: string | null;
   canEditPublicSessionDate?: boolean;
   estimatedValue?: number | null;
@@ -96,6 +98,7 @@ function isArchivedDoc(doc: DocumentationTabDocument | ProcessAttachment) {
 /** Aba 1 — Pasta Documental: 7 obrigatórios compactos + complementares + arquivados. */
 export function DocumentationTab({
   processId,
+  councilId,
   publicSessionDate,
   canEditPublicSessionDate,
   estimatedValue,
@@ -415,12 +418,25 @@ export function DocumentationTab({
           })}
         </div>
         <section className="space-y-2 border-t border-border/60 pt-4" aria-labelledby="public-session-date">
-          <h3 id="public-session-date" className="text-sm font-medium">Data da sessão pública</h3>
-          <p className="text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="public-session-date" className="text-sm font-medium">Data da sessão pública</h3>
+              <p className="text-sm">
+                {publicSessionDate ? (
+                  <time dateTime={publicSessionDate}>{formatDateOnly(publicSessionDate)}</time>
+                ) : "Não informada"}
+              </p>
+            </div>
             {publicSessionDate ? (
-              <time dateTime={publicSessionDate}>{formatDateOnly(publicSessionDate)}</time>
-            ) : "Não informada"}
-          </p>
+              <Link
+                href={`/calendario?${new URLSearchParams({ dia: publicSessionDate, ...(councilId ? { orgao: councilId } : {}) }).toString()}`}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+              >
+                <span>Ver no calendário</span>
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </Link>
+            ) : null}
+          </div>
           {canEditPublicSessionDate && (
             <ActionForm action={savePublicSessionDateFormAction} submitLabel="Salvar data" resetOnSuccess={false} refreshOnSuccess={false}>
               {() => <>

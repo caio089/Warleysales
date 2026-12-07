@@ -10,7 +10,7 @@ export function parseDetailedFilter(raw: Record<string, string | string[] | unde
   const dateBasis = first(raw.dateBasis);
   const month = first(raw.month);
   const monthKey = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : undefined;
-  const monthly = (kind === "estagiarios" || kind === "processos" || kind === "licitacoes") && Boolean(monthKey);
+  const monthly = (kind === "estagiarios" || kind === "processos" || kind === "licitacoes" || kind === "colaborador") && Boolean(monthKey);
   const start = monthly ? `${monthKey}-01` : getDate("start");
   const end = monthly ? new Date(Date.UTC(Number(monthKey!.slice(0, 4)), Number(monthKey!.slice(5, 7)), 0)).toISOString().slice(0, 10) : getDate("end");
   return { kind: kinds.includes(kind as DetailedKind) ? kind as DetailedKind : "processos", month: monthly ? monthKey : undefined, councilId: getId("councilId"), actorId: getId("actorId"), responsibleId: getId("responsibleId"), supplierId: getId("supplierId"), materialId: getId("materialId"), start, end, dateBasis: dateBasis === "movimentacao" || dateBasis === "conclusao" ? dateBasis : "criacao", status: first(raw.status)?.slice(0, 50), mode: first(raw.mode)?.slice(0, 50), processType: first(raw.processType)?.slice(0, 80) };

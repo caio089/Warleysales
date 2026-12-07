@@ -386,11 +386,11 @@ function EntryFromProcessForm({
                   <caption className="sr-only">Itens puxados do processo para entrada</caption>
                   <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                     <tr>
-                      <th className="px-3 py-2.5 font-semibold">Produto</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">{source.ataLabel}</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">{source.contractLabel}</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">Unitário</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">Total</th>
+                      <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Produto</th>
+                      <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">{source.ataLabel}</th>
+                      <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">{source.contractLabel}</th>
+                      <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Unitário</th>
+                      <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60">
@@ -400,17 +400,17 @@ function EntryFromProcessForm({
                           {item.materialLabel}
                           <input type="hidden" name="itemId" value={item.itemId} />
                         </td>
-                        <td className="px-3 py-3 text-right tabular-nums text-muted-foreground">
+                        <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap text-muted-foreground">
                           {formatNumber(item.ataQuantity)}
                         </td>
-                        <td className="px-3 py-3 text-right tabular-nums text-muted-foreground">
+                        <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap text-muted-foreground">
                           <input type="hidden" name="received" value={String(receivedQuantity(item))} />
                           {formatNumber(item.contractQuantity)}
                         </td>
-                        <td className="px-3 py-3 text-right tabular-nums text-muted-foreground">
+                        <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap text-muted-foreground">
                           {item.unitPrice != null ? formatCurrency(item.unitPrice) : "—"}
                         </td>
-                        <td className="px-3 py-3 text-right tabular-nums font-medium">
+                        <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap font-medium">
                           {item.unitPrice != null && Number.isFinite(receivedQuantity(item))
                             ? formatCurrency(receivedQuantity(item) * item.unitPrice)
                             : "—"}
@@ -424,7 +424,7 @@ function EntryFromProcessForm({
                         <td colSpan={4} className="px-3 py-2.5 text-right text-xs font-medium text-muted-foreground">
                            Total desta entrada
                         </td>
-                        <td className="px-3 py-2.5 text-right text-sm font-semibold tabular-nums">
+                        <td className="px-3 py-2.5 text-right text-sm font-semibold tabular-nums whitespace-nowrap">
                            {formatCurrency(totalValue)}
                         </td>
                       </tr>

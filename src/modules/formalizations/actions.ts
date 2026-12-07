@@ -3,28 +3,45 @@
 import { revalidatePath } from "next/cache";
 import type { Services } from "@/server/container";
 import { runAction } from "@/server/action-runner";
-import type { Actor } from "@/shared/lib/authz/policy";
+import { needsAta } from "@/modules/processes/contracting-mode";
+import { can, type Actor } from "@/shared/lib/authz/policy";
 import { parseCurrencyInput } from "@/shared/lib/money-input";
 import { fail, ok, type Result } from "@/shared/lib/result";
 import type { ActionState } from "@/shared/ui/forms/action-state";
 
 const INSTRUMENTS_REQUIRED =
   "Crie ou anexe primeiro a ata e depois o contrato deste processo antes de concluir a contratação.";
+const CONTRACT_REQUIRED =
+  "Crie ou anexe o contrato deste processo antes de concluir a contratação.";
 
+/**
+ * Confere os instrumentos obrigatórios conforme o modo do processo:
+ * registro de preços exige ata + contrato; somente contrato exige apenas contrato.
+ */
 async function assertInstrumentsLinked(
   services: Services,
   actor: Actor,
   processId: string,
 ): Promise<Result<true>> {
+  let requireAta = true;
+  let scope: { id: string; councilId: string } | undefined;
+  if (services.processes?.get) {
+    const processView = await services.processes.get(actor, processId);
+    if (!processView.ok) return processView;
+    requireAta = needsAta(processView.data.process.contractingMode);
+    scope = { id: processId, councilId: processView.data.process.councilId };
+  }
   const [atas, contracts] = await Promise.all([
-    services.atas.list(actor),
-    services.contracts.list(actor),
+    requireAta ? services.atas.list(actor, scope) : Promise.resolve(ok([])),
+    services.contracts.list(actor, scope),
   ]);
   if (!atas.ok) return atas;
   if (!contracts.ok) return contracts;
   const hasAta = atas.data.some((item) => item.ata.processId === processId);
   const hasContract = contracts.data.some((item) => item.contract.processId === processId);
-  if (!hasAta || !hasContract) return fail("VALIDATION", INSTRUMENTS_REQUIRED);
+  if (!hasContract || (requireAta && !hasAta)) {
+    return fail("VALIDATION", requireAta ? INSTRUMENTS_REQUIRED : CONTRACT_REQUIRED);
+  }
   return ok(true);
 }
 
@@ -124,7 +141,17 @@ export async function submitFormalizationFormAction(
         exceptionalReleaseReason: exceptional ? reason : undefined,
         evidenceId: exceptional && evidenceId ? evidenceId : undefined,
       });
-      if (!submitted.ok || !actor.isCentralAdmin) return submitted;
+      if (!submitted.ok) return submitted;
+
+      // Integração sistêmica: reflete a data do pregão na sessão pública do processo/calendário se ainda estiver vazia.
+      if (auctionDate && services.processes?.get && services.processes?.setPublicSessionDate) {
+        const proc = await services.processes.get(actor, processId);
+        if (proc.ok && !proc.data.process.publicSessionDate && can(actor, "process.create", proc.data.process.councilId)) {
+          await services.processes.setPublicSessionDate(actor, { processId, publicSessionDate: auctionDate });
+        }
+      }
+
+      if (!actor.isCentralAdmin) return submitted;
       return services.formalizations.homologate(actor, {
         processId,
         note: "Liberação após registro do fornecedor, da data do pregão, do valor e da quantidade.",
@@ -139,10 +166,13 @@ export async function submitFormalizationFormAction(
 
   if (result.status === "success") {
     revalidatePath(`/processos/${processId}`);
+    revalidatePath(`/solicitacoes/processos/${processId}`);
     revalidatePath("/processos");
+    revalidatePath("/calendario");
     revalidatePath("/dashboard");
     revalidatePath("/estoque");
     revalidatePath("/meu-conselho");
+    if (requestId) revalidatePath(`/solicitacoes/${requestId}`);
   }
 
   return result.status === "success"
@@ -183,7 +213,9 @@ export async function homologateFormalizationAction(
 
   if (result.status === "success") {
     revalidatePath(`/processos/${processId}`);
+    revalidatePath(`/solicitacoes/processos/${processId}`);
     revalidatePath("/processos");
+    revalidatePath("/solicitacoes");
     revalidatePath("/estoque");
     revalidatePath("/dashboard");
     revalidatePath("/meu-conselho");
@@ -219,6 +251,7 @@ export async function rejectFormalizationAction(
 
   if (result.status === "success") {
     revalidatePath(`/processos/${processId}`);
+    revalidatePath(`/solicitacoes/processos/${processId}`);
     revalidatePath("/processos");
     revalidatePath("/dashboard");
   }

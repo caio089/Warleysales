@@ -174,6 +174,7 @@ export function StartHereCard({
   return (
     <Link
       href={href}
+      prefetch={false}
       className="surface-card card-hover group flex flex-col gap-3 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex items-center gap-2">

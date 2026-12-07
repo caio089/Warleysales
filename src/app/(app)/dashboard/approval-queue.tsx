@@ -128,18 +128,20 @@ export function ApprovalQueue({
                           setSelectedId(isSelected ? null : item.id);
                           setDecliningId(null);
                         }}
-                        className="flex w-full flex-col gap-1 px-4 py-3 text-left sm:flex-row sm:items-center sm:justify-between"
+                        className="flex w-full flex-col gap-2 px-4 py-3 text-left sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-foreground">{item.title}</p>
-                          <p className="text-xs text-muted-foreground">
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 break-words text-sm font-medium text-foreground">{item.title}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {item.councilName} · {item.itemsCount} item{item.itemsCount === 1 ? "" : "s"} ·{" "}
-                            {item.estimatedValue == null ? "valor a definir" : formatCurrency(item.estimatedValue)}
+                            <span className="whitespace-nowrap tabular-nums">
+                              {item.estimatedValue == null ? "valor a definir" : formatCurrency(item.estimatedValue)}
+                            </span>
                           </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
                           <StatusBadge label={status.label} tone={status.tone} />
-                          <span className="text-[0.7rem] text-muted-foreground">
+                          <span className="text-[0.7rem] tabular-nums whitespace-nowrap text-muted-foreground">
                             {formatDateTimeFortaleza(item.createdAt)}
                           </span>
                         </div>
@@ -203,7 +205,7 @@ export function ApprovalQueue({
                                 className="h-11"
                                 onClick={() => setDecliningId(item.id)}
                               >
-                                Não
+                                Recusar
                               </Button>
                               {item.processId ? (
                                 <Link

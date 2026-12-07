@@ -107,6 +107,22 @@ export const ORDER_STATUS: Dictionary = {
   cancelado: { label: "Cancelado", tone: "neutral" },
 };
 
+export const ATA_STATUS: Dictionary = {
+  rascunho: { label: "Rascunho", tone: "warning" },
+  vigente: { label: "Vigente", tone: "success" },
+  vencida: { label: "Vencida", tone: "danger" },
+  Rascunho: { label: "Rascunho", tone: "warning" },
+  Vigente: { label: "Vigente", tone: "success" },
+  Vencida: { label: "Vencida", tone: "danger" },
+};
+
+export const ACTIVE_STATUS: Dictionary = {
+  ativo: { label: "Ativo", tone: "success" },
+  inativo: { label: "Inativo", tone: "neutral" },
+  Ativo: { label: "Ativo", tone: "success" },
+  Inativo: { label: "Inativo", tone: "neutral" },
+};
+
 /** Busca segura: status desconhecido nunca quebra a tela. */
 export function presentationOf(dictionary: Dictionary, key: string): StatusPresentation {
   return dictionary[key] ?? { label: key, tone: "neutral" };

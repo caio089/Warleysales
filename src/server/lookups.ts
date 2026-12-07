@@ -1,5 +1,8 @@
 import "server-only";
+import { cache } from "react";
+import type { Actor } from "@/shared/lib/authz/policy";
 import { ok, type Result } from "@/shared/lib/result";
+import type { Services } from "./container";
 import type { ScreenContext } from "./screen";
 
 /** Mapas id → rótulo usados pelas telas (nunca confiam em dados do cliente). */
@@ -12,10 +15,16 @@ export interface Lookups {
   materialName: Record<string, string>;
 }
 
-export async function loadLookups({ services, actor }: ScreenContext): Promise<Result<Lookups>> {
-  const councils = await services.councils.list(actor);
+/**
+ * Memoiza lookups no escopo da requisição SSR (React.cache) por (services, actor) e consulta
+ * órgãos e materiais em paralelo para evitar round-trips sequenciais.
+ */
+const loadLookupsCached = cache(async (services: Services, actor: Actor): Promise<Result<Lookups>> => {
+  const [councils, materials] = await Promise.all([
+    services.councils.list(actor),
+    services.inventory.listMaterials(actor),
+  ]);
   if (!councils.ok) return councils;
-  const materials = await services.inventory.listMaterials(actor);
   if (!materials.ok) return materials;
   const materialRows = materials.data;
   const councilRows = councils.data.map((c) => ({ id: c.id, label: c.acronym }));
@@ -26,4 +35,8 @@ export async function loadLookups({ services, actor }: ScreenContext): Promise<R
     materialLabel: Object.fromEntries(materialRows.map((m) => [m.id, `${m.code} — ${m.name}`])),
     materialName: Object.fromEntries(materialRows.map((m) => [m.id, m.name])),
   });
+});
+
+export async function loadLookups({ services, actor }: ScreenContext): Promise<Result<Lookups>> {
+  return loadLookupsCached(services, actor);
 }

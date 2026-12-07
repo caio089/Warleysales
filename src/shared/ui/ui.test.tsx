@@ -19,7 +19,7 @@ import { ProcessesTable } from "@/app/(app)/processos/processes-table";
 import { ProcessesTable as ProcessesTableReExport } from "@/app/(app)/processos/process-attachment-sheet";
 import type { ProcessView } from "@/modules/processes/service";
 import { ActivityTimeline } from "./activity-timeline";
-import { DataSourceUnavailableState, EmptyState, ErrorState } from "./feedback-states";
+import { DataSourceUnavailableState, EmptyState, ErrorState, LoadingState } from "./feedback-states";
 import { KpiCard } from "./kpi-card";
 import { ProgressBar } from "./progress-bar";
 import { presentationOf, PROCESS_STATUS, processDisplayStatus } from "./status-presentation";
@@ -69,6 +69,10 @@ describe("componentes compartilhados (renderização no servidor)", () => {
     expect(renderToStaticMarkup(<ErrorState action={<button>Tentar novamente</button>} />)).toContain("Tentar novamente");
     expect(renderToStaticMarkup(<EmptyState title="Vazio" />)).toContain('role="status"');
     expect(renderToStaticMarkup(<DataSourceUnavailableState />)).toContain("Fonte de dados não configurada");
+    const loadingHtml = renderToStaticMarkup(<LoadingState title="Carregando…" />);
+    expect(loadingHtml).toContain('role="status"');
+    expect(loadingHtml).toContain("sr-only");
+    expect(loadingHtml).not.toContain(">Carregando…<");
   });
   it("StatusBadge mostra texto e status desconhecido não quebra", () => {
     const p = presentationOf(PROCESS_STATUS, "xyz");

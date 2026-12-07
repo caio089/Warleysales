@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Meu perfil" };
 export default function ProfilePage() {
   return <>
     <PageHeader title="Meu perfil" />
-    <Link className={buttonVariants()} href="/administracao/usuarios#vincular-usuario">Gerenciar usuários</Link>
+    <Link className={buttonVariants()} href="/administracao/usuarios#vincular-usuario" prefetch={false}>Gerenciar usuários</Link>
   </>;
 }

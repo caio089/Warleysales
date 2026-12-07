@@ -43,19 +43,12 @@ export function ErrorState({ title = "Não foi possível carregar os dados", des
   return <StateShell icon={AlertCircle} role="alert" iconClassName="text-destructive" title={title} description={description} action={action} />;
 }
 
+/**
+ * Fallback não-intrusivo para fronteiras <Suspense> exigidas pelo Cache Components.
+ * Mantém anúncio acessível (sr-only) sem exibir página/skeleton de "Carregando…".
+ */
 export function LoadingState({ title = "Carregando…" }: { title?: string }) {
-  return (
-    <div role="status" aria-label={title} className="space-y-4">
-      <p className="text-sm font-medium text-muted-foreground">{title}</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {["a", "b", "c", "d"].map((key) => (
-          <div key={key} className="surface-card h-28 overflow-hidden">
-            <div className="h-full motion-safe:animate-pulse bg-gradient-to-r from-muted/40 via-muted/80 to-muted/40" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  return <div role="status" aria-label={title} className="sr-only" />;
 }
 
 /** Usuário autenticado, porém sem permissão para o recurso. */

@@ -1,24 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { createRequestFormAction } from "@/modules/purchases/actions";
 import type { ExtractedPurchaseRequest } from "@/modules/purchases/request-extraction";
+import { FormField } from "@/shared/ui/form-field";
 import { ActionForm } from "@/shared/ui/forms/action-form";
-import { SelectField, TextField } from "@/shared/ui/forms/fields";
+import { CurrencyField, SelectField, TextField } from "@/shared/ui/forms/fields";
 import { cn } from "@/lib/utils";
 
 type Option = { value: string; label: string };
+type MaterialSuggestion = { name: string; unit: string };
+type RequestItemRow = { id: string; description: string; quantity: string; unit: string };
 
 const ACCEPTED =
   ".xlsx,.docx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
+function createRow(seed?: Partial<Omit<RequestItemRow, "id">>): RequestItemRow {
+  return {
+    id: `row-${Math.random().toString(36).slice(2, 10)}`,
+    description: seed?.description ?? "",
+    quantity: seed?.quantity ?? "",
+    unit: seed?.unit ?? "un",
+  };
+}
+
 export function NewRequestForm({
   councils,
+  materials = [],
   defaultCouncilId,
   lockCouncil = false,
 }: {
   councils: Option[];
+  /** Materiais já cadastrados no catálogo para evitar duplicação por digitação. */
+  materials?: MaterialSuggestion[];
   /** Órgão já conhecido (painel do CRQ ou único vínculo do usuário). */
   defaultCouncilId?: string;
   /** Quando true, o órgão não aparece no formulário — vai oculto no submit. */
@@ -30,7 +47,15 @@ export function NewRequestForm({
   const [extracted, setExtracted] = useState<ExtractedPurchaseRequest | null>(null);
   /** Remonta o formulário após a importação, para os defaultValue entrarem. */
   const [formKey, setFormKey] = useState(0);
-  const [itemCount, setItemCount] = useState(1);
+  const [rows, setRows] = useState<RequestItemRow[]>(() => [createRow()]);
+
+  const unitByMaterialName = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const material of materials) {
+      map.set(material.name.trim().toLocaleLowerCase("pt-BR"), material.unit);
+    }
+    return map;
+  }, [materials]);
 
   const lockedCouncilId =
     lockCouncil && defaultCouncilId && councils.some((council) => council.value === defaultCouncilId)
@@ -57,7 +82,17 @@ export function NewRequestForm({
       if (!response.ok) throw new Error(payload.error ?? "Falha na leitura do arquivo.");
       const fields = payload.fields as ExtractedPurchaseRequest;
       setExtracted(fields);
-      setItemCount(Math.max(1, fields.items.length));
+      setRows(
+        fields.items.length > 0
+          ? fields.items.map((item) =>
+              createRow({
+                description: item.description ?? "",
+                quantity: item.quantity != null ? String(item.quantity) : "",
+                unit: item.unit ?? "un",
+              }),
+            )
+          : [createRow()],
+      );
       setFormKey((current) => current + 1);
       const viaTemplate = payload.source === "template";
       const kindLabel = payload.kind === "xlsx" ? "planilha" : "documento Word";
@@ -70,6 +105,22 @@ export function NewRequestForm({
     } finally {
       setReading(false);
     }
+  }
+
+  function updateRow(id: string, patch: Partial<Omit<RequestItemRow, "id">>) {
+    setRows((current) =>
+      current.map((row) => {
+        if (row.id !== id) return row;
+        const next = { ...row, ...patch };
+        if (patch.description !== undefined) {
+          const matchedUnit = unitByMaterialName.get(patch.description.trim().toLocaleLowerCase("pt-BR"));
+          if (matchedUnit && (row.unit === "un" || !row.unit.trim())) {
+            next.unit = matchedUnit;
+          }
+        }
+        return next;
+      }),
+    );
   }
 
   return (
@@ -134,13 +185,21 @@ export function NewRequestForm({
                   errors={e.councilId}
                 />
               )}
-              <TextField
-                name="title"
-                label="Título"
-                required
-                defaultValue={extracted?.title ?? ""}
-                errors={e.title}
-              />
+              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
+                <TextField
+                  name="title"
+                  label="Título"
+                  required
+                  defaultValue={extracted?.title ?? ""}
+                  errors={e.title}
+                />
+                <CurrencyField
+                  name="estimatedValue"
+                  label="Valor estimado (opcional)"
+                  hint="Já alimenta o processo e o cálculo de economia."
+                  errors={e.estimatedValue}
+                />
+              </div>
               <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/60 bg-muted/20 p-3.5 transition-colors hover:bg-muted/30">
                 <input
                   type="checkbox"
@@ -159,42 +218,72 @@ export function NewRequestForm({
               <fieldset className="space-y-3">
                 <legend className="text-sm font-medium">Itens</legend>
                 <p className="text-xs text-muted-foreground">
-                  Vários itens da planilha/documento entram aqui de uma vez. Você ainda pode acrescentar linhas manualmente.
+                  Vários itens da planilha/documento entram aqui de uma vez. Ao escolher um material já cadastrado, a unidade é preenchida automaticamente.
                 </p>
-                {Array.from({ length: itemCount }, (_, index) => {
-                  const item = extracted?.items[index];
-                  return (
-                    <div key={`${formKey}-${index}`} className="grid gap-3 md:grid-cols-[1fr_8rem_7rem]">
-                      <TextField
-                        name="itemName"
-                        label="Item"
-                        required
-                        placeholder="Ex.: Papel A4"
-                        defaultValue={item?.description ?? ""}
-                        errors={e[`items.${index}.description`]}
-                      />
-                      <TextField
-                        name="quantity"
-                        label="Quantidade"
-                        type="text"
-                        inputMode="decimal"
-                        placeholder="Ex.: 10"
-                        required
-                        defaultValue={item?.quantity != null ? String(item.quantity) : ""}
-                        errors={e[`items.${index}.quantity`]}
-                      />
-                      <TextField
-                        name="unit"
-                        label="Unidade"
-                        placeholder="un"
-                        defaultValue={item?.unit ?? "un"}
-                        errors={e[`items.${index}.unit`]}
-                      />
-                    </div>
-                  );
-                })}
+                {materials.length > 0 ? (
+                  <datalist id="request-catalog-materials">
+                    {materials.map((material) => (
+                      <option key={`${material.name}-${material.unit}`} value={material.name} />
+                    ))}
+                  </datalist>
+                ) : null}
+                {rows.map((row, index) => (
+                  <div
+                    key={row.id}
+                    className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_8rem_7rem_auto]"
+                  >
+                    <FormField
+                      label="Item"
+                      required
+                      errors={e[`items.${index}.description`]}
+                    >
+                      {(p) => (
+                        <Input
+                          {...p}
+                          name="itemName"
+                          required
+                          placeholder="Ex.: Papel A4"
+                          list={materials.length > 0 ? "request-catalog-materials" : undefined}
+                          value={row.description}
+                          onChange={(event) => updateRow(row.id, { description: event.currentTarget.value })}
+                        />
+                      )}
+                    </FormField>
+                    <TextField
+                      name="quantity"
+                      label="Quantidade"
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="Ex.: 10"
+                      required
+                      value={row.quantity}
+                      onChange={(event) => updateRow(row.id, { quantity: event.currentTarget.value })}
+                      errors={e[`items.${index}.quantity`]}
+                    />
+                    <TextField
+                      name="unit"
+                      label="Unidade"
+                      placeholder="un"
+                      value={row.unit}
+                      onChange={(event) => updateRow(row.id, { unit: event.currentTarget.value })}
+                      errors={e[`items.${index}.unit`]}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={rows.length === 1}
+                      aria-label={`Remover item ${index + 1}`}
+                      title="Remover item"
+                      className="text-muted-foreground hover:text-destructive"
+                      onClick={() => setRows((current) => (current.length > 1 ? current.filter((item) => item.id !== row.id) : current))}
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                ))}
                 {e.items ? <p role="alert" className="text-xs text-destructive">{e.items.join(" ")}</p> : null}
-                <Button type="button" variant="outline" size="sm" onClick={() => setItemCount((count) => count + 1)}>
+                <Button type="button" variant="outline" size="sm" onClick={() => setRows((current) => [...current, createRow()])}>
                   Adicionar item
                 </Button>
               </fieldset>

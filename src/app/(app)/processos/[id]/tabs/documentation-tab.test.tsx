@@ -59,9 +59,12 @@ const BASE_PROPS: DocumentationTabProps = {
 
 describe("DocumentationTab", () => {
   it("exibe a data logo após o edital na seção de documentos obrigatórios", () => {
-    const html = renderToStaticMarkup(<DocumentationTab {...BASE_PROPS} publicSessionDate="2026-12-07" />);
+    const html = renderToStaticMarkup(
+      <DocumentationTab {...BASE_PROPS} councilId="council-1" publicSessionDate="2026-12-07" />,
+    );
     const mandatory = html.match(/<section aria-label="Documentos Obrigatórios[^>]*>[\s\S]*?<\/section>/)?.[0];
     expect(mandatory).toContain("07/12/2026");
+    expect(mandatory).toContain("/calendario?dia=2026-12-07&amp;orgao=council-1");
     expect(mandatory!.indexOf("7. Edital de Licitação / Aviso")).toBeLessThan(mandatory!.indexOf("Data da sessão pública"));
   });
   describe("Seção 1: Documentos Obrigatórios (Lei 14.133 / PNCP)", () => {

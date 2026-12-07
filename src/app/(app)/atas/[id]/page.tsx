@@ -97,61 +97,68 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                   ? "Rascunho: confira empresa, vigência, valores e saldo antes de ativar."
                   : `Vigência até ${formatDateOnly(view.endDate)} · saldo disponível para consumo.`
               }
+              actions={
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge label={statusLabel} tone={statusTone} />
+                  <span className="rounded-full border border-border bg-secondary/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                    {lookups.councilLabel[view.ata.councilId] ?? "Órgão"}
+                  </span>
+                </div>
+              }
             />
 
-            <div className="mb-6 flex flex-wrap items-center gap-2">
-              <StatusBadge label={statusLabel} tone={statusTone} />
-              <span className="text-sm text-muted-foreground">
-                {lookups.councilLabel[view.ata.councilId] ?? "Órgão"}
-              </span>
-            </div>
-
             {/* Resumo geral */}
-            <section aria-label="Resumo da ata" className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+            <section aria-label="Resumo da ata" className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <article className="surface-card flex min-w-0 flex-col justify-between p-4">
                 <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                  <Building2 className="size-4" aria-hidden />
+                  <Building2 className="size-4 shrink-0" aria-hidden />
                   <span className="text-xs font-medium">Empresa</span>
                 </div>
-                <p className="text-base font-semibold text-foreground">{supplierName ?? "Não informada"}</p>
+                <p className="min-w-0 break-words text-base font-semibold text-foreground">{supplierName ?? "Não informada"}</p>
               </article>
-              <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+              <article className="surface-card flex min-w-0 flex-col justify-between p-4">
                 <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                  <CalendarRange className="size-4" aria-hidden />
+                  <CalendarRange className="size-4 shrink-0" aria-hidden />
                   <span className="text-xs font-medium">Vigência</span>
                 </div>
-                <p className="text-base font-semibold text-foreground">
-                  {formatDateOnly(view.ata.startDate)} → {formatDateOnly(view.endDate)}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {view.ata.extensions.length > 0
-                    ? `${view.ata.extensions.length} prorrogação(ões)`
-                    : "Sem prorrogações"}
-                </p>
+                <div>
+                  <p className="text-base font-semibold tabular-nums whitespace-nowrap text-foreground">
+                    {formatDateOnly(view.ata.startDate)} → {formatDateOnly(view.endDate)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {view.ata.extensions.length > 0
+                      ? `${view.ata.extensions.length} prorrogação(ões)`
+                      : "Sem prorrogações"}
+                  </p>
+                </div>
               </article>
-              <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+              <article className="surface-card flex min-w-0 flex-col justify-between p-4">
                 <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                  <CircleDollarSign className="size-4" aria-hidden />
+                  <CircleDollarSign className="size-4 shrink-0" aria-hidden />
                   <span className="text-xs font-medium">Valor total</span>
                 </div>
-                <p className="text-base font-semibold tabular-nums text-foreground">{formatCurrency(totalValue)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{view.items.length} item(ns)</p>
+                <div>
+                  <p className="text-base font-semibold tabular-nums whitespace-nowrap text-foreground">{formatCurrency(totalValue)}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{view.items.length} item(ns)</p>
+                </div>
               </article>
-              <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+              <article className="surface-card flex min-w-0 flex-col justify-between p-4">
                 <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                  <Package className="size-4" aria-hidden />
+                  <Package className="size-4 shrink-0" aria-hidden />
                   <span className="text-xs font-medium">Saldo disponível</span>
                 </div>
-                <p className="text-base font-semibold tabular-nums text-emerald-700">{formatNumber(totalBalance)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  de {formatNumber(totalRegistered)} registradas
-                  {isDraft ? " · ainda não consome" : ""}
-                </p>
+                <div>
+                  <p className="text-base font-semibold tabular-nums whitespace-nowrap text-emerald-700 dark:text-emerald-400">{formatNumber(totalBalance)}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    de {formatNumber(totalRegistered)} registradas
+                    {isDraft ? " · ainda não consome" : ""}
+                  </p>
+                </div>
               </article>
             </section>
 
             {/* Faixa de saldo */}
-            <div className="mb-8">
+            <div className="mb-6">
               <AtaBalancePanel headingId="saldo-heading" items={buildAtaBalanceRows(view, lookups.materialLabel)} isDraft={isDraft} />
             </div>
 
@@ -159,7 +166,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             {canManage && view.ata.status === "vigente" && isValid && view.ata.extensions.length < ATA_MAX_EXTENSIONS ? (
               <section
                 aria-label="Ações da ata"
-                className="mb-8 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/8 via-card to-card p-5 shadow-xs"
+                className="mb-6 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/8 via-card to-card p-5 shadow-xs"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
@@ -178,72 +185,76 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               </section>
             ) : null}
 
-            <section aria-label="Processo e contratos" className="surface-card mb-8 max-w-2xl space-y-4 p-6">
-              <div>
-                <h2 className="font-heading text-lg font-medium tracking-tight text-primary">Processo e contratos</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {processHref && processLabel ? (
-                    <>
-                      Processo{" "}
-                      <Link href={processHref} className="font-medium text-primary underline-offset-4 hover:underline">
-                        {processLabel}
-                      </Link>
-                    </>
-                  ) : (
-                    "Nenhum processo vinculado."
-                  )}
-                  {relatedContracts.length > 0 ? " · Contratos: " : null}
-                  {relatedContracts.map((contract, index) => (
-                    <span key={contract.id}>
-                      {index > 0 ? ", " : null}
-                      <Link href={`/contratos/${contract.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
-                        {contract.label}
-                      </Link>
-                    </span>
-                  ))}
-                </p>
-              </div>
-              {canManage ? (
-                <LinkProcessForm
-                  action={linkAtaProcessFormAction}
-                  entityIdName="ataId"
-                  entityId={view.ata.id}
-                  processes={processes}
-                  current={view.ata.processId ?? null}
-                />
-              ) : null}
-              {canManage && view.ata.processId ? (
-                <div className="space-y-3 border-t border-border/70 pt-4">
-                  <h3 className="text-sm font-medium">Vincular um contrato a este processo</h3>
-                  {councilContracts.length > 0 ? (
-                    <LinkContractToProcessForm processId={view.ata.processId} contracts={councilContracts} />
-                  ) : (
-                    <Link
-                      href={`/contratos/novo?processId=${view.ata.processId}`}
-                      className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-                    >
-                      Cadastrar o primeiro contrato deste processo
-                    </Link>
-                  )}
+            <div className={view.ata.extensions.length > 0 ? "grid items-start gap-6 lg:grid-cols-2" : "max-w-3xl"}>
+              <section aria-label="Processo e contratos" className="surface-card min-w-0 space-y-4 p-5 sm:p-6">
+                <div>
+                  <h2 className="font-heading text-lg font-medium tracking-tight text-primary">Processo e contratos</h2>
+                  <p className="mt-1 break-words text-sm text-muted-foreground">
+                    {processHref && processLabel ? (
+                      <>
+                        Processo{" "}
+                        <Link href={processHref} className="font-medium text-primary underline-offset-4 hover:underline">
+                          {processLabel}
+                        </Link>
+                      </>
+                    ) : (
+                      "Nenhum processo vinculado."
+                    )}
+                    {relatedContracts.length > 0 ? " · Contratos: " : null}
+                    {relatedContracts.map((contract, index) => (
+                      <span key={contract.id}>
+                        {index > 0 ? ", " : null}
+                        <Link href={`/contratos/${contract.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                          {contract.label}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
                 </div>
-              ) : null}
-            </section>
-
-            {view.ata.extensions.length > 0 ? (
-              <section aria-labelledby="prorrog" className="mt-8 rounded-2xl border border-border/70 bg-card p-5 shadow-xs">
-                <h2 id="prorrog" className="mb-3 font-heading text-base font-semibold text-primary">
-                  Prorrogações
-                </h2>
-                <ul className="space-y-2 text-sm">
-                  {view.ata.extensions.map((extension, index) => (
-                    <li key={`${extension.newEndDate}-${index}`} className="rounded-lg bg-muted/40 px-3 py-2">
-                      {formatDateOnly(extension.previousEndDate)} → {formatDateOnly(extension.newEndDate)}
-                      <span className="text-muted-foreground"> · {extension.legalBasis}</span>
-                    </li>
-                  ))}
-                </ul>
+                {canManage ? (
+                  <LinkProcessForm
+                    action={linkAtaProcessFormAction}
+                    entityIdName="ataId"
+                    entityId={view.ata.id}
+                    processes={processes}
+                    current={view.ata.processId ?? null}
+                  />
+                ) : null}
+                {canManage && view.ata.processId ? (
+                  <div className="space-y-3 border-t border-border/70 pt-4">
+                    <h3 className="text-sm font-medium">Vincular um contrato a este processo</h3>
+                    {councilContracts.length > 0 ? (
+                      <LinkContractToProcessForm processId={view.ata.processId} contracts={councilContracts} />
+                    ) : (
+                      <Link
+                        href={`/contratos/novo?processId=${view.ata.processId}`}
+                        className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                      >
+                        Cadastrar o primeiro contrato deste processo
+                      </Link>
+                    )}
+                  </div>
+                ) : null}
               </section>
-            ) : null}
+
+              {view.ata.extensions.length > 0 ? (
+                <section aria-labelledby="prorrog" className="surface-card min-w-0 p-5 sm:p-6">
+                  <h2 id="prorrog" className="mb-3 font-heading text-base font-semibold text-primary">
+                    Prorrogações
+                  </h2>
+                  <ul className="space-y-2 text-sm">
+                    {view.ata.extensions.map((extension, index) => (
+                      <li key={`${extension.newEndDate}-${index}`} className="rounded-lg bg-muted/40 px-3 py-2.5">
+                        <span className="font-medium tabular-nums whitespace-nowrap">
+                          {formatDateOnly(extension.previousEndDate)} → {formatDateOnly(extension.newEndDate)}
+                        </span>
+                        <span className="text-muted-foreground"> · {extension.legalBasis}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
           </>
         );
       }}
