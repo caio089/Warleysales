@@ -39,7 +39,8 @@ describe("central de relatórios detalhados", () => {
     expect(completed.ok && completed.data.rows).toHaveLength(1);
     const otherSupplier = await buildDetailedReport(scoped, actor, { ...period, dateBasis: "conclusao", supplierId: crypto.randomUUID() });
     expect(otherSupplier.ok && otherSupplier.data.rows).toHaveLength(0);
-    expect(parseDetailedFilter({ kind: "processos", month: "2026-11", processType: "Compras" })).toMatchObject({ start: "2026-11-01", end: "2026-11-30", processType: "Compras" });
+    expect(parseDetailedFilter({ kind: "processos", month: "2026-11", processType: "Compras" })).toMatchObject({ start: "2026-11-01", end: "2026-11-30", processType: "Compras", month: "2026-11" });
+    expect(parseDetailedFilter({ kind: "licitacoes", month: "2027-10" })).toMatchObject({ kind: "licitacoes", month: "2027-10", start: "2027-10-01", end: "2027-10-31" });
   });
   it("separa recebimentos de contratos da mesma ata e expõe o contrato exato no estoque", async () => {
     const processId = crypto.randomUUID();
@@ -92,6 +93,23 @@ describe("central de relatórios detalhados", () => {
   it("não apresenta o criador como responsável atual", async () => {
     const result = await buildDetailedReport(services, managerOf(COUNCIL_A), { kind: "processos", responsibleId: crypto.randomUUID() });
     expect(result.ok && result.data.rows).toEqual([]);
+  });
+  it("lista as licitações previstas no mês e exige o mês", async () => {
+    const note = "PCA 2027, item 3. Grupo: A. Administração. Prioridade Alta. Mês previsto: Out. Vencimento atual: 24/10/2026. Forma prevista: Nova licitação. Valor no plano: R$ 10,00.";
+    const requestId = crypto.randomUUID();
+    const processId = crypto.randomUUID();
+    const scoped = { ...services,
+      purchases: { list: async () => ok([{ id: requestId, councilId: COUNCIL_A, title: "Locação", processId, estimatedValue: 10, events: [{ note }] }]) },
+      councils: { list: async () => ok([{ id: COUNCIL_A, acronym: "CRA" }]) },
+      processes: { list: async () => ok([{ process: { id: processId, number: "7/2027" } }]) },
+    } as unknown as Services;
+    const missing = await buildDetailedReport(services, managerOf(COUNCIL_A), { kind: "licitacoes" });
+    expect(missing.ok).toBe(false);
+    const result = await buildDetailedReport(scoped, managerOf(COUNCIL_A), { kind: "licitacoes", month: "2027-10" });
+    expect(result.ok && result.data.rows).toEqual([["Locação", "CRA", "01/10/2027 (provisório)", "Alta", "Out", "Demanda do PCA 2027", "7/2027"]]);
+    expect(result.ok && result.data.indicators[0]).toEqual({ label: "Licitações no mês", value: "1" });
+    const otherMonth = await buildDetailedReport(scoped, managerOf(COUNCIL_A), { kind: "licitacoes", month: "2027-11" });
+    expect(otherMonth.ok && otherMonth.data.rows).toEqual([]);
   });
   it("consolida somente estagiários classificados no período solicitado", async () => {
     const result = await buildDetailedReport(services, managerOf(COUNCIL_A), { kind: "estagiarios", start: "2026-11-01", end: "2026-11-30" });

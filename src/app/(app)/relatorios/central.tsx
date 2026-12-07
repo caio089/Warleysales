@@ -9,7 +9,7 @@ import { SelectControl } from "@/shared/ui/form-field";
 import { canReportOnPerson } from "@/shared/lib/authz/policy";
 import { Screen } from "@/shared/ui/screen";
 
-const kinds: [DetailedKind, string][] = [["colaborador", "Colaborador"], ["estagiarios", "Estagiários"], ["processos", "Processos"], ["atas", "Atas"], ["contratos", "Contratos"], ["estoque", "Estoque"]];
+const kinds: [DetailedKind, string][] = [["licitacoes", "Licitações do mês"], ["processos", "Processos"], ["atas", "Atas"], ["contratos", "Contratos"], ["estoque", "Estoque"], ["colaborador", "Colaborador"], ["estagiarios", "Estagiários"]];
 
 export async function ReportCentral({ raw }: { raw: Record<string, string | string[] | undefined> }) {
   const filter = parseDetailedFilter(raw);
@@ -36,13 +36,13 @@ export async function ReportCentral({ raw }: { raw: Record<string, string | stri
     </section>
     <form key={query.toString()} action="/relatorios" className="space-y-4 rounded-xl border border-border bg-card p-4">
       <input type="hidden" name="tab" value="central" />
-      <div className="flex items-center gap-2"><FileBarChart className="size-5 text-primary" /><div><h3 className="font-semibold">Monte seu relatório</h3><p className="text-sm text-muted-foreground">Use filtros apenas quando precisar detalhar o resultado.</p></div></div>
+      <div className="flex items-center gap-2"><FileBarChart className="size-5 text-primary" /><div><h3 className="font-semibold">Monte seu relatório</h3><p className="text-sm text-muted-foreground">{filter.kind === "licitacoes" ? "Escolha o mês. A prévia e o PDF mostram quantas licitações o plano prevê e quais são." : "Use filtros apenas quando precisar detalhar o resultado."}</p></div></div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <label className="text-sm">Relatório<SelectControl name="kind" defaultValue={filter.kind} className="mt-1">{kinds.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</SelectControl></label>
         <label className="text-sm">Órgão (ID)<Input name="councilId" defaultValue={filter.councilId} className="mt-1" /></label>
         <label className="text-sm">Início<Input type="date" name="start" defaultValue={filter.start} className="mt-1" /></label>
         <label className="text-sm">Fim<Input type="date" name="end" defaultValue={filter.end} className="mt-1" /></label>
-        <label className="text-sm">Mês (processos ou estagiários)<Input type="month" name="month" defaultValue={typeof raw.month === "string" ? raw.month : undefined} className="mt-1" /></label>
+        <label className="text-sm">Mês (licitações, processos ou estagiários)<Input type="month" name="month" defaultValue={typeof raw.month === "string" ? raw.month : undefined} className="mt-1" /></label>
         <label className="text-sm">Colaborador<SelectControl name="actorId" defaultValue={filter.actorId ?? ""} className="mt-1"><option value="">Selecione</option>{eligiblePeople.map((p) => <option key={p.id} value={p.id}>{p.fullName || p.id.slice(0, 8)}</option>)}</SelectControl></label>
         <label className="text-sm">Responsável<SelectControl name="responsibleId" defaultValue={filter.responsibleId ?? ""} className="mt-1"><option value="">Todos</option>{people.map((p) => <option key={p.id} value={p.id}>{p.fullName || p.id.slice(0, 8)}</option>)}</SelectControl></label>
         <label className="text-sm">Empresa (ID)<Input name="supplierId" defaultValue={filter.supplierId} className="mt-1" /></label>

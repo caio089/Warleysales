@@ -3426,9 +3426,9 @@
     "semantic_hash": ""
   },
   "src/app/(app)/relatorios/central.tsx": {
-    "mtime": 1796147900.6698272,
-    "seen": 1796147940.302784,
-    "ast_hash": "2bf21af6b1cc6b2850d641217ebe4824",
+    "mtime": 1796659844.4761024,
+    "seen": 1796659853.042091,
+    "ast_hash": "931c9ca0481739dbf734aadeaa5f8090",
     "semantic_hash": ""
   },
   "src/app/(app)/transferencias/nova/route.ts": {
@@ -3450,9 +3450,9 @@
     "semantic_hash": ""
   },
   "src/modules/reports/detailed-filter.ts": {
-    "mtime": 1795781010.0029573,
-    "seen": 1795789455.251797,
-    "ast_hash": "ea695bccbc2aa3b616cd27601950ded9",
+    "mtime": 1796659769.6910944,
+    "seen": 1796659853.042294,
+    "ast_hash": "be7d8793c5e9d95748d3efe523776d70",
     "semantic_hash": ""
   },
   "src/modules/reports/detailed-pdf.test.ts": {
@@ -3468,15 +3468,15 @@
     "semantic_hash": ""
   },
   "src/modules/reports/detailed.test.ts": {
-    "mtime": 1795786107.822636,
-    "seen": 1795789455.251799,
-    "ast_hash": "2cf0c1e12fc975365b240f8fe110e570",
+    "mtime": 1796659812.2499108,
+    "seen": 1796659853.0422971,
+    "ast_hash": "a6eeb66cfa9aa8d772e0bed5f2834977",
     "semantic_hash": ""
   },
   "src/modules/reports/detailed.ts": {
-    "mtime": 1795786107.8229995,
-    "seen": 1795789455.2518,
-    "ast_hash": "1dd10e9399e8039f539d69519220f96a",
+    "mtime": 1796659843.6604812,
+    "seen": 1796659853.0422971,
+    "ast_hash": "3d2e556052bee8b82d7676d624b9643f",
     "semantic_hash": ""
   },
   "supabase/migrations/20261126020000_profile_staff_category.sql": {
@@ -3765,6 +3765,18 @@
     "mtime": 1796653458.0208194,
     "seen": 1796653574.376392,
     "ast_hash": "59779cb2370cafbf57537dddc4d109ee",
+    "semantic_hash": ""
+  },
+  "src/modules/reports/licitacoes-month.test.ts": {
+    "mtime": 1796659801.1222413,
+    "seen": 1796659853.042301,
+    "ast_hash": "389b5734265988be1999364072e1f625",
+    "semantic_hash": ""
+  },
+  "src/modules/reports/licitacoes-month.ts": {
+    "mtime": 1796659798.3144205,
+    "seen": 1796659853.042302,
+    "ast_hash": "5097a6723ca15205fc8e763aa39e317b",
     "semantic_hash": ""
   },
   "package-lock.json": {
