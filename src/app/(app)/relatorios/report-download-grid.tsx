@@ -24,6 +24,7 @@ import {
   isValidMonthKey,
   type DetailedReportCardItem,
 } from "@/modules/reports/detailed-download";
+import { calendarPlanMonth } from "@/modules/reports/licitacoes-month";
 import { SelectControl } from "@/shared/ui/form-field";
 
 export interface ReportCouncilOption {
@@ -81,13 +82,14 @@ export function ReportDownloadGrid({
   );
   const [selectedCollaboratorId, setSelectedCollaboratorId] = useState<string>("");
   const [useMonthByKind, setUseMonthByKind] = useState<Partial<Record<DetailedKind, boolean>>>({
-    processos: false,
+    processos: true,
     colaborador: false,
   });
 
   const activeCouncilId = singleCouncil ? singleCouncil.id : selectedCouncilId;
   const validMonth = isValidMonthKey(month);
   const monthLabel = validMonth ? formatMonthKey(month) : "";
+  const calendarLabel = validMonth ? formatMonthKey(calendarPlanMonth(month)) : "";
 
   const toggleOptionalMonth = (kind: DetailedKind, checked: boolean) => {
     setUseMonthByKind((prev) => ({ ...prev, [kind]: checked }));
@@ -158,6 +160,9 @@ export function ReportDownloadGrid({
                 onChange={(event) => setMonth(event.target.value)}
                 className="h-10 bg-card"
               />
+              <span className="text-xs font-normal text-muted-foreground">
+                Licitações e processos usam a data do calendário. Este mês no plano é {calendarLabel || "2027"}.
+              </span>
             </label>
           </div>
         </div>
@@ -168,6 +173,7 @@ export function ReportDownloadGrid({
           {DETAILED_REPORT_CARDS.map((card) => {
             const Icon = REPORT_ICONS[card.kind];
             const useOptionalMonth = Boolean(useMonthByKind[card.kind]);
+            const badgeMonth = card.kind === "licitacoes" || card.kind === "processos" ? calendarLabel : monthLabel;
             const downloadUrl = buildDetailedReportUrl({
               kind: card.kind,
               councilId: activeCouncilId || undefined,
@@ -175,7 +181,7 @@ export function ReportDownloadGrid({
               useMonth: useOptionalMonth,
               actorId: card.requiresCollaborator ? selectedCollaboratorId : undefined,
             });
-            const scopeBadge = scopeBadgeForCard(card, monthLabel, useOptionalMonth);
+            const scopeBadge = scopeBadgeForCard(card, badgeMonth, useOptionalMonth);
             const hasNoCollaborators = Boolean(card.requiresCollaborator && collaborators.length === 0);
 
             return (
@@ -235,7 +241,7 @@ export function ReportDownloadGrid({
                         onChange={(event) => toggleOptionalMonth(card.kind, event.target.checked)}
                         className="size-4 rounded border-input accent-primary"
                       />
-                      <span>Filtrar por {monthLabel}</span>
+                      <span>Filtrar por {card.kind === "processos" ? calendarLabel : monthLabel}</span>
                     </label>
                   ) : null}
 

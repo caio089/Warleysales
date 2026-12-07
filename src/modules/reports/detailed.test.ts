@@ -40,6 +40,29 @@ describe("central de relatórios detalhados", () => {
     const otherSupplier = await buildDetailedReport(scoped, actor, { ...period, dateBasis: "conclusao", supplierId: crypto.randomUUID() });
     expect(otherSupplier.ok && otherSupplier.data.rows).toHaveLength(0);
     expect(parseDetailedFilter({ kind: "processos", month: "2026-11", processType: "Compras" })).toMatchObject({ start: "2026-11-01", end: "2026-11-30", processType: "Compras", month: "2026-11" });
+  });
+  it("no mês de janeiro usa a data do calendário do CREF, não a data de criação", async () => {
+    const januaryProcess = crypto.randomUUID();
+    const marchProcess = crypto.randomUUID();
+    const januaryRequest = crypto.randomUUID();
+    const marchRequest = crypto.randomUUID();
+    const januaryNote = "PCA 2027 CREF15, item 1. Mês previsto: 01/01/2027. Vencimento atual: não informado. Forma prevista: Nova licitação.";
+    const marchNote = "PCA 2027 CREF15, item 2. Mês previsto: 01/03/2027. Vencimento atual: não informado. Forma prevista: Nova licitação.";
+    const makeProcess = (id: string, number: string) => ({
+      id, councilId: COUNCIL_A, number, title: number, status: "em_andamento", createdAt: new Date("2026-11-02T12:00:00Z"), createdBy: crypto.randomUUID(),
+    });
+    const scoped = {
+      ...services,
+      processes: { list: async () => ok([{ process: makeProcess(januaryProcess, "1/2027") }, { process: makeProcess(marchProcess, "3/2027") }]) },
+      purchases: { list: async () => ok([
+        { id: januaryRequest, councilId: COUNCIL_A, processId: januaryProcess, title: "Assessoria", events: [{ note: januaryNote }] },
+        { id: marchRequest, councilId: COUNCIL_A, processId: marchProcess, title: "Março", events: [{ note: marchNote }] },
+      ]) },
+      councils: { list: async () => ok([{ id: COUNCIL_A, acronym: "CREF15" }]) },
+    } as unknown as Services;
+    const result = await buildDetailedReport(scoped, managerOf(COUNCIL_A), { kind: "processos", councilId: COUNCIL_A, month: "2026-01", start: "2026-01-01", end: "2026-01-31" });
+    expect(result.ok && result.data.rows.map((row) => row[0])).toEqual(["1/2027"]);
+    expect(result.ok && result.data.filters[0]).toBe("Mês do calendário: Janeiro de 2027");
     expect(parseDetailedFilter({ kind: "licitacoes", month: "2027-10" })).toMatchObject({ kind: "licitacoes", month: "2027-10", start: "2027-10-01", end: "2027-10-31" });
   });
   it("separa recebimentos de contratos da mesma ata e expõe o contrato exato no estoque", async () => {

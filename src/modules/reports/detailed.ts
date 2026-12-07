@@ -32,7 +32,7 @@ export interface DetailedReport {
 }
 
 import { toFortalezaDate } from "@/shared/lib/time";
-import { licitacoesNoMes, monthLabel } from "./licitacoes-month";
+import { calendarPlanMonth, licitacoesNoMes, monthLabel, planCoverage } from "./licitacoes-month";
 
 const inRange = (value: Date | string | null | undefined, start?: string, end?: string) => {
   if (!value) return false;
@@ -110,6 +110,7 @@ export async function buildDetailedReport(services: Services, actor: Actor, filt
     const councilLabel = Object.fromEntries(councils.data.map((council) => [council.id, council.acronym]));
     const processNumber = Object.fromEntries(processes.data.map(({ process }) => [process.id, process.number]));
     const spreadFirstDaysCouncilIds = councils.data.filter((council) => council.acronym === "CREF15").map((council) => council.id);
+    const planMonth = calendarPlanMonth(filter.month);
     const selected = licitacoesNoMes(
       requests.data.map((request) => ({
         id: request.id,
@@ -121,14 +122,14 @@ export async function buildDetailedReport(services: Services, actor: Actor, filt
       })),
       councilLabel,
       processNumber,
-      filter.month,
+      planMonth,
       spreadFirstDaysCouncilIds,
     ).filter((item) => scoped(item.councilId));
     const rows = selected.map((item) => [item.title, item.council, item.dayLabel, item.priority, item.planned, item.origin, item.process]);
     const withDay = selected.filter((item) => item.day && !item.dayLabel.includes("provisório")).length;
     return ok(report(
-      `Licitações previstas em ${monthLabel(filter.month)}`,
-      [`Mês: ${monthLabel(filter.month)}`, filter.councilId ? `Órgão: ${filter.councilId}` : ""].filter(Boolean),
+      `Licitações previstas em ${monthLabel(planMonth)}`,
+      [`Mês: ${monthLabel(planMonth)}`, filter.councilId ? `Órgão: ${filter.councilId}` : ""].filter(Boolean),
       ["Licitação", "Órgão", "Dia previsto", "Prioridade", "Como o plano informou", "Origem", "Processo"],
       rows,
       [
@@ -137,21 +138,39 @@ export async function buildDetailedReport(services: Services, actor: Actor, filt
         { label: "Dia provisório ou só o mês", value: n(rows.length - withDay) },
         { label: "Prioridade alta", value: n(selected.filter((item) => item.priority === "Alta").length) },
       ],
-      ["Lista as licitações que o plano manda concluir nesse mês, as mesmas do calendário. Vencimento de contrato ou ata não entra aqui. Quando o plano cita só o mês, ou uma faixa, o dia exibido é provisório."],
+      ["Lista as licitações que o plano manda concluir nesse mês, as mesmas do calendário. O ano é o do plano (2027), mesmo se o mês tiver sido escolhido no ano anterior. Vencimento de contrato ou ata não entra aqui. Quando o plano cita só o mês, ou uma faixa, o dia exibido é provisório."],
     ));
   }
   if (filter.kind === "processos") {
     const [ps, cs, requests, audits] = await Promise.all([services.processes.list(actor), services.contracts.list(actor), services.purchases.list(actor), auditEvents(services, actor, { councilId: filter.councilId })]);
     if (!ps.ok) return ps; if (!cs.ok) return cs; if (!requests.ok) return requests;
     if (!audits.ok && filter.dateBasis !== "criacao") return audits;
+    const councils = filter.month ? await services.councils.list(actor) : ok([]);
+    if (!councils.ok) return councils;
+    const spreadFirstDaysCouncilIds = councils.data.filter((council) => council.acronym === "CREF15").map((council) => council.id);
+    const coverage = filter.month
+      ? planCoverage(requests.data.map((request) => ({
+        id: request.id,
+        councilId: request.councilId,
+        title: request.title,
+        estimatedValue: request.estimatedValue,
+        processId: request.processId,
+        notes: (request.events ?? []).map((event) => event.note),
+      })), filter.month, spreadFirstDaysCouncilIds)
+      : null;
+    const processIdsInMonth = new Set(requests.data.filter((request) => request.processId && coverage?.inMonth.has(request.id)).map((request) => request.processId));
+    const processIdsWithPlan = new Set(requests.data.filter((request) => request.processId && coverage?.withPlan.has(request.id)).map((request) => request.processId));
     const eventsForProcess = audits.ok ? audits.data.entries : [];
     const rows = ps.data.filter(({ process: p }) => {
       const events = eventsForProcess.filter((a) => a.entityId === p.id && a.entity === "administrative_process" && a.result === "success");
-      const matchesDate = filter.dateBasis === "conclusao"
+      const recordedInPeriod = filter.dateBasis === "conclusao"
         ? events.some((a) => a.action === "process.status_change" && a.details.to === "concluido" && inRange(a.createdAt, filter.start, filter.end))
         : filter.dateBasis === "movimentacao"
           ? events.some((a) => a.action !== "process.create" && inRange(a.createdAt, filter.start, filter.end))
           : inRange(p.createdAt, filter.start, filter.end);
+      const matchesDate = coverage
+        ? processIdsWithPlan.has(p.id) ? processIdsInMonth.has(p.id) : recordedInPeriod
+        : recordedInPeriod;
       return scoped(p.councilId) && matchesDate && (!filter.status || p.status === filter.status)
         && (!filter.responsibleId || p.responsibleId === filter.responsibleId)
         && (!filter.processType || p.processType === filter.processType)
@@ -161,7 +180,10 @@ export async function buildDetailedReport(services: Services, actor: Actor, filt
     const counts = Object.fromEntries(["em_andamento", "aguardando_providencia", "concluido", "cancelado"].map((s) => [s, rows.filter((r) => r[3] === s).length]));
     const selectedIds = new Set(rows.map((row) => ps.data.find((p) => p.process.number === row[0] && p.process.councilId === row[2])?.process.id));
     const withApprovedRequest = new Set(requests.data.filter((r) => r.processId && selectedIds.has(r.processId) && r.events.some((e) => e.to === "aprovada")).map((r) => r.processId)).size;
-    return ok(report("Relatório de processos", labels, ["Número", "Objeto", "Órgão", "Situação", "Modalidade", "Valor estimado", "Criação", "Criado por", "Responsável", "Tipo"], rows,
+    const processLabels = filter.month
+      ? [`Mês do calendário: ${monthLabel(calendarPlanMonth(filter.month))}`, ...labels.filter((label) => !label.startsWith("De:") && !label.startsWith("Até:"))]
+      : labels;
+    return ok(report("Relatório de processos", processLabels, ["Número", "Objeto", "Órgão", "Situação", "Modalidade", "Valor estimado", "Criação", "Criado por", "Responsável", "Tipo"], rows,
       [...Object.entries(counts).map(([label, value]) => ({ label, value: n(value) })), { label: "Com solicitação aprovada", value: n(withApprovedRequest) }],
       ["Processos antigos podem não ter responsável ou tipo. O processo não possui estado próprio de aprovação; o indicador usa solicitações aprovadas. Data de conclusão depende de evento de auditoria disponível.", ...(!audits.ok ? ["Eventos de auditoria indisponíveis para este perfil."] : audits.data.truncated ? ["O limite de 5.000 eventos de auditoria foi atingido; refine os filtros para obter o restante."] : [])]));
   }

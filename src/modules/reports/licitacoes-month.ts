@@ -41,6 +41,32 @@ export function monthLabel(monthKey: string): string {
 }
 
 /**
+ * O calendário do PCA está em PLAN_YEAR. Janeiro escolhido em 2026 é janeiro de 2027,
+ * o mesmo mês que aparece na agenda.
+ */
+export function calendarPlanMonth(monthKey: string): string {
+  const year = Number(monthKey.slice(0, 4));
+  return year < PLAN_YEAR ? `${PLAN_YEAR}-${monthKey.slice(5, 7)}` : monthKey;
+}
+
+/** Solicitações cuja conclusão prevista cai no mês do calendário. */
+export function planCoverage(
+  sources: readonly LicitacaoMonthSource[],
+  monthKey: string,
+  spreadFirstDaysCouncilIds: readonly string[],
+): { inMonth: Set<string>; withPlan: Set<string> } {
+  const month = calendarPlanMonth(monthKey);
+  const marks = calendarMarks(sources, PLAN_YEAR, { spreadFirstDaysCouncilIds });
+  const year = Number(month.slice(0, 4));
+  const monthIndex = Number(month.slice(5, 7)) - 1;
+  const conclusions = marks.filter((mark) => mark.kind === "concluir");
+  return {
+    inMonth: new Set(conclusions.filter((mark) => mark.year === year && mark.month === monthIndex).map((mark) => mark.requestId)),
+    withPlan: new Set(conclusions.map((mark) => mark.requestId)),
+  };
+}
+
+/**
  * Licitações previstas para concluir naquele mês.
  * As marcas saem da lista inteira antes do recorte do mês: no CREF15 o dia
  * de cada demanda depende das outras demandas do mesmo mês.
@@ -52,8 +78,9 @@ export function licitacoesNoMes(
   monthKey: string,
   spreadFirstDaysCouncilIds: readonly string[],
 ): LicitacaoDoMes[] {
-  const year = Number(monthKey.slice(0, 4));
-  const month = Number(monthKey.slice(5, 7)) - 1;
+  const planned = calendarPlanMonth(monthKey);
+  const year = Number(planned.slice(0, 4));
+  const month = Number(planned.slice(5, 7)) - 1;
   const marks = calendarMarks(sources, PLAN_YEAR, { spreadFirstDaysCouncilIds });
   return marksInMonth(marks, year, month)
     .filter((mark) => mark.kind === "concluir")

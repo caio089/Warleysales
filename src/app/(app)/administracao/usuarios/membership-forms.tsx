@@ -18,7 +18,8 @@ function ProvisionCouncilForm({ councils }: { councils: Option[] }) {
     provisionCouncilAccess,
     null,
   );
-  const [linkNow, setLinkNow] = useState(false);
+  const [visible, setVisible] = useState<Record<string, boolean>>({});
+  const roles = COUNCIL_ROLES.map((value) => ({ value, label: COUNCIL_ROLE_LABELS[value] }));
   return (
     <div>
       <form onSubmit={(event) => {
@@ -26,32 +27,66 @@ function ProvisionCouncilForm({ councils }: { councils: Option[] }) {
         if (pending) return;
         const form = new FormData(event.currentTarget);
         startTransition(() => action(form));
-      }} className="space-y-3">
+      }} className="space-y-4">
         <label className="block text-sm">
           Nome completo
-          <Input name="fullName" autoComplete="off" minLength={2} maxLength={120} required />
+          <Input name="fullName" autoComplete="off" minLength={2} maxLength={120} required className="mt-1" />
         </label>
         <label className="block text-sm">
-          E-mail (opcional)
-          <Input type="email" name="email" autoComplete="off" />
+          E-mail de login
+          <Input type="email" name="email" autoComplete="off" className="mt-1" />
         </label>
-        <p className="text-sm text-muted-foreground">Se deixar em branco, o sistema gera um e-mail de login sem caixa postal. Use um e-mail real para permitir a recuperação de senha por e-mail.</p>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="linkNow" checked={linkNow} onChange={(event) => setLinkNow(event.target.checked)} />
-          Vincular a um órgão ou empresa agora
-        </label>
-        {linkNow && <>
-          <SelectField name="councilId" label="Órgão ou empresa" required options={councils} />
-          <SelectField name="role" label="Papel" required options={COUNCIL_ROLES.map((value) => ({ value, label: COUNCIL_ROLE_LABELS[value] }))} />
-        </>}
-        <Button type="submit" disabled={pending || (linkNow && councils.length === 0)}>{pending ? "Criando…" : "Criar acesso e gerar senha"}</Button>
+        <p className="text-sm text-muted-foreground">A senha é gerada aqui e não é enviada por e-mail. Entregue o acesso pessoalmente. Sem e-mail, o sistema cria um login interno, sem recuperação por caixa postal.</p>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">O que esta pessoa pode ver</legend>
+          <p className="text-sm text-muted-foreground">Marque os órgãos com acesso. O que ficar desmarcado ela não vê. Diretor e colaboradores só podem ficar em um órgão.</p>
+          {councils.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum órgão ativo para vincular.</p>
+          ) : (
+            <ul className="max-h-72 space-y-2 overflow-y-auto rounded-lg border border-border p-2">
+              {councils.map((council) => {
+                const checked = Boolean(visible[council.value]);
+                return (
+                  <li key={council.value} className="grid gap-2 rounded-md px-2 py-2 sm:grid-cols-[1fr_11rem] sm:items-center">
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        name="access"
+                        value={council.value}
+                        checked={checked}
+                        onChange={(event) => setVisible((current) => ({ ...current, [council.value]: event.target.checked }))}
+                      />
+                      <span>
+                        <span className="font-medium">{council.label}</span>
+                        <span className="ml-2 text-xs text-muted-foreground">{checked ? "Pode ver" : "Sem acesso"}</span>
+                      </span>
+                    </label>
+                    <select
+                      name={`role:${council.value}`}
+                      aria-label={`Papel em ${council.label}`}
+                      disabled={!checked}
+                      defaultValue="viewer"
+                      className="h-9 rounded-lg border border-input bg-card px-2 text-sm disabled:opacity-50"
+                    >
+                      {roles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
+                    </select>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </fieldset>
+        <Button type="submit" disabled={pending}>{pending ? "Criando…" : "Criar acesso e gerar senha"}</Button>
       </form>
       {!pending && state?.status === "error" && <p role="alert" className="mt-3 text-sm">{state.message}</p>}
       {!pending && state?.status === "success" && state.data && (
-        <div role="status" className="mt-3 rounded-md border p-3 text-sm">
-          <p>{state.data.email}</p>
-          <label className="block">Senha inicial <Input readOnly value={state.data.password} /></label>
-          <p className="mt-2">Copie a senha agora. Ela não será exibida novamente após sair desta página.</p>
+        <div role="status" className="mt-3 space-y-2 rounded-md border p-3 text-sm">
+          <p>Login: {state.data.email}</p>
+          <label className="block">Senha gerada, não enviada por e-mail
+            <Input readOnly value={state.data.password} className="mt-1" />
+          </label>
+          <p>Copie a senha agora e entregue pessoalmente. Ela não aparece de novo depois que você sair desta página.</p>
+          <p>{state.data.councils.length > 0 ? `${state.data.councils.length} órgão(s) com acesso.` : "Nenhum órgão vinculado. Ela entra, mas ainda não vê painel de órgão."}</p>
         </div>
       )}
     </div>

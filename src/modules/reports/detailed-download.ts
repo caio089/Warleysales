@@ -1,5 +1,6 @@
 import { toFortalezaDate } from "@/shared/lib/time";
 import type { DetailedKind } from "./detailed";
+import { calendarPlanMonth } from "./licitacoes-month";
 
 export type ReportMonthMode = "required" | "optional" | "none";
 
@@ -48,7 +49,7 @@ export const DETAILED_REPORT_CARDS: readonly DetailedReportCardItem[] = [
   {
     kind: "processos",
     title: "Processos",
-    description: "Lista consolidada de processos administrativos, situações e valores estimados.",
+    description: "Processos do mês escolhido, pela data prevista no calendário. Sem o filtro, lista todo o período.",
     monthMode: "optional",
   },
   {
@@ -126,7 +127,8 @@ export function buildDetailedReportUrl(params: DetailedDownloadParams): string |
   if (councilId) query.set("councilId", councilId);
 
   if (validMonth && (card.monthMode === "required" || (card.monthMode === "optional" && params.useMonth))) {
-    query.set("month", validMonth);
+    const followsCalendar = card.kind === "licitacoes" || card.kind === "processos";
+    query.set("month", followsCalendar ? calendarPlanMonth(validMonth) : validMonth);
   }
 
   if (card.requiresCollaborator && actorId) {

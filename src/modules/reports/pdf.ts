@@ -3,11 +3,14 @@ import { formatCurrency as brl } from "@/shared/lib/format";
 import type { OperationalSummary } from "./service";
 import {
   CONTENT_WIDTH,
+  LETTERHEAD_CONTENT_BOTTOM,
+  LETTERHEAD_CONTENT_TOP,
   MARGIN,
   PAGE_HEIGHT,
   PAGE_WIDTH,
   PDF_COLORS,
   applyLetterheadFooters,
+  createLetterheadStamper,
   drawDonutChart,
   drawExecutiveInsightsBox,
   drawLetterheadPageHeader,
@@ -97,20 +100,23 @@ function wrap(text: string, font: PDFFont, size: number, maxWidth: number): stri
 async function createBase(context: PdfReportContext, title: string) {
   const document = await PDFDocument.create();
   const fonts = await embedPdfFonts(document);
+  const stamp = await createLetterheadStamper(document);
   const { regular, bold } = fonts;
   let pageNumber = 0;
   const meta = { title, issuedAt: context.issuedAt, issuedBy: context.issuedBy, scopeLabel: context.scopeLabel };
   const addPage = () => {
     const page = document.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    stamp(page);
     pageNumber += 1;
     drawLetterheadPageHeader(page, context.branding, meta, fonts, pageNumber === 1);
     return page;
   };
   const first = addPage();
-  first.drawText(safeText(title), { x: MARGIN, y: PAGE_HEIGHT - 95, size: 15, font: bold, color: COLORS.primary });
+  first.drawText(safeText(context.branding.institution), { x: MARGIN, y: LETTERHEAD_CONTENT_TOP + 2, size: 8, font: bold, color: COLORS.primary });
+  first.drawText(safeText(title), { x: MARGIN, y: LETTERHEAD_CONTENT_TOP - 16, size: 15, font: bold, color: COLORS.primary });
   first.drawText(`Escopo: ${safeText(context.scopeLabel)}  |  Emitido por: ${safeText(context.issuedBy).slice(0, 50)}`, {
     x: MARGIN,
-    y: PAGE_HEIGHT - 110,
+    y: LETTERHEAD_CONTENT_TOP - 32,
     size: 8,
     font: regular,
     color: COLORS.muted,
@@ -134,8 +140,7 @@ function drawMetricCards(page: PDFPage, metrics: { label: string; value: string;
 }
 
 function drawHorizontalBarChart(page: PDFPage, title: string, data: ChartDatum[], x: number, yTop: number, width: number, height: number, regular: PDFFont, bold: PDFFont): void {
-  page.drawRectangle({ x, y: yTop - height, width, height, color: COLORS.white, borderColor: COLORS.border, borderWidth: 0.7 });
-  page.drawText(safeText(title), { x: x + 12, y: yTop - 20, size: 10, font: bold, color: COLORS.primary });
+  page.drawText(safeText(title), { x, y: yTop - 12, size: 9, font: bold, color: COLORS.primary });
   const rows = data.length ? data : [{ label: "Sem dados", value: 0, displayValue: "0" }];
   const max = Math.max(...rows.map((item) => item.value), 1);
   const rowHeight = Math.min(29, (height - 40) / rows.length);
@@ -145,7 +150,7 @@ function drawHorizontalBarChart(page: PDFPage, title: string, data: ChartDatum[]
   rows.forEach((item, index) => {
     const y = yTop - 43 - index * rowHeight;
     const label = safeText(item.label).slice(0, 24);
-    page.drawText(label, { x: x + 12, y, size: 7.2, font: regular, color: COLORS.ink });
+    page.drawText(label, { x, y, size: 7.2, font: regular, color: COLORS.ink });
     page.drawRectangle({ x: barX, y: y - 1, width: barWidth, height: 8, color: COLORS.surface });
     if (item.value > 0) page.drawRectangle({ x: barX, y: y - 1, width: Math.max(3, barWidth * item.value / max), height: 8, color: item.color ?? COLORS.green });
     const value = safeText(item.displayValue ?? String(item.value));
@@ -155,8 +160,7 @@ function drawHorizontalBarChart(page: PDFPage, title: string, data: ChartDatum[]
 
 function drawStackedBar(page: PDFPage, title: string, data: ChartDatum[], yTop: number, regular: PDFFont, bold: PDFFont): number {
   const height = 92;
-  page.drawRectangle({ x: MARGIN, y: yTop - height, width: CONTENT_WIDTH, height, color: COLORS.white, borderColor: COLORS.border, borderWidth: 0.7 });
-  page.drawText(safeText(title), { x: MARGIN + 12, y: yTop - 20, size: 10, font: bold, color: COLORS.primary });
+  page.drawText(safeText(title), { x: MARGIN, y: yTop - 12, size: 9, font: bold, color: COLORS.primary });
   const total = data.reduce((sum, item) => sum + Math.max(0, item.value), 0);
   const barX = MARGIN + 12;
   const barY = yTop - 48;
@@ -194,10 +198,9 @@ function drawSection(page: PDFPage, title: string, rows: [string, string][], y: 
 export async function operationalReportPdf(summary: OperationalSummary, savings: SavingsReportData | null, context: PdfReportContext): Promise<Uint8Array> {
   const { document, fonts, regular, bold, addPage, first } = await createBase(context, "Relatório de Indicadores Operacionais");
   if (context.demoPreview) {
-    first.drawRectangle({ x: MARGIN, y: PAGE_HEIGHT - 148, width: CONTENT_WIDTH, height: 22, color: rgb(0.99, 0.93, 0.76) });
-    first.drawText("PRÉVIA DE DEMONSTRAÇÃO - não usar como prestação de contas", { x: MARGIN + 7, y: PAGE_HEIGHT - 140, size: 8, font: bold, color: COLORS.ink });
+    first.drawText("PRÉVIA DE DEMONSTRAÇÃO - não usar como prestação de contas", { x: MARGIN, y: LETTERHEAD_CONTENT_TOP - 48, size: 8, font: bold, color: COLORS.ink });
   }
-  let y = PAGE_HEIGHT - (context.demoPreview ? 160 : 126);
+  let y = LETTERHEAD_CONTENT_TOP - (context.demoPreview ? 64 : 48);
   y = drawMetricCards(first, [
     { label: "Processos", value: String(summary.processes.total), accent: COLORS.blue },
     { label: "Concluídos", value: String(summary.processes.completed), accent: COLORS.green },
@@ -232,7 +235,7 @@ export async function operationalReportPdf(summary: OperationalSummary, savings:
   y -= chartH + 12;
   if (y < 140) {
     const extra = addPage();
-    y = PAGE_HEIGHT - 110;
+    y = LETTERHEAD_CONTENT_TOP;
     if (savings) {
       y = drawStackedBar(extra, "Comparativo financeiro", [
         { label: "Contratado", value: savings.totalContracted, displayValue: brl(savings.totalContracted), color: COLORS.blue },
@@ -253,15 +256,15 @@ export async function operationalReportPdf(summary: OperationalSummary, savings:
     ], y, regular, bold);
   }
   const source = context.demoPreview ? "Fonte: registros de demonstração dos módulos. Documento apenas para prévia." : "Fonte: Processos, Estoque, Contratos, Atas e Formalizações. Dados de demonstração excluídos.";
-  first.drawText(source, { x: MARGIN, y: 48, size: 7.5, font: regular, color: COLORS.muted });
+  first.drawText(source, { x: MARGIN, y: LETTERHEAD_CONTENT_BOTTOM + 4, size: 7.5, font: regular, color: COLORS.muted });
 
   let page = addPage();
-  y = PAGE_HEIGHT - 116;
+  y = LETTERHEAD_CONTENT_TOP;
   page.drawText("Detalhamento dos indicadores", { x: MARGIN, y, size: 13, font: bold, color: COLORS.primary });
   y -= 25;
   const section = (title: string, rows: [string, string][]) => {
     const requiredHeight = 43 + rows.length * 22;
-    if (y - requiredHeight < 52) { page = addPage(); y = PAGE_HEIGHT - 110; }
+    if (y - requiredHeight < LETTERHEAD_CONTENT_BOTTOM) { page = addPage(); y = LETTERHEAD_CONTENT_TOP; }
     y = drawSection(page, title, rows, y, regular, bold);
   };
   section("Processos", [

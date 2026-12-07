@@ -31,7 +31,7 @@ describe("licitações previstas no mês", () => {
         process: "12/2027",
       }),
     ]);
-    expect(licitacoesNoMes([source], { "org-1": "CRC" }, {}, "2026-10", [])).toEqual([]);
+    expect(licitacoesNoMes([source], { "org-1": "CRC" }, { "proc-1": "12/2027" }, "2026-10", [])).toEqual(october);
     expect(licitacoesNoMes([source], { "org-1": "CRC" }, {}, "2027-11", [])).toEqual([]);
   });
 
@@ -42,5 +42,18 @@ describe("licitações previstas no mês", () => {
     };
     const rows = licitacoesNoMes([dated], { "org-1": "CRC" }, {}, "2027-06", []);
     expect(rows[0]?.dayLabel).toBe("15/06/2027");
+  });
+
+  it("trata janeiro escolhido em 2026 como janeiro do calendário de 2027", () => {
+    const cref = {
+      ...source,
+      councilId: "cref-15",
+      title: "Assessoria jurídica",
+      notes: ["PCA 2027 CREF15, item 1. Mês previsto: 01/01/2027. Vencimento atual: não informado. Forma prevista: Nova licitação."],
+    };
+    const rows = licitacoesNoMes([cref], { "cref-15": "CREF15" }, {}, "2026-01", ["cref-15"]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.title).toBe("Assessoria jurídica");
+    expect(rows[0]?.dayLabel).toContain("/01/2027");
   });
 });

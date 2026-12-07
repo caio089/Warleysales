@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["mammoth", "xlsx"],
   // Anexos (até 25 MB) vão direto do navegador ao Storage por URL assinada; nenhum corpo grande passa por Server Action.
   partialPrefetching: true,
+  outputFileTracingIncludes: {
+    "/api/reports/detailed": ["./src/modules/reports/assets/papel-timbrado.png"],
+    "/api/reports/pdf": ["./src/modules/reports/assets/papel-timbrado.png"],
+  },
   turbopack: {
     rules: {
       "*.css": {

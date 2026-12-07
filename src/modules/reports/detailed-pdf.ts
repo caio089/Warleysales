@@ -8,11 +8,13 @@ import {
 } from "./detailed-charts";
 import {
   CONTENT_WIDTH,
+  LETTERHEAD_CONTENT_BOTTOM,
   MARGIN,
   PAGE_HEIGHT,
   PAGE_WIDTH,
   PDF_COLORS,
   applyLetterheadFooters,
+  createLetterheadStamper,
   drawExecutiveInsightsBox,
   drawLetterheadPageHeader,
   drawMetricCardsGrid,
@@ -51,25 +53,30 @@ function computeColumnWidths(columns: readonly string[], rows: readonly string[]
 
 /** Desenha título de seção com detalhe institucional em laranja. */
 function drawSectionHeading(page: PDFPage, title: string, subtitle: string | undefined, yTop: number, fonts: PdfFonts): number {
-  page.drawRectangle({ x: MARGIN, y: yTop - 13, width: 3.5, height: 14, color: PDF_COLORS.highlight });
   page.drawText(safePdfText(title), {
-    x: MARGIN + 9,
-    y: yTop - 10,
-    size: 11.5,
+    x: MARGIN,
+    y: yTop - 11,
+    size: 11,
     font: fonts.bold,
     color: PDF_COLORS.navy,
   });
+  page.drawLine({
+    start: { x: MARGIN, y: yTop - 16 },
+    end: { x: MARGIN + 42, y: yTop - 16 },
+    thickness: 1.2,
+    color: PDF_COLORS.highlight,
+  });
   if (subtitle) {
     page.drawText(safePdfText(subtitle), {
-      x: MARGIN + 9,
-      y: yTop - 22,
-      size: 7.6,
+      x: MARGIN,
+      y: yTop - 28,
+      size: 7.5,
       font: fonts.regular,
       color: PDF_COLORS.muted,
     });
-    return yTop - 32;
+    return yTop - 38;
   }
-  return yTop - 22;
+  return yTop - 26;
 }
 
 /**
@@ -85,6 +92,7 @@ export async function detailedReportPdf(
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const fonts = await embedPdfFonts(pdf);
+  const stamp = await createLetterheadStamper(pdf);
   const branding = options.branding ?? resolveReportBranding();
   const scopeLabel = options.scopeLabel ?? (data.filters.join(" · ") || "Todos os órgãos autorizados");
   const charts = options.charts ?? buildChartsForDetailedReport(data, options.councilNames);
@@ -95,6 +103,7 @@ export async function detailedReportPdf(
 
   const newPage = (): { page: PDFPage; y: number } => {
     const page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    stamp(page);
     pageCount += 1;
     const y = drawLetterheadPageHeader(page, branding, meta, fonts, pageCount === 1);
     return { page, y };
@@ -103,16 +112,24 @@ export async function detailedReportPdf(
   let { page, y } = newPage();
 
   const ensureSpace = (neededHeight: number) => {
-    if (y - neededHeight < 56) {
+    if (y - neededHeight < LETTERHEAD_CONTENT_BOTTOM) {
       ({ page, y } = newPage());
     }
   };
 
   // Título principal do relatório + filtros aplicados
-  const titleLines = wrapPdfText(data.title, fonts.bold, 16, CONTENT_WIDTH);
+  page.drawText(safePdfText(branding.institution), {
+    x: MARGIN,
+    y: y + 2,
+    size: 8,
+    font: fonts.bold,
+    color: PDF_COLORS.navy,
+  });
+  y -= 14;
+  const titleLines = wrapPdfText(data.title, fonts.bold, 15, CONTENT_WIDTH);
   titleLines.forEach((line) => {
-    page.drawText(line, { x: MARGIN, y, size: 16, font: fonts.bold, color: PDF_COLORS.navy });
-    y -= 19;
+    page.drawText(line, { x: MARGIN, y, size: 15, font: fonts.bold, color: PDF_COLORS.navy });
+    y -= 18;
   });
 
   const filterSummary = data.filters.length
@@ -249,7 +266,7 @@ export async function detailedReportPdf(
       const maxLines = Math.max(1, ...cellLines.map((l) => l.length));
       const rowH = maxLines * lineHeight + 7;
 
-      if (y - rowH < 52) {
+      if (y - rowH < LETTERHEAD_CONTENT_BOTTOM) {
         ({ page, y } = newPage());
         drawTableHeader();
       }

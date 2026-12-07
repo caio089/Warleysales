@@ -1,87 +1,87 @@
 # Graph Report - Warleysales  (2026-12-07)
 
 ## Corpus Check
-- 630 files · ~309,099 words
+- 630 files · ~309,624 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 2, .css 2, .example 1)
 
 ## Summary
-- 3876 nodes · 13417 edges · 167 communities (136 shown, 31 thin omitted)
+- 3881 nodes · 13441 edges · 170 communities (141 shown, 29 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 463 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d6a9f56b`
+- Built from commit: `2c968345`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- relatorios/page.tsx
-- purchases/service.ts
-- memory-repositories.ts
-- toFortalezaDate
-- InventoryService
+- dashboard/page.tsx
 - meetings/service.ts
-- Contract
+- memory-repositories.ts
+- public.receive_purchase_request
+- container.ts
+- process-view.tsx
+- atas/service.ts
 - vitest
 - inventory/service.ts
 - pdf-charts.ts
 - MaterialOrder
-- container.ts
-- public.forbid_mutation
-- NotificationRepository
+- InventoryService
+- anon
+- pdf.ts
 - Tarefas
-- alert-source.ts
+- NotificationRepository
 - PurchaseRequest
 - public.receive_purchase_request
-- request-status.ts
+- inventory/repository.ts
 - compact-document-row.tsx
 - package.json
 - simple-table.tsx
-- reunioes/page.tsx
-- orders/actions.ts
-- processes.test.ts
+- price-research-form.tsx
+- Button
+- formatCurrency
 - unwrap
-- plan-calendar.ts
-- Input
-- navigation.ts
-- process-view.tsx
-- solicitacoes/page.tsx
-- result.ts
+- ok
+- fields.tsx
+- process-attachment-sheet.tsx
+- request-facets.ts
+- flow-next-step.ts
+- loadScreen
 - public.profiles
 - fail
-- solicitacoes/[id]/page.tsx
+- Screen
 - public.correct_purchase_request
-- processes/service.ts
-- process-attachment-sheet.tsx
-- public.receive_purchase_request
-- process-view.tsx
-- dependencies
-- atas/service.ts
+- result.ts
+- navigation.ts
+- groq.ts
+- LoadingState
+- PageHeader
+- db.ts
 - suppliers/service.ts
-- processes.ts
+- Result
 - public.record_meeting_evidence
 - extract-request/route.ts
-- report-download-grid.tsx
-- process-actions.tsx
+- detailed.ts
+- runAction
 - apply_all.sql
 - audit/service.ts
 - check-supabase.mjs
 - identity.ts
-- db.ts
-- processes-table.tsx
-- notifications/service.ts
+- AdministrativeProcess
+- data-table-logic.ts
+- formalization.ts
 - request-template.ts
 - handler.ts
-- PageHeader
-- repositories.ts
-- can
+- calendario/page.tsx
+- auth-stage.tsx
+- formalizations/actions.ts
 - repositories.ts
 - components.json
-- AdministrativeProcess
+- file-upload.tsx
 - Auditoria de desempenho do Warley
 - RetentionRepository
-- runAction
+- can
 - cnpj.ts
 - compilerOptions
 - toast-store.ts
@@ -90,59 +90,59 @@
 - callback-server.mjs
 - process-history.ts
 - Design Spec: Redesign Visual e Proporcional de "Visão Geral" e "Meu Painel"
-- contracts.ts
-- new-ata-form.tsx
-- check-supabase.mjs
+- db.ts
+- contracts/actions.ts
+- solicitacoes/[id]/page.tsx
 - ActionForm
-- formalizations/actions.ts
+- 20261102000001_identity.sql
 - import-pca-crcpi-2027.mjs
 - public.schedule_calendar_follow_up
-- notification-destination.ts
+- validity.ts
 - PDFReport
-- Fluxos atuais e ideais
-- material-order-dialog.tsx
+- movement-form.tsx
+- analysis.ts
 - scripts
 - Especificação de Design: Vínculo Solicitação-Processo e Painel Rápido de Anexagem
-- pdf.ts
+- lucide-react
 - 2. Requisitos e Casos de Uso
 - Arquitetura proposta
 - Proposta de experiência simplificada
-- formalizations/actions.ts
+- new-ata-form.tsx
 - time.ts
-- Arquitetura (estado atual da implementação)
-- pg_temp.act_as
-- @supabase/supabase-js
-- groq.ts
-- detailed-charts.ts
-- public.receive_purchase_request_for_selected_contract
-- estoque/page.tsx
+- documents/schemas.ts
+- 20261110000003_material_orders.sql
+- appointment-actions.ts
+- council-workspace.tsx
+- adapters/purchases.ts
+- import-pca-cref15-2027.mjs
+- Documento de Design Técnico: Onda 3 — Documentos Adicionais nos Processos, Centralização da Navegação e UI de Reuniões
 - concorrencia.sh
 - bundle-migrations.sh script
 - vercel.json
 - Fase 1 — Descoberta e Arquitetura (fonte da verdade)
-- link-process-form.tsx
-- processes.ts
+- Global Constraints
+- seed-demo.mjs
 - identity/actions.ts
 - Documento de Design Técnico: Onda 2 — Pedidos de Materiais, Justificativas e Trilha de Auditoria
 - Documento de Design Técnico: Redesign Visual e Arquitetura em Abas da Página de Processos
 - Global Constraints
 - Plano de testes e validação UX
-- ok
-- analysis.ts
-- agenda-board.test.tsx
+- identity/service.ts
+- flow-guide.tsx
+- formatDateOnly
 - Execução local, deploy e backups
 - media-actions.ts
-- loadScreen
-- pdf/route.ts
-- atas/extract-pdf/route.ts
+- process-actions.tsx
+- notifications/service.ts
+- getSession
 - Validação realmente executada
 - process-attachment-sheet.tsx
 - Global Constraints
 - Checklist de execução
 - Execução dos blocos 1 e 2
-- SupabaseCouncilRepository
+- email-delivery.ts
 - Pendências e limitações conhecidas
-- SupabaseDocumentRepository
+- react
 - Relatório de alterações recentes
 - Plano de testes
 - Graphify neste repositório
@@ -150,21 +150,24 @@
 - SupabaseMeetingRepository
 - Avisos de vencimento por e-mail
 - README.md
-- Documento de Design Técnico: Onda 3 — Documentos Adicionais nos Processos, Centralização da Navegação e UI de Reuniões
+- processes.test.ts
 - AGENTS.md
 - Relatórios em PDF
 - 12-orgaos-e-empresas.md
 - 02-permissoes.md
 - 09-reunioes-audio.md
 - 10-cadastro-contrato-pdf.md
+- SupabaseContractRepository
+- notification-destination.ts
 - InMemoryNotificationRepository
-- src/app/layout.tsx
-- inventory/actions.ts
-- cleanup-eligibility.ts
+- process-flow-banner.tsx
 - ProcessFormalization
-- badge.tsx
-- react
+- relatorios/page.tsx
+- council-detail-page.tsx
 - next
+- cleanup-eligibility.ts
+- hold-rows.ts
+- policy.test.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `ok()` - 301 edges
@@ -187,189 +190,189 @@
   docs/superpowers/plans/2026-11-10-onda1-estoque-formalizacao-economia.md → src/modules/inventory/service.ts
 - `Task 5: Trilha de Auditoria Multidimensional (Filtros Avançados no Serviço e Adapters)` --references--> `AuditFilter`  [INFERRED]
   docs/superpowers/plans/2026-11-10-onda2-pedidos-justificativas-auditoria.md → src/modules/audit/schemas.ts
-- `2.2 Domínio de Processos e Cálculo de Progresso` --references--> `calculateProgress()`  [INFERRED]
-  docs/superpowers/specs/2026-11-10-onda3-documentos-adicionais-navegacao-reunioes-design.md → src/modules/processes/domain/progress.ts
+- `Task 2: Redesign Executivo do Briefing de IA (`BriefingCard`)` --references--> `BriefingFacts`  [INFERRED]
+  docs/superpowers/plans/2026-11-11-redesign-visao-geral-e-meu-painel.md → src/modules/insights/briefing.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (167 total, 31 thin omitted)
+## Communities (170 total, 29 thin omitted)
 
-### Community 0 - "relatorios/page.tsx"
-Cohesion: 0.15
-Nodes (16): BigStat(), ChartCard(), HomeOverview(), HomeOverviewProps, PROCESS_BAR, PROCESS_LABEL, baseAtas, baseContracts (+8 more)
-
-### Community 1 - "purchases/service.ts"
+### Community 0 - "dashboard/page.tsx"
 Cohesion: 0.07
-Nodes (33): PurchaseRequest, PurchaseRequestEvent, RequestStatus, applyReceipt(), ReceiptItemResult, ReceiptItemState, ReceiptLine, ReceiptOutcome (+25 more)
+Nodes (47): Task 3: Reestruturação da Visão Geral em 4 KPIs Mestres e Grid 2 Colunas Balanceadas, DashboardFilters(), DashboardFiltersProps, FOCUS_OPTIONS, hrefFor(), BigStat(), ChartCard(), HomeOverview() (+39 more)
+
+### Community 1 - "meetings/service.ts"
+Cohesion: 0.11
+Nodes (22): changeMeetingStatus(), MEETING_TRANSITIONS, MeetingStatus, MeetingRepository, ActionItem, actionItemSchema, changeMeetingStatusSchema, Meeting (+14 more)
 
 ### Community 2 - "memory-repositories.ts"
-Cohesion: 0.05
-Nodes (12): InMemoryAtaRepository, InMemoryContractRepository, FailingRepository, InMemoryStorage, InMemoryMeetingRepository, isValidAttachment(), InMemoryPurchaseRequestRepository, InMemorySupplierRepository (+4 more)
+Cohesion: 0.06
+Nodes (5): InMemoryContractRepository, FailingRepository, InMemoryMeetingRepository, MeetingDetails, MemoryTable
 
-### Community 3 - "toFortalezaDate"
-Cohesion: 0.22
-Nodes (15): auditEvents(), buildDetailedReport(), date(), DetailedFilter, first(), kinds, parseDetailedFilter(), followedProcessIds() (+7 more)
+### Community 3 - "public.receive_purchase_request"
+Cohesion: 0.06
+Nodes (26): public.save_purchase_request(), idx_purchase_request_events_actor_id, idx_purchase_request_items_ata_item_id, idx_purchase_request_items_material_id, idx_purchase_requests_created_by, private.next_request_event_position(), public.cancel_purchase_request(), idx_purchase_requests_process_id (+18 more)
 
-### Community 4 - "InventoryService"
+### Community 4 - "container.ts"
 Cohesion: 0.14
-Nodes (29): Contratos de serviço, Task 3: Serviço de Formalização e Veredito de Warley (`FormalizationService`), 3.2. Serviços e Ações, AtaService, ContractService, setup(), InMemoryDocumentRepository, DocumentService (+21 more)
+Nodes (21): Contratos de serviço, 3.2. Serviços e Ações, AtaService, ContractService, FormalizationService, CouncilService, MembershipService, NotificationService (+13 more)
 
-### Community 5 - "meetings/service.ts"
+### Community 5 - "process-view.tsx"
 Cohesion: 0.10
-Nodes (20): changeMeetingStatus(), MEETING_TRANSITIONS, MeetingStatus, MeetingRepository, ActionItem, actionItemSchema, changeMeetingStatusSchema, Meeting (+12 more)
+Nodes (30): ProcessHeader(), ProcessHeaderProps, BASE_PROPS, PROCESS_TAB_IDS, processTabFromSearch(), ProcessTabId, ProcessView(), handleTabKeyDown() (+22 more)
 
-### Community 6 - "Contract"
-Cohesion: 0.19
-Nodes (18): AtaExtension, ExtensionRequest, original, addAmendment(), AmendmentInput, ContractAmendment, ContractTerms, currentTerms() (+10 more)
+### Community 6 - "atas/service.ts"
+Cohesion: 0.18
+Nodes (15): CouncilAllocation, AtaValidityStatus, ataIdSchema, AtaItem, AtaStatus, createAtaSchema, linkAtaProcessSchema, setAllocationsSchema (+7 more)
 
 ### Community 7 - "vitest"
 Cohesion: 0.08
-Nodes (57): vitest, loadLookupsMock, loadScreenMock, loadScreenMock, loadLookupsMock, loadScreenMock, { loadScreenMock, loadLookupsMock }, activeAta() (+49 more)
+Nodes (38): vitest, loadLookupsMock, loadScreenMock, loadScreenMock, loadLookupsMock, loadScreenMock, { loadScreenMock, loadLookupsMock }, activeAta() (+30 more)
 
 ### Community 8 - "inventory/service.ts"
-Cohesion: 0.06
-Nodes (56): StockSectionProps, calculateContractAtaValue(), none, classifyStockLevel(), CRITICAL_RATIO, reconciliationDifference(), StockLevel, stockLevelLabel (+48 more)
+Cohesion: 0.09
+Nodes (41): CommitmentEventType, CommitRequest, computeAtaBalance(), validateAllocations(), validateCommitment(), none, classifyStockLevel(), CRITICAL_RATIO (+33 more)
 
 ### Community 9 - "pdf-charts.ts"
-Cohesion: 0.15
-Nodes (30): DetailedPdfOptions, drawSectionHeading(), applyLetterheadFooters(), CONTENT_WIDTH, donutSlicePath(), drawBrandMark(), drawChartCardFrame(), drawDonutChart() (+22 more)
+Cohesion: 0.11
+Nodes (46): GET(), buildChartsForDetailedReport(), buildFallbackExecutiveInsights(), countByColumn(), formatMoneyShort(), HUMAN_LABELS, humanizeIndicatorLabel(), humanizeReportCell() (+38 more)
 
 ### Community 10 - "MaterialOrder"
-Cohesion: 0.07
-Nodes (32): Global Constraints, Plano de Implementação: Onda 2 — Pedidos de Materiais, Justificativas e Trilha de Auditoria, Task 1: Migração SQL e Modelo de Domínio de Pedidos de Materiais (`material_orders`), Task 2: Serviços de Domínio e Repositórios de Pedidos de Materiais, Task 3: Server Actions e Interfaces de Pedidos no Portal do Órgão e Fila de Warley, Task 4: Justificativa Obrigatória para Encerramento Incompleto (< 100%), Task 5: Trilha de Auditoria Multidimensional (Filtros Avançados no Serviço e Adapters), Task 6: Reformulação da Página de Relatórios e Tela de Auditoria com Abas e Filtros (+24 more)
+Cohesion: 0.08
+Nodes (22): MaterialOrderDialogProps, MaterialOrderFormProps, MaterialOrderFilter, MaterialOrderRepository, InMemoryMaterialOrderRepository, ApproveMaterialOrderInput, approveMaterialOrderSchema, CancelMaterialOrderInput (+14 more)
 
-### Community 11 - "container.ts"
-Cohesion: 0.10
-Nodes (15): AtaRepository, ContractRepository, CouncilRepository, MembershipRepository, InMemoryCouncilRepository, InMemoryMembershipRepository, assignMembershipSchema, councilFields (+7 more)
+### Community 11 - "InventoryService"
+Cohesion: 0.11
+Nodes (39): Task 3: Serviço de Formalização e Veredito de Warley (`FormalizationService`), InMemoryAtaRepository, setup(), InMemoryAuditRepository, AuditService, setup(), declared(), PDF (+31 more)
 
-### Community 12 - "public.forbid_mutation"
-Cohesion: 0.04
-Nodes (71): contract_ata_items_ata_item_id_idx, contract_ata_items_contract_id_idx, contract_ata_process_insert, contract_ata_process_update, contract_receipt_line_integrity, contract_receipt_lines_contract_idx, contracts_ata_id_idx, idx_ata_allocations_council_id (+63 more)
+### Community 12 - "anon"
+Cohesion: 0.06
+Nodes (35): contract_receipt_line_integrity, private.business_error(), private.check_contract_ata_process(), private.check_contract_receipt_line(), public.append_commitment_event(), public.apply_stock_mutation(), public.approve_purchase_request(), public.ata_items (+27 more)
 
-### Community 13 - "NotificationRepository"
-Cohesion: 0.26
-Nodes (6): digestMessage(), dispatchNotificationEmails(), EmailDispatchSummary, EmailMessage, EmailSender, groupByRecipient()
+### Community 13 - "pdf.ts"
+Cohesion: 0.15
+Nodes (20): pdf-lib@^1.17.1, pdf-lib, ChartColor, ChartDatum, CONTENT_WIDTH, LETTERHEAD_CONTENT_BOTTOM, LETTERHEAD_CONTENT_TOP, MARGIN (+12 more)
 
 ### Community 14 - "Tarefas"
 Cohesion: 0.06
-Nodes (33): Ordem e checkpoints, Regras, Roadmap de implementação, Tarefas, UX-01 — Verificar isolamento E2E existente, UX-02 — Tornar compra/recebimento íntegros, UX-03 — Verificar policy e guards por serviço, UX-04 — Corrigir ajuste e linhas de solicitação (+25 more)
+Nodes (32): Ordem e checkpoints, Regras, Roadmap de implementação, Tarefas, UX-01 — Verificar isolamento E2E existente, UX-02 — Tornar compra/recebimento íntegros, UX-03 — Verificar policy e guards por serviço, UX-04 — Corrigir ajuste e linhas de solicitação (+24 more)
 
-### Community 15 - "alert-source.ts"
-Cohesion: 0.20
+### Community 15 - "NotificationRepository"
+Cohesion: 0.19
 Nodes (6): AlertEntityType, AlertMilestone, NotificationRepository, AppNotification, ExpiringItem, NotificationRow
 
 ### Community 16 - "PurchaseRequest"
-Cohesion: 0.18
-Nodes (4): changeRequestStatus(), PurchaseRequestRepository, PurchaseRequest, PurchaseRequestService
+Cohesion: 0.11
+Nodes (17): Props, PurchaseRequest, PurchaseRequestEvent, RequestStatus, ReceiptItemResult, ReceiptItemState, ReceiptLine, ReceiptOutcome (+9 more)
 
 ### Community 17 - "public.receive_purchase_request"
-Cohesion: 0.06
-Nodes (34): public.append_commitment_event(), public.save_ata(), public.save_contract(), trg_ata_commitments_immutable, trg_ata_extensions_immutable, trg_contract_amendments_immutable, public.append_commitment_event(), trg_ata_commitments_no_truncate (+26 more)
+Cohesion: 0.04
+Nodes (50): public.append_commitment_event(), public.apply_stock_mutation(), public.save_ata(), public.save_contract(), public.save_transfer(), trg_ata_commitments_immutable, trg_ata_extensions_immutable, trg_contract_amendments_immutable (+42 more)
 
-### Community 18 - "request-status.ts"
-Cohesion: 0.30
-Nodes (9): changeTransferStatus(), HOLDS_RESERVATION, receiveEffect(), stockEffectFor(), TRANSFER_TRANSITIONS, TransferStockEffect, canTransition(), checkTransition() (+1 more)
+### Community 18 - "inventory/repository.ts"
+Cohesion: 0.12
+Nodes (10): StockBalance, InventoryRepository, keyOf(), StockKey, StockMutation, StockRow, StockState, Material (+2 more)
 
 ### Community 19 - "compact-document-row.tsx"
 Cohesion: 0.09
-Nodes (45): Task 2: Interface de Artefatos Adicionais no Drawer e na Página do Processo, Task 6: Painel Lateral (*Sheet*) de Anexagem Rápida em `/processos`, 4.3. Componente `ProcessAttachmentSheet` em `/processos`, react-dom, ArchiveDocumentButton(), CompactDocumentFile, CompactDocumentRow(), handleDownload() (+37 more)
+Nodes (47): Task 2: Interface de Artefatos Adicionais no Drawer e na Página do Processo, Task 6: Painel Lateral (*Sheet*) de Anexagem Rápida em `/processos`, 4.3. Componente `ProcessAttachmentSheet` em `/processos`, ArchiveDocumentButton(), CompactDocumentFile, CompactDocumentRow(), handleDownload(), handleFileSelected() (+39 more)
 
 ### Community 20 - "package.json"
-Cohesion: 0.12
-Nodes (22): eslintConfig, devDependencies, eslint@^9, eslint-config-next@16.4.6, tailwindcss@^4, @tailwindcss/turbopack@^4, @types/node@^22.20.5, @types/react@^19 (+14 more)
+Cohesion: 0.06
+Nodes (45): eslintConfig, dependencies, ai@^7.0.159, @ai-sdk/groq@^4.0.74, @base-ui/react@^1.9.0, cn@^0.5.2, gsap@^3.15.0, @gsap/react@^2.1.2 (+37 more)
 
 ### Community 21 - "simple-table.tsx"
+Cohesion: 0.08
+Nodes (44): ApprovalQueue(), ApprovalQueueProps, PendingApprovalItem, MaterialOrdersSection(), DICTS, MeetingsOverview(), PanelShell(), ProcessesOverview() (+36 more)
+
+### Community 22 - "price-research-form.tsx"
+Cohesion: 0.36
+Nodes (7): buildInitialDrafts(), PriceResearchForm(), PriceResearchSummary(), DocumentationTabProps, PriceResearchItemInput, PriceResearchLine, sumPriceResearchLines()
+
+### Community 23 - "Button"
 Cohesion: 0.06
-Nodes (70): Task 3: Reestruturação da Visão Geral em 4 KPIs Mestres e Grid 2 Colunas Balanceadas, lucide-react, weekdays, ApprovalQueue(), ApprovalQueueProps, PendingApprovalItem, DashboardFilters(), DashboardFiltersProps (+62 more)
+Nodes (43): class-variance-authority@^0.7.1, @base-ui/react, class-variance-authority, cn, react-dom, FormalizationQueue(), FormalizationQueueProps, INSTRUMENT_LABELS (+35 more)
 
-### Community 22 - "reunioes/page.tsx"
-Cohesion: 0.11
-Nodes (27): CalendarOrgFilter(), CalendarOrgFilterProps, hrefFor(), CalendarReportPanel(), CalendarReportPanelProps, CalendarioPage(), Content(), metadata (+19 more)
-
-### Community 23 - "orders/actions.ts"
-Cohesion: 0.27
-Nodes (12): handleApprove(), handleConfirmReject(), approveMaterialOrderAction(), cancelMaterialOrderAction(), createMaterialOrderAction(), extractCreatePayload(), extractOrderId(), extractRejectPayload() (+4 more)
-
-### Community 24 - "processes.test.ts"
-Cohesion: 0.27
-Nodes (9): buildSnapshot(), CompletionEvent, CompletionState, CompletionTransition, effectiveProgressPercent(), reevaluateCompletion(), allSeven(), attach() (+1 more)
+### Community 24 - "formatCurrency"
+Cohesion: 0.10
+Nodes (34): AtaBalancePanel(), AtaBalanceRow, ContractAtaOption, NewContractForm(), Option, ProcessOption, SupplierOption, EntryFromProcessForm() (+26 more)
 
 ### Community 25 - "unwrap"
-Cohesion: 0.11
-Nodes (7): SupabaseNotificationRepository, toNotification(), SupabaseMaterialOrderRepository, SupabaseRetentionRepository, toIso(), unwrap(), SupabaseJobRunRepository
-
-### Community 26 - "plan-calendar.ts"
-Cohesion: 0.08
-Nodes (35): MonthDialog(), MonthDialogProps, CalendarCouncilSummary, CalendarMonthSummary, CalendarKind, CalendarMark, calendarMarks(), CalendarMarksOptions (+27 more)
-
-### Community 27 - "Input"
 Cohesion: 0.10
-Nodes (29): CurrencyFixture(), AtaMaterialLine, AtaMaterialsValues(), buildDrafts(), parseMoney(), ProductField(), ProductFieldProps, exactProduct() (+21 more)
+Nodes (13): AttachmentForProgress, SupabaseNotificationRepository, snapshotToJson(), SupabaseDocumentRepository, SupabaseProcessRepository, toAttachment(), toProcess(), toProcessChanges() (+5 more)
 
-### Community 28 - "navigation.ts"
-Cohesion: 0.05
-Nodes (47): Global Constraints, Plano de Implementação: Onda 3 — Documentos Adicionais nos Processos, Centralização da Navegação e UI de Reuniões, Task 1: Migração SQL e Modelo de Domínio para Artefatos Adicionais (`OUTRO`), Task 3: Centralização do Módulo Acompanhamento na Navegação Lateral, Task 4: Modernização de UI/UX do Módulo de Reuniões, Task 5: Consolidação Geral, `db:bundle`, `db:check`, Testes 100% e Build, NavigationFixture(), AuthenticatedShell() (+39 more)
+### Community 26 - "ok"
+Cohesion: 0.10
+Nodes (7): 6. Estratégia de Testes, currentEndDate(), requestExtension(), context(), authorize(), readableCouncilIds(), ok()
 
-### Community 29 - "process-view.tsx"
-Cohesion: 0.09
-Nodes (32): FormalizationSupplier, ActionControl(), EYEBROW_CLASSES, FlowNextStepBanner(), TONE_CLASSES, PROCESS_TAB_IDS, processTabFromSearch(), ProcessTabId (+24 more)
+### Community 27 - "fields.tsx"
+Cohesion: 0.16
+Nodes (18): CurrencyFixture(), AmendmentForm(), CorrectionForm(), Item, createRow(), MaterialSuggestion, NewRequestForm(), readDocument() (+10 more)
 
-### Community 30 - "solicitacoes/page.tsx"
-Cohesion: 0.12
-Nodes (30): Content(), metadata, ProcessesPage(), ProcessAttachmentSheet(), Content(), metadata, RequestsPage(), citedInstruments() (+22 more)
+### Community 28 - "process-attachment-sheet.tsx"
+Cohesion: 0.10
+Nodes (25): ComponentShowcase(), fixtureOrder, props, rows, NavigationFixture(), MeetingDialog(), MeetingDialogProps, NotFound() (+17 more)
 
-### Community 31 - "result.ts"
-Cohesion: 0.09
-Nodes (46): ACTION_LABEL, Content(), metadata, RetentionPage(), buildAtaBalanceRows(), AtaPage(), Content(), metadata (+38 more)
+### Community 29 - "request-facets.ts"
+Cohesion: 0.13
+Nodes (23): Fact(), PlanDossierCard(), citedInstruments(), expiryFromText(), guardNatureza(), identifyPlanDate(), joinedNotes(), MONTH_NAME (+15 more)
+
+### Community 30 - "flow-next-step.ts"
+Cohesion: 0.25
+Nodes (12): LinkedProcessCardProps, FormalizationStatus, buildSteps(), calendarHref(), FlowStepIndicator, FlowStepState, ProcessFlowInput, RequestFlowInput (+4 more)
+
+### Community 31 - "loadScreen"
+Cohesion: 0.18
+Nodes (34): Content(), Content(), CouncilContent(), Content(), ContractsPage(), metadata, DeliveriesContent(), Content() (+26 more)
 
 ### Community 32 - "public.profiles"
-Cohesion: 0.12
-Nodes (32): public.administrative_processes, public.ata_allocations, public.ata_commitments, public.ata_extensions, public.ata_items, public.attachments, public.contract_amendments, public.contracts (+24 more)
+Cohesion: 0.11
+Nodes (33): public.administrative_processes, public.ata_allocations, public.ata_commitments, public.ata_extensions, public.ata_items, public.attachments, public.contract_amendments, public.contracts (+25 more)
 
 ### Community 33 - "fail"
 Cohesion: 0.10
-Nodes (8): validateAllocations(), PriceRegistrationAta, Contract, guard(), Actor, authorize(), fail(), parseInput()
+Nodes (10): PriceRegistrationAta, Attachment, isVisibleAttachment(), MeetingService, refreshCompletion(), guard(), Actor, fail() (+2 more)
 
-### Community 34 - "solicitacoes/[id]/page.tsx"
-Cohesion: 0.12
-Nodes (25): buildStockEntrySources(), RECEIVABLE, StockEntryItem, Content(), metadata, RequestPage(), AtaView, ProcessView (+17 more)
+### Community 34 - "Screen"
+Cohesion: 0.16
+Nodes (19): Content(), metadata, UsersPage(), AlertsPage(), Content(), metadata, Content(), metadata (+11 more)
 
 ### Community 35 - "public.correct_purchase_request"
+Cohesion: 0.06
+Nodes (25): trg_audit_logs_immutable, idx_administrative_processes_created_by, idx_audit_logs_actor_id, public.v_process_progress, notifications_pending_email_idx, public.record_notification_email_failure(), public.correct_purchase_request(), public.set_process_estimated_value() (+17 more)
+
+### Community 36 - "result.ts"
+Cohesion: 0.06
+Nodes (53): Task 2: Geração Automática do Próximo Número de Processo (`nextSequence`), 6. Estratégia de Testes, AuditRecorder, ContractRepository, addAmendmentSchema, closeContractSchema, ContractAtaItem, linkContractProcessSchema (+45 more)
+
+### Community 37 - "navigation.ts"
+Cohesion: 0.15
+Nodes (21): AuthenticatedShell(), UnreadAlertsBadge(), AppLayout(), AccessContext, ALL_ROLES, filterNavigation(), NAV_GROUPS, NAV_ITEMS (+13 more)
+
+### Community 38 - "groq.ts"
+Cohesion: 0.18
+Nodes (19): BriefingCard(), BriefingFallback(), BRIEFING_SYSTEM_PROMPT, BriefingFacts, briefingSchema, briefingUsesOnlyKnownNumbers(), coerceBriefing(), extractJsonObjects() (+11 more)
+
+### Community 39 - "LoadingState"
 Cohesion: 0.11
-Nodes (16): trg_audit_logs_immutable, idx_administrative_processes_created_by, idx_audit_logs_actor_id, public.correct_purchase_request(), public.set_document_exception(), public.set_process_estimated_value(), public.set_process_validity_start_date(), public.set_process_contracting_mode() (+8 more)
+Nodes (26): ACTION_LABEL, metadata, RetentionPage(), buildAtaBalanceRows(), AtaPage(), metadata, Content(), contractDraft() (+18 more)
 
-### Community 36 - "processes/service.ts"
-Cohesion: 0.09
-Nodes (24): Task 2: Geração Automática do Próximo Número de Processo (`nextSequence`), AuditRecorder, DocumentRepository, StoragePort, isVisibleAttachment(), SavingsSummary, formatProcessNumber(), ProcessRepository (+16 more)
+### Community 40 - "PageHeader"
+Cohesion: 0.16
+Nodes (16): AdministrationPage(), Content(), LINKS, metadata, metadata, NewCouncilPage(), DeliveriesPage(), metadata (+8 more)
 
-### Community 37 - "process-attachment-sheet.tsx"
-Cohesion: 0.12
-Nodes (25): ComponentShowcase(), fixtureOrder, props, rows, MeetingDialog(), MeetingDialogProps, openProcessAttachment(), ProcessAttachmentSheetInner() (+17 more)
-
-### Community 38 - "public.receive_purchase_request"
-Cohesion: 0.04
-Nodes (46): public.apply_stock_mutation(), public.save_purchase_request(), public.save_transfer(), trg_stock_movements_immutable, idx_attachments_council_id, idx_attachments_type_code, idx_attachments_uploaded_by, idx_councils_responsible_user_id (+38 more)
-
-### Community 39 - "process-view.tsx"
-Cohesion: 0.07
-Nodes (49): @base-ui/react, cn, AtaBalancePanel(), AtaBalanceRow, NewContractForm(), Option, ProcessOption, SupplierOption (+41 more)
-
-### Community 40 - "dependencies"
-Cohesion: 0.11
-Nodes (19): dependencies, @base-ui/react@^1.9.0, cn@^0.5.2, gsap@^3.15.0, @gsap/react@^2.1.2, lucide-react@^1.66.0, next@16.4.6, pdf-lib@^1.17.1 (+11 more)
-
-### Community 41 - "atas/service.ts"
-Cohesion: 0.08
-Nodes (30): AtaBalance, CommitmentEvent, CommitmentEventType, CommitRequest, computeAtaBalance(), CouncilAllocation, validateCommitment(), ATA_INITIAL_YEARS (+22 more)
+### Community 41 - "db.ts"
+Cohesion: 0.24
+Nodes (3): SupabaseAtaRepository, toCommitment(), toPayload()
 
 ### Community 42 - "suppliers/service.ts"
-Cohesion: 0.16
-Nodes (6): SupplierRepository, createSupplierSchema, Supplier, supplierFields, updateSupplierSchema, SupabaseSupplierRepository
+Cohesion: 0.17
+Nodes (6): InMemorySupplierRepository, SupplierRepository, createSupplierSchema, Supplier, supplierFields, updateSupplierSchema
 
-### Community 43 - "processes.ts"
-Cohesion: 0.11
-Nodes (19): attachmentIdSchema, PreparedUpload, prepareUploadSchema, uploadDocumentSchema, ADDITIONAL_DOCUMENT_TYPE_CODES, ADDITIONAL_DOCUMENT_TYPES, AdditionalDocumentTypeCode, ALL_DOCUMENT_TYPE_CODES (+11 more)
+### Community 43 - "Result"
+Cohesion: 0.10
+Nodes (6): AtaBalance, CommitmentEvent, ataValidityStatus(), Contract, Council, Result
 
 ### Community 44 - "public.record_meeting_evidence"
 Cohesion: 0.14
@@ -377,87 +380,87 @@ Nodes (16): public.save_meeting(), idx_meeting_action_items_meeting_id, idx_meet
 
 ### Community 45 - "extract-request/route.ts"
 Cohesion: 0.15
-Nodes (16): mammoth@^1.13.0, mammoth, xlsx, POST(), detectRequestDocument(), extractRequestDocumentText(), extractSpreadsheetText(), extractWordText() (+8 more)
+Nodes (16): mammoth@^1.13.0, xlsx@^0.18.5, mammoth, xlsx, POST(), detectRequestDocument(), extractRequestDocumentText(), extractSpreadsheetText() (+8 more)
 
-### Community 46 - "report-download-grid.tsx"
-Cohesion: 0.20
-Nodes (16): REPORT_ICONS, ReportCollaboratorOption, ReportCouncilOption, ReportDownloadGrid(), ReportDownloadGridProps, scopeBadgeForCard(), DetailedKind, buildDetailedReportUrl() (+8 more)
+### Community 46 - "detailed.ts"
+Cohesion: 0.06
+Nodes (65): first(), ReportCentral(), REPORT_ICONS, ReportCollaboratorOption, ReportCouncilOption, ReportDownloadGrid(), ReportDownloadGridProps, scopeBadgeForCard() (+57 more)
 
-### Community 47 - "process-actions.tsx"
-Cohesion: 0.28
-Nodes (9): ProcessActions(), ProcessActionsProps, GovernanceTab(), GovernanceTabProps, BASE_PROPS, changeProcessStatus(), PROCESS_TRANSITIONS, ProcessStatus (+1 more)
+### Community 47 - "runAction"
+Cohesion: 0.09
+Nodes (39): ataStepFormAction(), createAtaFormAction(), linkAtaProcessFormAction(), optionalId(), processReturnPath(), readProcessItems(), setAllocationsFormAction(), toNumber() (+31 more)
 
 ### Community 48 - "apply_all.sql"
-Cohesion: 0.06
-Nodes (87): administrative_processes_responsible_id_idx, administrative_processes_responsible_membership, calendar_appointments_scope_date_idx, check_staff_membership, council_memberships_one_director, idx_administrative_processes_created_by, idx_attachments_council_id, idx_attachments_type_code (+79 more)
+Cohesion: 0.03
+Nodes (128): administrative_processes_responsible_id_idx, administrative_processes_responsible_membership, calendar_appointments_scope_date_idx, check_staff_membership, contract_ata_items_ata_item_id_idx, contract_ata_items_contract_id_idx, contract_ata_process_insert, contract_ata_process_update (+120 more)
 
 ### Community 49 - "audit/service.ts"
-Cohesion: 0.17
-Nodes (11): AuditRepository, parseDateRange(), AuditEntry, AuditFilter, AuditResult, NewAuditEntry, AuditRow, parseDateRange() (+3 more)
+Cohesion: 0.18
+Nodes (10): AuditRepository, parseDateRange(), AuditEntry, AuditFilter, AuditResult, NewAuditEntry, AuditRow, parseDateRange() (+2 more)
 
 ### Community 50 - "check-supabase.mjs"
-Cohesion: 0.09
-Nodes (15): evidence, routes, sanitizeText(), sanitizeUrl(), destinations, @playwright/test@^1.65.1, envFiles, envNames (+7 more)
+Cohesion: 0.07
+Nodes (21): evidence, routes, sanitizeText(), sanitizeUrl(), destinations, @playwright/test@^1.65.1, envFiles, envNames (+13 more)
 
 ### Community 51 - "identity.ts"
-Cohesion: 0.10
-Nodes (12): MembershipRecord, ProfileSummary, STAFF_CATEGORIES, STAFF_CATEGORY_LABELS, StaffCategory, MembershipDirectory, CouncilRow, MembershipRow (+4 more)
-
-### Community 52 - "db.ts"
-Cohesion: 0.22
-Nodes (7): BUSINESS_CODES, BusinessCode, DatabaseError, DbErrorShape, DbResponse, MAX_CAS_ATTEMPTS, toIsoOrNull()
-
-### Community 53 - "processes-table.tsx"
 Cohesion: 0.08
-Nodes (46): columns, Kind, kinds, processRows, RouteFixture(), rows, titles, ProcessHeader() (+38 more)
+Nodes (17): MembershipRecord, ProfileSummary, STAFF_CATEGORIES, STAFF_CATEGORY_LABELS, StaffCategory, MembershipDirectory, CouncilRow, MembershipRow (+9 more)
 
-### Community 54 - "notifications/service.ts"
-Cohesion: 0.27
-Nodes (9): ALERT_MILESTONES, AlertCandidate, dedupKey(), DueAlert, reachedMilestone(), selectDueAlerts(), AlertRunSummary, markReadSchema (+1 more)
+### Community 52 - "AdministrativeProcess"
+Cohesion: 0.14
+Nodes (5): 3.3. Repositório e Camada de Domínio, formatProcessNumber(), parseProcessNumber(), AdministrativeProcess, RetentionService
+
+### Community 53 - "data-table-logic.ts"
+Cohesion: 0.09
+Nodes (42): columns, Kind, kinds, processRows, RouteFixture(), rows, titles, ProcessesTable() (+34 more)
+
+### Community 54 - "formalization.ts"
+Cohesion: 0.14
+Nodes (20): branding(), download(), GET(), calculateSavings(), contractedItemSchema, formalizationStatuses, formalizationStatusSchema, HomologateFormalizationInput (+12 more)
 
 ### Community 55 - "request-template.ts"
-Cohesion: 0.16
-Nodes (19): GET(), buildRequestExcelTemplate(), buildRequestWordTemplate(), escapeXml(), htmlTablesToMatrices(), ITEM_ALIASES, matchAlias(), normalizeHeader() (+11 more)
+Cohesion: 0.15
+Nodes (20): GET(), ExtractedPurchaseRequest, buildRequestExcelTemplate(), buildRequestWordTemplate(), escapeXml(), htmlTablesToMatrices(), ITEM_ALIASES, matchAlias() (+12 more)
 
 ### Community 56 - "handler.ts"
-Cohesion: 0.10
-Nodes (23): GET, GET, provisionCouncilAccess(), schema, countUnreadAlerts, EntityCouncilRow, fetchAuthorizedIds(), NotificationReference (+15 more)
+Cohesion: 0.08
+Nodes (28): GET, GET, GET(), membershipSchema, provisionCouncilAccess(), schema, countUnreadAlerts, EntityCouncilRow (+20 more)
 
-### Community 57 - "PageHeader"
+### Community 57 - "calendario/page.tsx"
 Cohesion: 0.15
-Nodes (17): AdministrationPage(), Content(), LINKS, metadata, Content(), metadata, UsersPage(), metadata (+9 more)
+Nodes (16): CalendarOrgFilter(), CalendarOrgFilterProps, hrefFor(), CalendarReportPanel(), CalendarReportPanelProps, AppointmentRow, CalendarioPage(), Content() (+8 more)
 
-### Community 58 - "repositories.ts"
+### Community 58 - "auth-stage.tsx"
+Cohesion: 0.12
+Nodes (17): AuthLayout(), FieldShell(), LoginForm(), LoginPage(), metadata, metadata, RecoveryPage(), RecoveryForm() (+9 more)
+
+### Community 59 - "formalizations/actions.ts"
 Cohesion: 0.16
-Nodes (12): TransferStatus, TransferRepository, advanceTransferSchema, requestTransferSchema, Transfer, TransferEvent, TransferItem, SupabaseTransferRepository (+4 more)
-
-### Community 59 - "can"
-Cohesion: 0.14
-Nodes (27): zod, saveProcessContractingMode(), saveProcessEstimatedValue(), documentExceptionAction(), lineSchema, saveProcessPriceResearch(), saveProcessValidityStartDate(), createRequestFormAction() (+19 more)
+Nodes (16): Global Constraints, Plano de Implementação: Onda 1 — Estoque Bloqueado, Formalização, Economia e Usabilidade, Task 1: Migração SQL e Entidades de Domínio (Formalizações e Estoque Bloqueado), Task 2: Provisionamento Automático de Estoque Bloqueado pela Solicitação, Task 4: Card de Formalização no Processo e Cálculo de Economia em Tempo Real, Task 5: Fila de Veredito de Warley no Dashboard e Destaque de Economia no Portal do Gestor, Task 6: Segmentação de Estoque (Bloqueado, Pronto para Uso, Utilizado, % Liberado), Task 7: Ajustes Imediatos de Usabilidade (Botão Voltar, Visibilidade de Nova Solicitação e Termo Órgão) (+8 more)
 
 ### Community 60 - "repositories.ts"
-Cohesion: 0.16
-Nodes (11): GET(), GET(), Home(), RedirectHome(), computeColumnWidths(), detailedReportPdf(), resolveReportBranding(), getServices() (+3 more)
+Cohesion: 0.11
+Nodes (4): SupabaseInventoryRepository, SupabaseStorage, SupabaseSupplierRepository, createSupabaseRepositories()
 
 ### Community 61 - "components.json"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 62 - "AdministrativeProcess"
-Cohesion: 0.08
-Nodes (12): 3.3. Repositório e Camada de Domínio, sanitizeFileName(), SIGNATURES, startsWith(), pdf, ValidatedFile, validateUpload(), Attachment (+4 more)
+### Community 62 - "file-upload.tsx"
+Cohesion: 0.21
+Nodes (11): sanitizeFileName(), SIGNATURES, startsWith(), pdf, ValidatedFile, validateUpload(), ALLOWED_EXTENSIONS_LABEL, ALLOWED_FILE_TYPES (+3 more)
 
 ### Community 63 - "Auditoria de desempenho do Warley"
-Cohesion: 0.20
-Nodes (9): Arquitetura e caminho dos dados, Auditoria de desempenho do Warley, Diagnóstico executivo, Gargalos priorizados, IA, Implementação posterior à auditoria, Matriz de regressão, Medições e limites (+1 more)
+Cohesion: 0.18
+Nodes (10): Arquitetura e caminho dos dados, Auditoria de desempenho do Warley, Diagnóstico executivo, Frontend, API e banco, Gargalos priorizados, IA, Implementação posterior à auditoria, Matriz de regressão (+2 more)
 
 ### Community 64 - "RetentionRepository"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (6): InMemoryRetentionRepository, RetentionRepository, CleanupRun, RetentionAuthorization, RetentionHold, HoldRow
 
-### Community 65 - "runAction"
-Cohesion: 0.10
-Nodes (33): addAmendmentFormAction(), closeContractFormAction(), createContractFormAction(), linkContractProcessFormAction(), optionalNumber(), optionalText(), processReturnPath(), manualDeleteFormAction() (+25 more)
+### Community 65 - "can"
+Cohesion: 0.14
+Nodes (28): zod, submit(), meetingReviewAction(), saveProcessContractingMode(), saveProcessEstimatedValue(), documentExceptionAction(), lineSchema, saveProcessPriceResearch() (+20 more)
 
 ### Community 66 - "cnpj.ts"
 Cohesion: 0.73
@@ -468,12 +471,12 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 68 - "toast-store.ts"
-Cohesion: 0.26
-Nodes (10): dismissToast(), emit(), EMPTY, listeners, showToast(), ToastKind, ToastMessage, toasts (+2 more)
+Cohesion: 0.16
+Nodes (15): geistMono, jakarta, metadata, RootLayout(), dismissToast(), emit(), EMPTY, listeners (+7 more)
 
 ### Community 69 - "MaterialOrder"
-Cohesion: 0.12
-Nodes (18): Frontend, API e banco, MaterialOrderFilter, ApproveMaterialOrderInput, approveMaterialOrderSchema, CancelMaterialOrderInput, cancelMaterialOrderSchema, CreateMaterialOrderInput, createMaterialOrderItemSchema (+10 more)
+Cohesion: 0.09
+Nodes (25): Global Constraints, Plano de Implementação: Onda 2 — Pedidos de Materiais, Justificativas e Trilha de Auditoria, Task 1: Migração SQL e Modelo de Domínio de Pedidos de Materiais (`material_orders`), Task 2: Serviços de Domínio e Repositórios de Pedidos de Materiais, Task 3: Server Actions e Interfaces de Pedidos no Portal do Órgão e Fila de Warley, Task 4: Justificativa Obrigatória para Encerramento Incompleto (< 100%), Task 5: Trilha de Auditoria Multidimensional (Filtros Avançados no Serviço e Adapters), Task 6: Reformulação da Página de Relatórios e Tela de Auditoria com Abas e Filtros (+17 more)
 
 ### Community 70 - "compilerOptions"
 Cohesion: 0.11
@@ -484,108 +487,112 @@ Cohesion: 0.12
 Nodes (10): nextConfig, repoRoot, app, auth, authState, build, handle, require (+2 more)
 
 ### Community 72 - "process-history.ts"
-Cohesion: 0.36
-Nodes (7): buildProcessHistory(), DOCUMENT_LABEL, documentPlacementDates(), documentTypeLabel(), ProcessHistoryInput, REQUEST_EVENT_TITLE, toIso()
+Cohesion: 0.31
+Nodes (8): buildProcessHistory(), DOCUMENT_LABEL, documentPlacementDates(), documentTypeLabel(), ProcessHistoryInput, REQUEST_EVENT_TITLE, toIso(), ALL_DOCUMENT_TYPES
 
 ### Community 73 - "Design Spec: Redesign Visual e Proporcional de "Visão Geral" e "Meu Painel""
 Cohesion: 0.11
 Nodes (17): 1. Contexto e Problema, 2. Objetivos e Não-Objetivos, 3.1. Topo & Briefing Executivo de IA, 3.2. Régua de Métricas Estratégicas (4 KPIs Mestres), 3.3. Grid Balanceado em 2 Colunas (50 / 50), 3.4. Rodapé Limpo, 3. Especificação Detalhada da Página "Visão Geral" (`/dashboard`), 4.1. Topo & Barra de Atalhos Rápidos (+9 more)
 
-### Community 74 - "contracts.ts"
-Cohesion: 0.23
-Nodes (5): ContractRow, SupabaseContractRepository, toContract(), toPayload(), RpcOutcome
+### Community 74 - "db.ts"
+Cohesion: 0.11
+Nodes (27): @supabase/supabase-js, CommitmentRow, toAta(), ContractRow, FormalizationRow, BalanceRow, MaterialRow, toMovement() (+19 more)
 
-### Community 75 - "new-ata-form.tsx"
-Cohesion: 0.16
-Nodes (17): AtaValidityField(), applyStart(), onBrChange(), firstDayOfMonth(), QuickDateButton(), validStartDateFromInput(), matchPdfItems(), NewAtaForm() (+9 more)
+### Community 75 - "contracts/actions.ts"
+Cohesion: 0.26
+Nodes (10): addAmendmentFormAction(), closeContractFormAction(), createContractFormAction(), linkContractProcessFormAction(), optionalNumber(), optionalText(), processReturnPath(), calculateContractAtaValue() (+2 more)
 
-### Community 76 - "check-supabase.mjs"
-Cohesion: 0.22
-Nodes (7): admin, anon, bucket, env, opts, results, TABLES
+### Community 76 - "solicitacoes/[id]/page.tsx"
+Cohesion: 0.27
+Nodes (16): buildStockEntrySources(), RECEIVABLE, StockEntryItem, Content(), metadata, RequestPage(), assertContractAllowsReceive(), assertReceiveLinesWithinContract() (+8 more)
 
 ### Community 77 - "ActionForm"
-Cohesion: 0.08
-Nodes (54): Option, RetentionForms(), MembershipForms(), Option, ProvisionCouncilForm(), StaffCategoryForm(), MarkReadForm(), EditCouncilForm() (+46 more)
+Cohesion: 0.09
+Nodes (50): Option, RetentionForms(), MembershipForms(), Option, ProvisionCouncilForm(), StaffCategoryForm(), MarkReadForm(), Content() (+42 more)
 
-### Community 78 - "formalizations/actions.ts"
-Cohesion: 0.22
-Nodes (15): on_auth_user_created, private.has_council_access(), private.has_council_role(), private.is_central_admin(), public.audit_logs, public.council_memberships, public.councils, public.handle_new_user() (+7 more)
+### Community 78 - "20261102000001_identity.sql"
+Cohesion: 0.36
+Nodes (12): on_auth_user_created, private.has_council_access(), private.has_council_role(), private.is_central_admin(), public.audit_logs, public.council_memberships, public.councils, public.handle_new_user() (+4 more)
 
 ### Community 79 - "import-pca-crcpi-2027.mjs"
-Cohesion: 0.08
-Nodes (40): assertOk(), buildNote(), cleanText(), contractingForm(), groupLabel(), loadEnv(), main(), moneyBr() (+32 more)
+Cohesion: 0.19
+Nodes (18): assertOk(), buildNote(), cleanText(), contractingForm(), groupLabel(), loadEnv(), main(), moneyBr() (+10 more)
 
 ### Community 80 - "public.schedule_calendar_follow_up"
 Cohesion: 0.31
 Nodes (4): calendar_appointments_root_idx, calendar_appointments_source_idx, calendar_appointments_source_root_unique, public.schedule_calendar_follow_up()
 
-### Community 81 - "notification-destination.ts"
-Cohesion: 0.36
-Nodes (7): Lookup, notificationDestination(), NotificationReference, notificationResourceKey(), resolveNotificationDestinations(), ata, contract
+### Community 81 - "validity.ts"
+Cohesion: 0.19
+Nodes (15): ATA_INITIAL_YEARS, ATA_LEGAL_BASIS, ATA_MAX_EXTENSIONS, AtaExtension, ExtensionRequest, original, addAmendment(), AmendmentInput (+7 more)
 
-### Community 83 - "Fluxos atuais e ideais"
-Cohesion: 0.33
-Nodes (5): Escopo e leitura das evidências, Fluxos atuais e ideais, Fluxos por módulo e rota, Limites, prioridade e aceitação global, Perfis e regras transversais
-
-### Community 84 - "material-order-dialog.tsx"
+### Community 83 - "movement-form.tsx"
 Cohesion: 0.16
-Nodes (14): 5. Componentes existentes a reutilizar e mudanças propostas, CouncilWorkspace(), CouncilWorkspaceProps, ActionHub(), ActionItem, buildCouncilActions(), AvailableStockItem, MaterialOrderDialog() (+6 more)
+Nodes (17): StockEntrySource, isLedgerType(), LedgerType, Line, MovementForm(), MovementFormProps, newLine(), UI_MODES (+9 more)
+
+### Community 84 - "analysis.ts"
+Cohesion: 0.32
+Nodes (9): ReportAnalysisPanel(), generateReportAnalysis(), analysisSchema, fallbackReportAnalysis(), operationalSources(), parseReportAnalysis(), ReportAnalysis, ReportSource (+1 more)
 
 ### Community 85 - "scripts"
 Cohesion: 0.18
 Nodes (11): scripts, build, db:bundle, db:check, db:seed-demo, dev, e2e, lint (+3 more)
 
 ### Community 86 - "Especificação de Design: Vínculo Solicitação-Processo e Painel Rápido de Anexagem"
-Cohesion: 0.12
-Nodes (15): 1. Visão Geral e Contexto, 2. Requisitos e Casos de Uso, 3.1. Banco de Dados (PostgreSQL / Supabase), 3.2. Sequenciamento de Processos (`nextProcessNumber`), 3. Arquitetura e Modelo de Dados, 4.1. Formulário em `/solicitacoes/nova`, 4.2. Card em `/solicitacoes/[id]`, 4. Design de Interface (UI/UX) (+7 more)
+Cohesion: 0.13
+Nodes (14): 1. Visão Geral e Contexto, 2. Requisitos e Casos de Uso, 3.1. Banco de Dados (PostgreSQL / Supabase), 3.2. Sequenciamento de Processos (`nextProcessNumber`), 3. Arquitetura e Modelo de Dados, 4.1. Formulário em `/solicitacoes/nova`, 4.2. Card em `/solicitacoes/[id]`, 4. Design de Interface (UI/UX) (+6 more)
 
-### Community 87 - "pdf.ts"
-Cohesion: 0.20
-Nodes (17): pdf-lib, ChartColor, ChartDatum, embedPdfFonts(), COLORS, createBase(), drawHorizontalBarChart(), drawMetricCards() (+9 more)
+### Community 87 - "lucide-react"
+Cohesion: 0.16
+Nodes (13): lucide-react, AtasPage(), metadata, Content(), metadata, ProcessesPage(), ProcessAttachmentSheet(), planExpiryFromNotes() (+5 more)
 
 ### Community 88 - "2. Requisitos e Casos de Uso"
 Cohesion: 0.14
 Nodes (13): 1. Visão Geral e Objetivos, 2. Requisitos e Casos de Uso, 3.1. Migração PostgreSQL / Supabase, 3. Modelo de Dados e Arquitetura, 4. Segurança, Permissões e Auditoria, 5. Estratégia de Testes, Especificação de Design: Onda 1 — Estoque Bloqueado, Formalização, Economia e Usabilidade, UC-01: Registro do Valor Estimado e Bloqueio de Estoque (+5 more)
 
 ### Community 89 - "Arquitetura proposta"
-Cohesion: 0.12
-Nodes (15): Arquitetura proposta, Ações e integridade, Consultas, atualização e performance, Estados explícitos, Estrutura lógica existente a preservar, Formulários e acessibilidade, Indicadores e domínios, Integrações e segurança operacional (+7 more)
+Cohesion: 0.13
+Nodes (14): Arquitetura proposta, Ações e integridade, Consultas, atualização e performance, Estados explícitos, Estrutura lógica existente a preservar, Formulários e acessibilidade, Indicadores e domínios, Integrações e segurança operacional (+6 more)
 
 ### Community 90 - "Proposta de experiência simplificada"
 Cohesion: 0.14
 Nodes (13): Decisões pendentes e salvaguardas, Diagnóstico, Exemplos de tela, Fluxos atuais versus proposta, Início proposto, Menu proposto, Nomes recomendados, Objetivo e limites (+5 more)
 
-### Community 91 - "formalizations/actions.ts"
-Cohesion: 0.16
-Nodes (15): Task 4: Card de Formalização no Processo e Cálculo de Economia em Tempo Real, Conclusões classificadas e prioridade revisada, Diagnóstico validado de UX, Escopo e confiança, Fase 0 — capacidade e resultados finais, Limites e cobertura, Sistema e limites, handleQuickHomologate() (+7 more)
+### Community 91 - "new-ata-form.tsx"
+Cohesion: 0.18
+Nodes (11): AtaMaterialLine, AtaMaterialsValues(), buildDrafts(), parseMoney(), matchPdfItems(), NewAtaForm(), Option, ProcessOption (+3 more)
 
 ### Community 92 - "time.ts"
-Cohesion: 0.13
-Nodes (29): AgendaBoard(), dateLabel(), FormState, hours, monthLabel(), MonthPlan, Option, Person (+21 more)
+Cohesion: 0.10
+Nodes (36): AgendaBoard(), dateLabel(), FormState, hours, monthLabel(), MonthPlan, Option, Person (+28 more)
 
-### Community 93 - "Arquitetura (estado atual da implementação)"
-Cohesion: 0.29
-Nodes (6): Arquitetura (estado atual da implementação), Banco: privilégios e schema `private`, Concorrência e atomicidade, Jobs (Vercel Cron), Sessão e autenticação, Visão geral
+### Community 93 - "documents/schemas.ts"
+Cohesion: 0.16
+Nodes (14): attachmentIdSchema, PreparedUpload, prepareUploadSchema, uploadDocumentSchema, ADDITIONAL_DOCUMENT_TYPE_CODES, ADDITIONAL_DOCUMENT_TYPES, AdditionalDocumentTypeCode, ALL_DOCUMENT_TYPE_CODES (+6 more)
 
-### Community 94 - "pg_temp.act_as"
-Cohesion: 0.12
-Nodes (15): idx_material_order_items_material, idx_material_order_items_order, idx_material_orders_council, idx_material_orders_created_at, idx_material_orders_requested_by, idx_material_orders_status, public.material_order_items, public.material_orders (+7 more)
+### Community 94 - "20261110000003_material_orders.sql"
+Cohesion: 0.42
+Nodes (8): idx_material_order_items_material, idx_material_order_items_order, idx_material_orders_council, idx_material_orders_created_at, idx_material_orders_requested_by, idx_material_orders_status, public.material_order_items, public.material_orders
 
-### Community 95 - "@supabase/supabase-js"
-Cohesion: 0.11
-Nodes (20): @supabase/ssr@^0.12.7, @supabase/ssr, @supabase/supabase-js, ALLOWED_NEXT, GET(), createClient, eventTypes, followUpInput (+12 more)
+### Community 95 - "appointment-actions.ts"
+Cohesion: 0.08
+Nodes (27): Conclusões classificadas e prioridade revisada, Diagnóstico validado de UX, Escopo e confiança, Fase 0 — capacidade e resultados finais, Limites e cobertura, Sistema e limites, Escopo e leitura das evidências, Fluxos atuais e ideais (+19 more)
 
-### Community 96 - "groq.ts"
-Cohesion: 0.06
-Nodes (47): 1. Diagnóstico da página atual, 2. Hierarquia proposta, 3. Wireframe detalhado, 4. Fluxos de acesso rápido, 6. Valores, estados e mensagens: salvaguardas, 7. Plano incremental, 8. Critérios de validação, Decisões para aprovação (+39 more)
+### Community 96 - "council-workspace.tsx"
+Cohesion: 0.07
+Nodes (32): 1. Diagnóstico da página atual, 2. Hierarquia proposta, 3. Wireframe detalhado, 4. Fluxos de acesso rápido, 5. Componentes existentes a reutilizar e mudanças propostas, 6. Valores, estados e mensagens: salvaguardas, 7. Plano incremental, 8. Critérios de validação (+24 more)
 
-### Community 97 - "detailed-charts.ts"
-Cohesion: 0.24
-Nodes (14): buildChartsForDetailedReport(), buildFallbackExecutiveInsights(), countByColumn(), formatMoneyShort(), HUMAN_LABELS, humanizeIndicatorLabel(), humanizeReportCell(), parseBrNumber() (+6 more)
+### Community 97 - "adapters/purchases.ts"
+Cohesion: 0.20
+Nodes (5): AtomicDecision, AtomicReceipt, SupabasePurchaseRequestRepository, toPayload(), toRequest()
 
-### Community 99 - "estoque/page.tsx"
-Cohesion: 0.12
-Nodes (36): AlertsPage(), Content(), metadata, AtasPage(), Content(), metadata, Content(), ContractsPage() (+28 more)
+### Community 98 - "import-pca-cref15-2027.mjs"
+Cohesion: 0.25
+Nodes (14): assertOk(), cells(), clean(), env(), estimatedValue(), GROUPS, main(), materialUnit() (+6 more)
+
+### Community 99 - "Documento de Design Técnico: Onda 3 — Documentos Adicionais nos Processos, Centralização da Navegação e UI de Reuniões"
+Cohesion: 0.15
+Nodes (12): 1. Contexto e Objetivos, 2.1 Modelo de Dados e Banco (Supabase Migration), 2.2 Domínio de Processos e Cálculo de Progresso, 2.3 Interface do Usuário (UI), 2. Subsistema 1: Artefatos Adicionais nos Processos Administrativos, 3.1 Unificação dos Grupos de Navegação (`src/shared/lib/authz/navigation.ts`), 3. Subsistema 2: Centralização da Navegação e Nomenclatura Institucional, 4.1 KPIs e Indicadores no Topo de `/reunioes` (+4 more)
 
 ### Community 100 - "concorrencia.sh"
 Cohesion: 0.60
@@ -595,13 +602,13 @@ Nodes (4): PATH, reserve_client(), send_entry(), concorrencia.sh script
 Cohesion: 0.17
 Nodes (11): 10. Riscos, 1. Regras confirmadas (imutáveis sem decisão do usuário), 2. Decisões pendentes (bloqueios reais), 3. Hipóteses técnicas (documentadas), 4. Mapa de arquitetura, 5. Modelo relacional (núcleo, refinado), 6. Matriz de permissões (resumo), 7. Máquinas de estado (+3 more)
 
-### Community 111 - "link-process-form.tsx"
-Cohesion: 0.44
-Nodes (8): ataStepFormAction(), createAtaFormAction(), linkAtaProcessFormAction(), optionalId(), processReturnPath(), readProcessItems(), setAllocationsFormAction(), toNumber()
+### Community 111 - "Global Constraints"
+Cohesion: 0.29
+Nodes (6): Global Constraints, Plano de Implementação: Onda 3 — Documentos Adicionais nos Processos, Centralização da Navegação e UI de Reuniões, Task 1: Migração SQL e Modelo de Domínio para Artefatos Adicionais (`OUTRO`), Task 3: Centralização do Módulo Acompanhamento na Navegação Lateral, Task 4: Modernização de UI/UX do Módulo de Reuniões, Task 5: Consolidação Geral, `db:bundle`, `db:check`, Testes 100% e Build
 
-### Community 112 - "processes.ts"
-Cohesion: 0.22
-Nodes (9): AttachmentForProgress, DocumentalSnapshot, DocumentTypeCode, AttachmentRow, SnapshotJson, snapshotToJson(), SupabaseProcessRepository, toProcess() (+1 more)
+### Community 112 - "seed-demo.mjs"
+Cohesion: 0.26
+Nodes (8): assertOk(), demoId(), ensureStock(), env, main(), sb, upsertCouncil(), upsertMaterial()
 
 ### Community 113 - "identity/actions.ts"
 Cohesion: 0.13
@@ -623,37 +630,37 @@ Nodes (9): Global Constraints, Redesign Visual da Página de Processos — Plano
 Cohesion: 0.20
 Nodes (9): Camadas e evidência, E2E e navegação, Estado da execução, Estados e segurança, Gate de baseline técnica, Integridade backend prioritária, Matriz navegador e acessibilidade, Plano de testes e validação UX (+1 more)
 
-### Community 118 - "ok"
-Cohesion: 0.07
-Nodes (11): Council, parseProcessNumber(), isUniqueViolation(), PermissionAction, readableCouncilIds(), admin, Role, roleMatrix (+3 more)
+### Community 118 - "identity/service.ts"
+Cohesion: 0.10
+Nodes (12): AtaRepository, CouncilRepository, MembershipRepository, InMemoryCouncilRepository, InMemoryMembershipRepository, assignMembershipSchema, councilFields, createCouncilSchema (+4 more)
 
-### Community 119 - "analysis.ts"
-Cohesion: 0.26
-Nodes (11): ReportAnalysisPanel(), generateReportAnalysis(), analysisSchema, fallbackReportAnalysis(), operationalSources(), parseReportAnalysis(), ReportAnalysis, ReportSource (+3 more)
+### Community 119 - "flow-guide.tsx"
+Cohesion: 0.17
+Nodes (7): PROCESS_FLOW_STEPS, REQUEST_FLOW_STEPS, REQUEST_LIFECYCLE, REQUEST_RAIL_ALIAS, FlowStep, LifecycleStep, NextStepProps
 
-### Community 120 - "agenda-board.test.tsx"
-Cohesion: 0.27
-Nodes (10): crcCouncil, crefCouncil, otherCouncil, COUNCIL_TONE_CRC, COUNCIL_TONE_CREF, councilShortLabel(), councilToneClasses(), normalizeAcronym() (+2 more)
+### Community 120 - "formatDateOnly"
+Cohesion: 0.39
+Nodes (10): AtaValidityField(), applyStart(), onBrChange(), firstDayOfMonth(), QuickDateButton(), validStartDateFromInput(), computeInitialEndDate(), formatDateOnly() (+2 more)
 
 ### Community 121 - "Execução local, deploy e backups"
 Cohesion: 0.25
 Nodes (7): Aplicar o banco (migrations 0001–0007 + seed + bucket), Backups, Deploy (Vercel + Supabase), Execução local, deploy e backups, Local sem Docker (validação do SQL), Primeiro acesso (cadastro somente por convite, P7), Projeto Supabase e variáveis (estado real)
 
 ### Community 122 - "media-actions.ts"
-Cohesion: 0.11
-Nodes (23): draftSchema, GET(), maxDuration, AUDIO_TYPES, MeetingMediaPanel(), openSavedAudio(), saveAudio(), MeetingOption (+15 more)
+Cohesion: 0.14
+Nodes (18): draftSchema, GET(), maxDuration, getUrl(), AUDIO_TYPES, MeetingMediaPanel(), openSavedAudio(), saveAudio() (+10 more)
 
-### Community 123 - "loadScreen"
+### Community 123 - "process-actions.tsx"
 Cohesion: 0.32
-Nodes (10): first(), ReportCentral(), metadata, one(), OperationalContent(), ReportsPage(), ReportsPageProps, ReportTabs() (+2 more)
+Nodes (8): ProcessActions(), ProcessActionsProps, GovernanceTab(), GovernanceTabProps, BASE_PROPS, PROCESS_TRANSITIONS, ProcessStatus, ProcessRow
 
-### Community 124 - "pdf/route.ts"
-Cohesion: 0.47
-Nodes (7): branding(), download(), GET(), calculateSavings(), demoCouncilIds(), hasOperationalData(), savingsForExport()
+### Community 124 - "notifications/service.ts"
+Cohesion: 0.30
+Nodes (8): ALERT_MILESTONES, AlertCandidate, dedupKey(), DueAlert, reachedMilestone(), selectDueAlerts(), AlertRunSummary, markReadSchema
 
-### Community 125 - "atas/extract-pdf/route.ts"
-Cohesion: 0.11
-Nodes (19): ai@^7.0.159, @ai-sdk/groq@^4.0.74, unpdf@^1.6.2, ai, @ai-sdk/groq, unpdf, POST(), POST() (+11 more)
+### Community 125 - "getSession"
+Cohesion: 0.08
+Nodes (27): Arquitetura (estado atual da implementação), Banco: privilégios e schema `private`, Concorrência e atomicidade, Jobs (Vercel Cron), Sessão e autenticação, Visão geral, POST(), POST() (+19 more)
 
 ### Community 126 - "Validação realmente executada"
 Cohesion: 0.29
@@ -671,13 +678,17 @@ Nodes (6): Checklist de execução, Checklist UX-27 — hierarquia do dashboard 
 Cohesion: 0.29
 Nodes (6): Decisões adicionais dos blocos 1 e 2, Decisões pendentes do bloco 3, Estado por ID, Execução dos blocos 1 e 2, Restrições e resultados de navegador, Verificações após correções
 
-### Community 131 - "SupabaseCouncilRepository"
-Cohesion: 0.39
-Nodes (3): SupabaseCouncilRepository, toCouncil(), toRow()
+### Community 131 - "email-delivery.ts"
+Cohesion: 0.26
+Nodes (6): digestMessage(), dispatchNotificationEmails(), EmailDispatchSummary, EmailMessage, EmailSender, groupByRecipient()
 
 ### Community 133 - "Pendências e limitações conhecidas"
 Cohesion: 0.33
 Nodes (5): Decisões do usuário ainda abertas, Limitações de projeto, O que depende do usuário, Pendências e limitações conhecidas, Validação (ver `07-validacao-executada.md`)
+
+### Community 134 - "react"
+Cohesion: 0.22
+Nodes (8): FixtureReady(), FixtureLayout(), react, MonthDialog(), MonthDialogProps, weekdays, CalendarMark, monthWeeks()
 
 ### Community 135 - "Relatório de alterações recentes"
 Cohesion: 0.33
@@ -707,57 +718,69 @@ Nodes (3): Avisos de vencimento por e-mail, Configuração, Entrega e limites
 Cohesion: 0.50
 Nodes (3): Deploy on Vercel, Getting Started, Learn More
 
-### Community 142 - "Documento de Design Técnico: Onda 3 — Documentos Adicionais nos Processos, Centralização da Navegação e UI de Reuniões"
-Cohesion: 0.15
-Nodes (12): 1. Contexto e Objetivos, 2.1 Modelo de Dados e Banco (Supabase Migration), 2.2 Domínio de Processos e Cálculo de Progresso, 2.3 Interface do Usuário (UI), 2. Subsistema 1: Artefatos Adicionais nos Processos Administrativos, 3.1 Unificação dos Grupos de Navegação (`src/shared/lib/authz/navigation.ts`), 3. Subsistema 2: Centralização da Navegação e Nomenclatura Institucional, 4.1 KPIs e Indicadores no Topo de `/reunioes` (+4 more)
+### Community 142 - "processes.test.ts"
+Cohesion: 0.17
+Nodes (15): buildSnapshot(), CompletionEvent, CompletionState, CompletionTransition, DocumentalSnapshot, effectiveProgressPercent(), reevaluateCompletion(), DocumentTypeCode (+7 more)
 
-### Community 151 - "src/app/layout.tsx"
+### Community 150 - "SupabaseContractRepository"
+Cohesion: 0.27
+Nodes (3): SupabaseContractRepository, toContract(), toPayload()
+
+### Community 151 - "notification-destination.ts"
+Cohesion: 0.36
+Nodes (7): Lookup, notificationDestination(), NotificationReference, notificationResourceKey(), resolveNotificationDestinations(), ata, contract
+
+### Community 153 - "process-flow-banner.tsx"
 Cohesion: 0.33
-Nodes (5): geistMono, jakarta, metadata, RootLayout(), Toaster()
+Nodes (6): ActionControl(), EYEBROW_CLASSES, FlowNextStepBanner(), TONE_CLASSES, FlowActionLink, FlowNextStep
 
-### Community 152 - "inventory/actions.ts"
-Cohesion: 0.57
-Nodes (6): createMaterialFormAction(), done(), readMovementLines(), registerMovementFormAction(), setMinimumFormAction(), toNumber()
+### Community 154 - "ProcessFormalization"
+Cohesion: 0.17
+Nodes (7): ProcessFormalization, FormalizationFilter, FormalizationRepository, InMemoryFormalizationRepository, fromRow(), SupabaseFormalizationRepository, toRow()
 
-### Community 153 - "cleanup-eligibility.ts"
+### Community 155 - "relatorios/page.tsx"
+Cohesion: 0.43
+Nodes (6): metadata, one(), OperationalContent(), ReportsPage(), ReportsPageProps, ReportTabs()
+
+### Community 157 - "council-detail-page.tsx"
+Cohesion: 0.23
+Nodes (10): CouncilsContent(), CouncilsPage(), metadata, CouncilPage(), metadata, formatWhatsapp(), onlyDigits(), parseWhatsapp() (+2 more)
+
+### Community 159 - "next"
+Cohesion: 0.10
+Nodes (7): nextConfig, next, CloseContractForm(), Content(), ContractPage(), metadata, CouncilPickerProps
+
+### Community 160 - "cleanup-eligibility.ts"
 Cohesion: 0.40
 Nodes (5): CLEANUP_WAIT_DAYS, CleanupDecision, CleanupInput, evaluateCleanupEligibility(), addDaysToInstant()
 
-### Community 154 - "ProcessFormalization"
-Cohesion: 0.05
-Nodes (44): Global Constraints, Plano de Implementação: Onda 1 — Estoque Bloqueado, Formalização, Economia e Usabilidade, Task 1: Migração SQL e Entidades de Domínio (Formalizações e Estoque Bloqueado), Task 2: Provisionamento Automático de Estoque Bloqueado pela Solicitação, Task 5: Fila de Veredito de Warley no Dashboard e Destaque de Economia no Portal do Gestor, Task 6: Segmentação de Estoque (Bloqueado, Pronto para Uso, Utilizado, % Liberado), Task 7: Ajustes Imediatos de Usabilidade (Botão Voltar, Visibilidade de Nova Solicitação e Termo Órgão), Task 8: Consolidação, Validação Geral e Empacotamento de Migrações (+36 more)
-
-### Community 155 - "badge.tsx"
+### Community 161 - "hold-rows.ts"
 Cohesion: 0.50
-Nodes (4): class-variance-authority@^0.7.1, class-variance-authority, Badge(), badgeVariants
+Nodes (3): buildHoldRows(), HoldItemInput, HoldRow
 
-### Community 157 - "react"
-Cohesion: 0.16
-Nodes (14): FixtureReady(), FixtureLayout(), react, CouncilsContent(), CouncilsPage(), metadata, CouncilContent(), CouncilPage() (+6 more)
-
-### Community 159 - "next"
-Cohesion: 0.12
-Nodes (3): nextConfig, next, CouncilPickerProps
+### Community 162 - "policy.test.ts"
+Cohesion: 0.40
+Nodes (3): admin, Role, roleMatrix
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `PATH`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1034 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1035 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ok()` connect `ok` to `purchases/service.ts`, `memory-repositories.ts`, `toFortalezaDate`, `InventoryService`, `meetings/service.ts`, `Contract`, `vitest`, `inventory/service.ts`, `SupabaseCouncilRepository`, `MaterialOrder`, `container.ts`, `PurchaseRequest`, `request-status.ts`, `compact-document-row.tsx`, `simple-table.tsx`, `reunioes/page.tsx`, `react`, `solicitacoes/page.tsx`, `result.ts`, `fail`, `solicitacoes/[id]/page.tsx`, `processes/service.ts`, `process-attachment-sheet.tsx`, `atas/service.ts`, `suppliers/service.ts`, `identity.ts`, `db.ts`, `notifications/service.ts`, `handler.ts`, `PageHeader`, `repositories.ts`, `can`, `AdministrativeProcess`, `formalizations/actions.ts`, `@supabase/supabase-js`, `groq.ts`, `estoque/page.tsx`, `processes.ts`, `identity/actions.ts`, `media-actions.ts`, `loadScreen`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+- **Why does `ok()` connect `ok` to `dashboard/page.tsx`, `meetings/service.ts`, `container.ts`, `atas/service.ts`, `vitest`, `inventory/service.ts`, `InventoryService`, `PurchaseRequest`, `inventory/repository.ts`, `compact-document-row.tsx`, `unwrap`, `relatorios/page.tsx`, `council-detail-page.tsx`, `next`, `loadScreen`, `fail`, `Screen`, `result.ts`, `groq.ts`, `LoadingState`, `PageHeader`, `db.ts`, `suppliers/service.ts`, `Result`, `detailed.ts`, `audit/service.ts`, `identity.ts`, `AdministrativeProcess`, `handler.ts`, `calendario/page.tsx`, `formalizations/actions.ts`, `file-upload.tsx`, `can`, `MaterialOrder`, `db.ts`, `solicitacoes/[id]/page.tsx`, `ActionForm`, `validity.ts`, `lucide-react`, `appointment-actions.ts`, `adapters/purchases.ts`, `identity/actions.ts`, `identity/service.ts`, `media-actions.ts`, `notifications/service.ts`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **What connects `PATH` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `purchases/service.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07474600870827286 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `vitest` to `relatorios/page.tsx`, `purchases/service.ts`, `toFortalezaDate`, `InventoryService`, `Contract`, `inventory/service.ts`, `MaterialOrder`, `NotificationRepository`, `request-status.ts`, `compact-document-row.tsx`, `package.json`, `simple-table.tsx`, `orders/actions.ts`, `processes.test.ts`, `plan-calendar.ts`, `Input`, `ProcessFormalization`, `process-view.tsx`, `solicitacoes/page.tsx`, `react`, `result.ts`, `navigation.ts`, `solicitacoes/[id]/page.tsx`, `process-attachment-sheet.tsx`, `process-view.tsx`, `atas/service.ts`, `extract-request/route.ts`, `report-download-grid.tsx`, `process-actions.tsx`, `check-supabase.mjs`, `processes-table.tsx`, `notifications/service.ts`, `request-template.ts`, `handler.ts`, `can`, `AdministrativeProcess`, `cnpj.ts`, `callback-server.mjs`, `process-history.ts`, `new-ata-form.tsx`, `ActionForm`, `import-pca-crcpi-2027.mjs`, `notification-destination.ts`, `material-order-dialog.tsx`, `pdf.ts`, `formalizations/actions.ts`, `time.ts`, `@supabase/supabase-js`, `groq.ts`, `detailed-charts.ts`, `estoque/page.tsx`, `ok`, `analysis.ts`, `agenda-board.test.tsx`, `media-actions.ts`, `pdf/route.ts`, `atas/extract-pdf/route.ts`?**
+- **Should `dashboard/page.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.0672316384180791 - nodes in this community are weakly interconnected._
+- **Why does `vitest` connect `vitest` to `dashboard/page.tsx`, `meetings/service.ts`, `email-delivery.ts`, `process-view.tsx`, `atas/service.ts`, `inventory/service.ts`, `pdf-charts.ts`, `InventoryService`, `pdf.ts`, `processes.test.ts`, `PurchaseRequest`, `compact-document-row.tsx`, `package.json`, `simple-table.tsx`, `price-research-form.tsx`, `Button`, `notification-destination.ts`, `formatCurrency`, `ok`, `fields.tsx`, `process-attachment-sheet.tsx`, `request-facets.ts`, `council-detail-page.tsx`, `flow-next-step.ts`, `hold-rows.ts`, `policy.test.ts`, `Screen`, `result.ts`, `navigation.ts`, `groq.ts`, `extract-request/route.ts`, `detailed.ts`, `data-table-logic.ts`, `formalization.ts`, `request-template.ts`, `handler.ts`, `calendario/page.tsx`, `formalizations/actions.ts`, `file-upload.tsx`, `cnpj.ts`, `MaterialOrder`, `callback-server.mjs`, `process-history.ts`, `contracts/actions.ts`, `solicitacoes/[id]/page.tsx`, `import-pca-crcpi-2027.mjs`, `validity.ts`, `movement-form.tsx`, `analysis.ts`, `new-ata-form.tsx`, `time.ts`, `appointment-actions.ts`, `council-workspace.tsx`, `identity/service.ts`, `formatDateOnly`, `media-actions.ts`, `process-actions.tsx`, `notifications/service.ts`, `getSession`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Should `meetings/service.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.10695187165775401 - nodes in this community are weakly interconnected._
+- **Why does `fail()` connect `fail` to `meetings/service.ts`, `container.ts`, `atas/service.ts`, `vitest`, `inventory/service.ts`, `InventoryService`, `PurchaseRequest`, `inventory/repository.ts`, `compact-document-row.tsx`, `unwrap`, `ok`, `result.ts`, `groq.ts`, `LoadingState`, `PageHeader`, `db.ts`, `suppliers/service.ts`, `Result`, `detailed.ts`, `runAction`, `audit/service.ts`, `identity.ts`, `AdministrativeProcess`, `handler.ts`, `calendario/page.tsx`, `formalizations/actions.ts`, `file-upload.tsx`, `can`, `MaterialOrder`, `db.ts`, `solicitacoes/[id]/page.tsx`, `ActionForm`, `validity.ts`, `appointment-actions.ts`, `adapters/purchases.ts`, `identity/actions.ts`, `identity/service.ts`, `media-actions.ts`, `notifications/service.ts`?**
   _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `memory-repositories.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.050724637681159424 - nodes in this community are weakly interconnected._
-- **Why does `fail()` connect `fail` to `purchases/service.ts`, `memory-repositories.ts`, `toFortalezaDate`, `InventoryService`, `meetings/service.ts`, `Contract`, `vitest`, `inventory/service.ts`, `SupabaseCouncilRepository`, `MaterialOrder`, `container.ts`, `PurchaseRequest`, `request-status.ts`, `compact-document-row.tsx`, `reunioes/page.tsx`, `result.ts`, `solicitacoes/[id]/page.tsx`, `processes/service.ts`, `process-attachment-sheet.tsx`, `atas/service.ts`, `suppliers/service.ts`, `identity.ts`, `db.ts`, `notifications/service.ts`, `handler.ts`, `PageHeader`, `repositories.ts`, `can`, `AdministrativeProcess`, `runAction`, `formalizations/actions.ts`, `@supabase/supabase-js`, `groq.ts`, `processes.ts`, `identity/actions.ts`, `ok`, `media-actions.ts`, `loadScreen`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Should `InventoryService` be split into smaller, more focused modules?**
-  _Cohesion score 0.13902439024390245 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

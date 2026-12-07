@@ -31,7 +31,7 @@ describe("montagem direta de URLs da Central de Relatórios", () => {
         month: "2026-12",
         councilId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       }),
-    ).toBe("/api/reports/detailed?kind=licitacoes&councilId=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&month=2026-12");
+    ).toBe("/api/reports/detailed?kind=licitacoes&councilId=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&month=2027-12");
 
     expect(buildDetailedReportUrl({ kind: "estagiarios", month: "2026-11" })).toBe(
       "/api/reports/detailed?kind=estagiarios&month=2026-11",
@@ -58,7 +58,7 @@ describe("montagem direta de URLs da Central de Relatórios", () => {
       "/api/reports/detailed?kind=processos",
     );
     expect(buildDetailedReportUrl({ kind: "processos", month: "2026-12", useMonth: true })).toBe(
-      "/api/reports/detailed?kind=processos&month=2026-12",
+      "/api/reports/detailed?kind=processos&month=2027-12",
     );
   });
 

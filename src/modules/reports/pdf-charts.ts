@@ -1,8 +1,14 @@
-import { StandardFonts, rgb, type PDFDocument, type PDFFont, type PDFPage } from "pdf-lib";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { StandardFonts, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 
 export const PAGE_WIDTH = 595.28;
 export const PAGE_HEIGHT = 841.89;
-export const MARGIN = 44;
+export const MARGIN = 48;
+/** Abaixo da curva do timbrado oficial. */
+export const LETTERHEAD_CONTENT_TOP = PAGE_HEIGHT - 132;
+/** Acima da faixa de contato do timbrado oficial. */
+export const LETTERHEAD_CONTENT_BOTTOM = 72;
 export const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
 export type PdfColor = ReturnType<typeof rgb>;
@@ -28,15 +34,14 @@ export const PDF_COLORS = {
   white: rgb(1, 1, 1),
 };
 
+/** Poucas cores, próximas do navy e do laranja do timbrado. */
 export const CHART_PALETTE: PdfColor[] = [
   PDF_COLORS.navy,
-  PDF_COLORS.emerald,
+  rgb(0.55, 0.62, 0.68),
   PDF_COLORS.highlight,
-  PDF_COLORS.blue,
-  PDF_COLORS.purple,
-  PDF_COLORS.teal,
-  PDF_COLORS.amber,
-  PDF_COLORS.red,
+  rgb(0.29, 0.42, 0.52),
+  rgb(0.73, 0.58, 0.40),
+  rgb(0.78, 0.82, 0.86),
 ];
 
 export interface PdfFonts {
@@ -151,146 +156,71 @@ export async function embedPdfFonts(document: PDFDocument): Promise<PdfFonts> {
   return { regular, bold };
 }
 
-/** Desenha a marca institucional Warley (3 colunas + coluna central em destaque). */
-function drawBrandMark(page: PDFPage, x: number, yBottom: number, size: number): void {
-  page.drawRectangle({ x, y: yBottom, width: size, height: size, color: PDF_COLORS.navy });
-  const pad = size * 0.17;
-  const colW = size * 0.18;
-  const gap = size * 0.06;
-  page.drawRectangle({ x: x + pad, y: yBottom + pad, width: colW, height: size * 0.44, color: PDF_COLORS.white });
-  page.drawRectangle({ x: x + pad + colW + gap, y: yBottom + pad, width: colW, height: size * 0.66, color: PDF_COLORS.highlight });
-  page.drawRectangle({
-    x: x + pad + (colW + gap) * 2,
-    y: yBottom + pad,
-    width: colW,
-    height: size * 0.36,
-    color: rgb(0.75, 0.82, 0.88),
-  });
+function letterheadPath(): string {
+  const candidates = [
+    join(process.cwd(), "src/modules/reports/assets/papel-timbrado.png"),
+    join(process.cwd(), "modules/reports/assets/papel-timbrado.png"),
+  ];
+  const found = candidates.find((path) => existsSync(path));
+  if (!found) throw new Error("Papel timbrado oficial não encontrado.");
+  return found;
 }
 
-/** Marca d'água geométrica discreta no canto inferior direito do papel timbrado. */
-function drawLetterheadWatermark(page: PDFPage): void {
-  const baseX = PAGE_WIDTH - 122;
-  const baseY = 56;
-  page.drawRectangle({ x: baseX, y: baseY, width: 18, height: 48, color: PDF_COLORS.watermark });
-  page.drawRectangle({ x: baseX + 24, y: baseY, width: 18, height: 74, color: rgb(0.985, 0.96, 0.935) });
-  page.drawRectangle({ x: baseX + 48, y: baseY, width: 18, height: 38, color: PDF_COLORS.watermark });
+/** Estampa o PNG oficial em cada página. O logotipo, a marca d'água e o rodapé já estão na arte. */
+export async function createLetterheadStamper(document: PDFDocument): Promise<(page: PDFPage) => void> {
+  const image: PDFImage = await document.embedPng(readFileSync(letterheadPath()));
+  return (page) => {
+    page.drawImage(image, { x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT });
+  };
 }
 
-/** Papel timbrado oficial aplicado no topo de cada página. Retorna o Y inicial seguro do conteúdo. */
+/** Reserva a área útil do timbrado. Na continuação, só o título corrido. */
 export function drawLetterheadPageHeader(
   page: PDFPage,
-  branding: LetterheadBranding,
+  _branding: LetterheadBranding,
   meta: LetterheadMeta,
   fonts: PdfFonts,
   isFirstPage: boolean,
 ): number {
-  drawLetterheadWatermark(page);
-
-  // Faixa superior de identidade (navy + filete laranja institucional)
-  page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 10, width: PAGE_WIDTH, height: 10, color: PDF_COLORS.navy });
-  page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 13, width: PAGE_WIDTH, height: 3, color: PDF_COLORS.highlight });
-
-  // Logotipo e nome institucional à esquerda
-  drawBrandMark(page, MARGIN, PAGE_HEIGHT - 60, 34);
-  page.drawText(safePdfText(branding.institution).slice(0, 38), {
-    x: MARGIN + 44,
-    y: PAGE_HEIGHT - 39,
-    size: 14,
-    font: fonts.bold,
-    color: PDF_COLORS.navy,
-  });
-  page.drawText(safePdfText(branding.subtitle).slice(0, 56), {
-    x: MARGIN + 44,
-    y: PAGE_HEIGHT - 53,
-    size: 8.2,
-    font: fonts.regular,
-    color: PDF_COLORS.muted,
-  });
-
-  // Bloco direito: dados de emissão discretos e alinhados à direita
-  const rightLines = [
-    `Emissão: ${formatFortalezaDateTime(meta.issuedAt)} (Fortaleza)`,
-    `Emitido por: ${safePdfText(meta.issuedBy).slice(0, 34)}`,
-    `Escopo: ${safePdfText(meta.scopeLabel).slice(0, 36)}`,
-  ];
-  rightLines.forEach((text, index) => {
-    const w = fonts.regular.widthOfTextAtSize(text, 7.4);
-    page.drawText(text, {
-      x: PAGE_WIDTH - MARGIN - w,
-      y: PAGE_HEIGHT - 34 - index * 10.5,
-      size: 7.4,
+  if (!isFirstPage) {
+    page.drawText(safePdfText(meta.title).slice(0, 78), {
+      x: MARGIN,
+      y: LETTERHEAD_CONTENT_TOP + 4,
+      size: 8,
       font: fonts.regular,
       color: PDF_COLORS.muted,
     });
-  });
-
-  // Linha divisória do papel timbrado
-  page.drawLine({
-    start: { x: MARGIN, y: PAGE_HEIGHT - 70 },
-    end: { x: PAGE_WIDTH - MARGIN, y: PAGE_HEIGHT - 70 },
-    thickness: 0.9,
-    color: PDF_COLORS.border,
-  });
-
-  if (!isFirstPage) {
-    const mini = safePdfText(meta.title).slice(0, 72);
-    page.drawText(mini, {
-      x: MARGIN,
-      y: PAGE_HEIGHT - 84,
-      size: 8.5,
-      font: fonts.bold,
-      color: PDF_COLORS.navyLight,
-    });
-    return PAGE_HEIGHT - 100;
+    return LETTERHEAD_CONTENT_TOP - 14;
   }
-
-  return PAGE_HEIGHT - 88;
+  return LETTERHEAD_CONTENT_TOP;
 }
 
-/** Rodapé timbrado em todas as páginas com numeração "Página X de Y". */
+/** Numeração discreta acima da faixa de contato, sem desenhar outro rodapé. */
 export function applyLetterheadFooters(
   document: PDFDocument,
   branding: LetterheadBranding,
-  issuedAt: Date,
+  _issuedAt: Date,
   fonts: PdfFonts,
 ): void {
   const pages = document.getPages();
   const total = pages.length;
-  const leftText = `${safePdfText(branding.institution)} - Documento oficial gerado pelo sistema`;
-  const centerText = formatFortalezaDateTime(issuedAt);
-
   pages.forEach((page, index) => {
-    page.drawLine({
-      start: { x: MARGIN, y: 38 },
-      end: { x: PAGE_WIDTH - MARGIN, y: 38 },
-      thickness: 0.7,
-      color: PDF_COLORS.border,
-    });
-    page.drawRectangle({ x: MARGIN, y: 37.5, width: 34, height: 1.8, color: PDF_COLORS.highlight });
-    page.drawText(leftText.slice(0, 62), {
+    const caption = safePdfText(branding.institution);
+    page.drawText(caption, {
       x: MARGIN,
-      y: 25,
-      size: 7.2,
-      font: fonts.regular,
-      color: PDF_COLORS.muted,
-    });
-    const centerW = fonts.regular.widthOfTextAtSize(centerText, 7.2);
-    page.drawText(centerText, {
-      x: (PAGE_WIDTH - centerW) / 2,
-      y: 25,
-      size: 7.2,
+      y: LETTERHEAD_CONTENT_BOTTOM - 12,
+      size: 7,
       font: fonts.regular,
       color: PDF_COLORS.muted,
     });
     const pageText = `Página ${index + 1} de ${total}`;
-    const pageW = fonts.bold.widthOfTextAtSize(pageText, 7.5);
+    const pageW = fonts.regular.widthOfTextAtSize(pageText, 7);
     page.drawText(pageText, {
       x: PAGE_WIDTH - MARGIN - pageW,
-      y: 25,
-      size: 7.5,
-      font: fonts.bold,
-      color: PDF_COLORS.navy,
+      y: LETTERHEAD_CONTENT_BOTTOM - 12,
+      size: 7,
+      font: fonts.regular,
+      color: PDF_COLORS.muted,
     });
   });
 }
@@ -304,49 +234,44 @@ export function drawMetricCardsGrid(
 ): number {
   if (metrics.length === 0) return yTop;
   const cols = Math.min(4, Math.max(2, metrics.length <= 3 ? metrics.length : 4));
-  const gap = 8;
+  const gap = 14;
   const cardWidth = (CONTENT_WIDTH - gap * (cols - 1)) / cols;
-  const cardHeight = 54;
+  const cardHeight = 46;
   let y = yTop;
 
   for (let start = 0; start < metrics.length; start += cols) {
     const slice = metrics.slice(start, start + cols);
     slice.forEach((metric, index) => {
       const x = MARGIN + index * (cardWidth + gap);
-      const accent = metric.accent ?? CHART_PALETTE[(start + index) % CHART_PALETTE.length]!;
-      page.drawRectangle({
-        x,
-        y: y - cardHeight,
-        width: cardWidth,
-        height: cardHeight,
-        color: PDF_COLORS.surface,
-        borderColor: PDF_COLORS.border,
-        borderWidth: 0.7,
+      page.drawLine({
+        start: { x, y: y - cardHeight },
+        end: { x: x + cardWidth, y: y - cardHeight },
+        thickness: 0.4,
+        color: PDF_COLORS.border,
       });
-      page.drawRectangle({ x, y: y - cardHeight, width: 3.5, height: cardHeight, color: accent });
 
       const valueText = safePdfText(metric.value);
-      const valueSize = valueText.length > 13 ? 10.5 : valueText.length > 9 ? 12.5 : 14.5;
+      const valueSize = valueText.length > 13 ? 11 : valueText.length > 9 ? 13 : 16;
       page.drawText(valueText, {
-        x: x + 10,
-        y: y - 24,
+        x,
+        y: y - 20,
         size: valueSize,
         font: fonts.bold,
-        color: PDF_COLORS.ink,
+        color: PDF_COLORS.navy,
       });
 
-      const labelLines = wrapPdfText(metric.label, fonts.regular, 7.3, cardWidth - 16).slice(0, 2);
+      const labelLines = wrapPdfText(metric.label, fonts.regular, 7.2, cardWidth - 4).slice(0, 2);
       labelLines.forEach((line, lineIdx) => {
         page.drawText(line, {
-          x: x + 10,
-          y: y - 37 - lineIdx * 9,
-          size: 7.3,
+          x,
+          y: y - 34 - lineIdx * 9,
+          size: 7.2,
           font: fonts.regular,
           color: PDF_COLORS.muted,
         });
       });
     });
-    y -= cardHeight + 8;
+    y -= cardHeight + 12;
   }
   return y - 4;
 }
@@ -379,40 +304,23 @@ export function drawExecutiveInsightsBox(
     recLines.length * 10.5 +
     14;
 
-  // Fundo suave com barra lateral de destaque
   page.drawRectangle({
     x: MARGIN,
     y: yTop - boxHeight,
     width: CONTENT_WIDTH,
     height: boxHeight,
-    color: PDF_COLORS.navySoft,
+    color: rgb(0.98, 0.985, 0.99),
     borderColor: PDF_COLORS.border,
-    borderWidth: 0.8,
-  });
-  page.drawRectangle({
-    x: MARGIN,
-    y: yTop - boxHeight,
-    width: 4.5,
-    height: boxHeight,
-    color: PDF_COLORS.highlight,
+    borderWidth: 0.4,
   });
 
-  // Selo superior
   const badgeLabel = insights.generatedByAi ? "INSIGHTS DE IA - LEITURA FÁCIL" : "LEITURA EXECUTIVA DOS DADOS";
-  const badgeW = fonts.bold.widthOfTextAtSize(badgeLabel, 6.8) + 12;
-  page.drawRectangle({
-    x: MARGIN + 14,
-    y: yTop - 21,
-    width: badgeW,
-    height: 13,
-    color: PDF_COLORS.navy,
-  });
   page.drawText(badgeLabel, {
-    x: MARGIN + 20,
-    y: yTop - 17,
-    size: 6.8,
+    x: MARGIN + 14,
+    y: yTop - 16,
+    size: 7,
     font: fonts.bold,
-    color: PDF_COLORS.white,
+    color: PDF_COLORS.highlight,
   });
 
   let cursorY = yTop - 36;
@@ -451,9 +359,9 @@ export function drawExecutiveInsightsBox(
     y: cursorY - recBoxH + 6,
     width: CONTENT_WIDTH - 26,
     height: recBoxH,
-    color: PDF_COLORS.highlightSoft,
-    borderColor: PDF_COLORS.highlight,
-    borderWidth: 0.5,
+    color: PDF_COLORS.white,
+    borderColor: PDF_COLORS.border,
+    borderWidth: 0.4,
   });
   let recY = cursorY - 4;
   recLines.forEach((line) => {
@@ -495,29 +403,25 @@ function drawChartCardFrame(
   height: number,
   fonts: PdfFonts,
 ): void {
-  page.drawRectangle({
-    x,
-    y: yTop - height,
-    width,
-    height,
-    color: PDF_COLORS.white,
-    borderColor: PDF_COLORS.border,
-    borderWidth: 0.75,
-  });
-  page.drawRectangle({ x, y: yTop - 3, width, height: 3, color: PDF_COLORS.navy });
   page.drawText(safePdfText(title).slice(0, 48), {
-    x: x + 11,
-    y: yTop - 19,
-    size: 9.2,
+    x: x,
+    y: yTop - 12,
+    size: 9,
     font: fonts.bold,
     color: PDF_COLORS.navy,
   });
-  page.drawText(safePdfText(subtitle).slice(0, 68), {
-    x: x + 11,
-    y: yTop - 30,
-    size: 7.2,
+  page.drawText(safePdfText(subtitle).slice(0, 72), {
+    x,
+    y: yTop - 24,
+    size: 7,
     font: fonts.regular,
     color: PDF_COLORS.muted,
+  });
+  page.drawLine({
+    start: { x, y: yTop - 30 },
+    end: { x: x + width, y: yTop - 30 },
+    thickness: 0.4,
+    color: PDF_COLORS.border,
   });
 }
 

@@ -30,8 +30,8 @@ describe("ReportDownloadGrid", () => {
     expect(html).toContain("Colaborador");
 
     // Links diretos para download em PDF sem etapa intermediária de prévia.
-    expect(html).toContain("/api/reports/detailed?kind=licitacoes&amp;month=2026-12");
-    expect(html).toContain("/api/reports/detailed?kind=processos");
+    expect(html).toContain("/api/reports/detailed?kind=licitacoes&amp;month=2027-12");
+    expect(html).toContain("/api/reports/detailed?kind=processos&amp;month=2027-12");
     expect(html).toContain("/api/reports/detailed?kind=contratos");
     expect(html).toContain("/api/reports/detailed?kind=atas");
     expect(html).toContain("/api/reports/detailed?kind=estoque");
