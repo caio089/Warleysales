@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditSources, operationalSources, parseReportAnalysis, type ReportSource } from "./analysis";
+import { operationalSources, parseReportAnalysis, type ReportSource } from "./analysis";
 
 const sources: ReportSource[] = [
   { id: "stock.critical", label: "Itens críticos", value: 4, href: "/estoque" },
@@ -23,11 +23,6 @@ describe("análise rastreável de relatórios", () => {
       headline: "Estoque exige atenção",
       items: [{ text: "Há 99 itens críticos no estoque.", sourceIds: ["stock.critical"] }],
     }), sources)).toBeNull();
-  });
-
-  it("mantém o recorte de auditoria no link de origem", () => {
-    const result = auditSources([], "councilId=abc&result=denied");
-    expect(result.every((source) => source.href.includes("councilId=abc&result=denied"))).toBe(true);
   });
 
   it("mostra valores de economia somente quando a fonte existe", () => {

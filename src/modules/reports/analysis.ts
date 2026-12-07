@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { AuditEntry } from "@/modules/audit/schemas";
 import type { SavingsReportData } from "./pdf";
 import type { OperationalSummary } from "./service";
 
@@ -53,15 +52,6 @@ export function operationalSources(summary: OperationalSummary, savings: Savings
     );
   }
   return sources;
-}
-
-export function auditSources(entries: AuditEntry[], filterQuery = ""): ReportSource[] {
-  const base = `/relatorios?tab=auditoria${filterQuery ? `&${filterQuery}` : ""}`;
-  return [
-    { id: "audit.loaded", label: "Eventos carregados no filtro (até mil)", value: entries.length, href: base },
-    { id: "audit.denied", label: "Ações negadas", value: entries.filter((entry) => entry.result === "denied").length, href: base },
-    { id: "audit.errors", label: "Erros", value: entries.filter((entry) => entry.result === "error").length, href: base },
-  ];
 }
 
 export function fallbackReportAnalysis(sources: ReportSource[]): ReportAnalysis {

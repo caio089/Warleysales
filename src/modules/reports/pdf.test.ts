@@ -1,7 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
-import { auditReportPdf, operationalReportPdf } from "./pdf";
+import { operationalReportPdf } from "./pdf";
 
 const context = {
   branding: { institution: "Instituição Teste", subtitle: "Papel timbrado" },
@@ -49,52 +49,4 @@ describe("PDF de relatórios", () => {
     }
   });
 
-  it("pagina a trilha extensa de auditoria", async () => {
-    const entries = Array.from({ length: 60 }, (_, index) => ({
-      id: String(index + 1), actorId: "user-1", action: "process.create", entity: "process",
-      entityId: `process-${index}`, councilId: "council-1", result: "success" as const,
-      details: { number: index + 1 }, createdAt: new Date("2026-11-16T12:00:00Z"),
-    }));
-    const document = await PDFDocument.load(await auditReportPdf(entries, "Sem filtros", context));
-    expect(document.getPageCount()).toBeGreaterThan(1);
-  });
-  it("inclui gráficos de resultados e eventos frequentes na auditoria", async () => {
-    const bytes = await auditReportPdf([
-      { id: "1", actorId: "user-1", action: "process.create", entity: "process", entityId: null, councilId: null, result: "success", details: {}, createdAt: new Date("2026-11-16T12:00:00Z") },
-      { id: "2", actorId: "user-1", action: "document.upload", entity: "attachment", entityId: null, councilId: null, result: "denied", details: {}, createdAt: new Date("2026-11-16T12:00:00Z") },
-      { id: "3", actorId: "user-1", action: "process.create", entity: "process", entityId: null, councilId: null, result: "error", details: {}, createdAt: new Date("2026-11-16T12:00:00Z") },
-    ], "Sem filtros", context);
-    const pdf = await getDocumentProxy(bytes);
-    try {
-      const extracted = await extractText(pdf, { mergePages: true });
-      const text = String(extracted.text);
-      expect(text).toContain("Distribuição por resultado");
-      expect(text).toContain("Eventos mais frequentes");
-      expect(text).toContain("Concluídos: 1");
-      expect(text).toContain("Negados: 1");
-      expect(text).toContain("Erros: 1");
-    } finally {
-      await pdf.destroy();
-    }
-  });
-  it("apresenta eventos de auditoria em linguagem legível e preserva as referências", async () => {
-    const id = "12345678-1234-1234-1234-123456789012";
-    const bytes = await auditReportPdf([{
-      id, actorId: id, action: "document.upload", entity: "attachment", entityId: id,
-      councilId: id, result: "success", details: { type: "ETP", sha256: "hash-tecnico-oculto" },
-      createdAt: new Date("2026-11-16T12:00:00Z"),
-    }], "Sem filtros", { ...context, actorNames: { [id]: "Maria Silva" }, councilNames: { [id]: "CRM" } });
-    const pdf = await getDocumentProxy(bytes);
-    try {
-      const extracted = await extractText(pdf, { mergePages: true });
-      const text = String(extracted.text);
-      expect(text).toContain("Documento anexado");
-      expect(text).toContain("Maria Silva");
-      expect(text).toContain("CRM");
-      expect(text).toContain(id);
-      expect(text).not.toContain("hash-tecnico-oculto");
-    } finally {
-      await pdf.destroy();
-    }
-  });
 });

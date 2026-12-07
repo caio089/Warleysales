@@ -38,14 +38,6 @@ describe("GovernanceTab", () => {
     );
   });
 
-  it("renderiza a trilha de auditoria e aponta para a aba Histórico", () => {
-    const html = renderToStaticMarkup(<GovernanceTab {...BASE_PROPS} />);
-
-    expect(html).toContain("Trilha de Auditoria");
-    expect(html).toContain("aba Histórico");
-    expect(html).not.toContain("Histórico com data e horário");
-  });
-
   it("renderiza o formulário de alteração de situação com microcopy higienizada", () => {
     const html = renderToStaticMarkup(<GovernanceTab {...BASE_PROPS} />);
 

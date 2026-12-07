@@ -1,45 +1,316 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
+import { PDFDocument, type PDFPage } from "pdf-lib";
 import type { DetailedReport } from "./detailed";
+import {
+  buildChartsForDetailedReport,
+  buildFallbackExecutiveInsights,
+  humanizeIndicatorLabel,
+  humanizeReportCell,
+} from "./detailed-charts";
+import {
+  CONTENT_WIDTH,
+  MARGIN,
+  PAGE_HEIGHT,
+  PAGE_WIDTH,
+  PDF_COLORS,
+  applyLetterheadFooters,
+  drawExecutiveInsightsBox,
+  drawLetterheadPageHeader,
+  drawMetricCardsGrid,
+  drawReportChart,
+  embedPdfFonts,
+  resolveReportBranding,
+  safePdfText,
+  wrapPdfText,
+  type ExecutivePdfInsights,
+  type LetterheadBranding,
+  type PdfFonts,
+  type ReportChartSpec,
+} from "./pdf-charts";
 
-const clean = (value: string) => value.replace(/[–—]/g, "-").replace(/[^\x20-\x7e\xa0-\xff]/g, "?");
+export interface DetailedPdfOptions {
+  branding?: LetterheadBranding;
+  scopeLabel?: string;
+  councilNames?: Readonly<Record<string, string>>;
+  charts?: readonly ReportChartSpec[];
+  insights?: ExecutivePdfInsights;
+}
 
-/** A prévia e o PDF recebem exatamente o mesmo DetailedReport, sem segunda consulta ou cálculo. */
-export async function detailedReportPdf(data: DetailedReport, issuedBy: string, issuedAt: Date): Promise<Uint8Array> {
+/** Calcula larguras proporcionais de coluna com base no cabeçalho e amostra de dados. */
+function computeColumnWidths(columns: readonly string[], rows: readonly string[][]): number[] {
+  const weights = columns.map((col, idx) => {
+    const headerLen = col.length;
+    const sample = rows.slice(0, 25).map((r) => (r[idx] ?? "").length);
+    const avgLen = sample.length ? sample.reduce((a, b) => a + b, 0) / sample.length : headerLen;
+    const isLongText = /objeto|licita|produto|registro|descri|origem|contrato/i.test(col);
+    const base = Math.max(headerLen, Math.min(34, avgLen));
+    return Math.max(6, isLongText ? base * 1.45 : base);
+  });
+  const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+  return weights.map((w) => (CONTENT_WIDTH * w) / totalWeight);
+}
+
+/** Desenha título de seção com detalhe institucional em laranja. */
+function drawSectionHeading(page: PDFPage, title: string, subtitle: string | undefined, yTop: number, fonts: PdfFonts): number {
+  page.drawRectangle({ x: MARGIN, y: yTop - 13, width: 3.5, height: 14, color: PDF_COLORS.highlight });
+  page.drawText(safePdfText(title), {
+    x: MARGIN + 9,
+    y: yTop - 10,
+    size: 11.5,
+    font: fonts.bold,
+    color: PDF_COLORS.navy,
+  });
+  if (subtitle) {
+    page.drawText(safePdfText(subtitle), {
+      x: MARGIN + 9,
+      y: yTop - 22,
+      size: 7.6,
+      font: fonts.regular,
+      color: PDF_COLORS.muted,
+    });
+    return yTop - 32;
+  }
+  return yTop - 22;
+}
+
+/**
+ * Gera PDF executivo em papel timbrado oficial com cartões de KPI,
+ * caixa de insights de IA para leitor leigo, múltiplos gráficos vetoriais
+ * e tabela detalhada profissional.
+ */
+export async function detailedReportPdf(
+  data: DetailedReport,
+  issuedBy: string,
+  issuedAt: Date,
+  options: DetailedPdfOptions = {},
+): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  const regular = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const width = 595.28;
-  let page = pdf.addPage([width, 841.89]);
-  let y = 735;
-  const line = (value: string, font: PDFFont = regular, size = 9) => {
-    const text = clean(value);
-    const words = text.split(/\s+/);
-    let current = "";
-    for (const word of words) {
-      const candidate = current ? `${current} ${word}` : word;
-      if (font.widthOfTextAtSize(candidate, size) > 500 && current) {
-        if (y < 58) { page = pdf.addPage([width, 841.89]); y = 760; }
-        page.drawText(current, { x: 48, y, size, font }); y -= 14; current = word;
-      } else current = candidate;
-    }
-    if (y < 58) { page = pdf.addPage([width, 841.89]); y = 760; }
-    page.drawText(current || "-", { x: 48, y, size, font }); y -= 16;
+  const fonts = await embedPdfFonts(pdf);
+  const branding = options.branding ?? resolveReportBranding();
+  const scopeLabel = options.scopeLabel ?? (data.filters.join(" · ") || "Todos os órgãos autorizados");
+  const charts = options.charts ?? buildChartsForDetailedReport(data, options.councilNames);
+  const insights = options.insights ?? buildFallbackExecutiveInsights(data, charts);
+
+  const meta = { title: data.title, issuedAt, issuedBy, scopeLabel };
+  let pageCount = 0;
+
+  const newPage = (): { page: PDFPage; y: number } => {
+    const page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    pageCount += 1;
+    const y = drawLetterheadPageHeader(page, branding, meta, fonts, pageCount === 1);
+    return { page, y };
   };
-  page.drawRectangle({ x: 0, y: 777, width, height: 65, color: rgb(0.035, 0.20, 0.18) });
-  page.drawText("Warleysales", { x: 48, y: 805, size: 17, font: bold, color: rgb(1, 1, 1) });
-  page.drawText(clean(data.title), { x: 48, y: 785, size: 11, font: regular, color: rgb(1, 1, 1) });
-  line(`Emitido em: ${new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" }).format(issuedAt)} (Fortaleza)`);
-  line(`Responsável pela emissão: ${issuedBy}`);
-  line(`Filtros: ${data.filters.join("; ") || "Nenhum"}`);
-  y -= 8; line("Resumo executivo", bold, 12); line(data.summary);
-  y -= 8; line("Indicadores consolidados", bold, 12);
-  for (const item of data.indicators) line(`${item.label}: ${item.value}`);
-  y -= 8; line("Informações detalhadas", bold, 12);
-  line(data.columns.join(" | "), bold, 8);
-  for (const row of data.rows) line(row.join(" | "), regular, 8);
-  if (data.rows.length === 0) line("Nenhum registro para os filtros selecionados.");
-  if (data.limitations.length) { y -= 8; line("Limitações dos dados", bold, 12); for (const item of data.limitations) line(item); }
-  const pages = pdf.getPages();
-  pages.forEach((p, index) => p.drawText(`Página ${index + 1} de ${pages.length}`, { x: 468, y: 27, size: 8, font: regular }));
+
+  let { page, y } = newPage();
+
+  const ensureSpace = (neededHeight: number) => {
+    if (y - neededHeight < 56) {
+      ({ page, y } = newPage());
+    }
+  };
+
+  // Título principal do relatório + filtros aplicados
+  const titleLines = wrapPdfText(data.title, fonts.bold, 16, CONTENT_WIDTH);
+  titleLines.forEach((line) => {
+    page.drawText(line, { x: MARGIN, y, size: 16, font: fonts.bold, color: PDF_COLORS.navy });
+    y -= 19;
+  });
+
+  const filterSummary = data.filters.length
+    ? `Recorte: ${data.filters.map((f) => humanizeReportCell(f, options.councilNames)).join("  |  ")}`
+    : "Recorte: visão completa do escopo autorizado";
+  const filterLines = wrapPdfText(filterSummary, fonts.regular, 8.2, CONTENT_WIDTH);
+  filterLines.forEach((line) => {
+    page.drawText(line, { x: MARGIN, y, size: 8.2, font: fonts.regular, color: PDF_COLORS.muted });
+    y -= 11;
+  });
+  y -= 6;
+
+  // Cartões de KPI consolidados
+  const cards = data.indicators.slice(0, 8).map((item) => ({
+    label: humanizeIndicatorLabel(item.label),
+    value: item.value,
+  }));
+  y = drawMetricCardsGrid(page, cards, y, fonts);
+  y -= 2;
+
+  // Caixa destacada de Insights de IA / Leitura Executiva
+  ensureSpace(175);
+  y = drawExecutiveInsightsBox(page, insights, y, fonts);
+
+  // Painel de gráficos (organizados inteligentemente: pares de 2 colunas + largura total para barras empilhadas)
+  const validCharts = charts.filter((c) => c.data.length > 0);
+  if (validCharts.length > 0) {
+    ensureSpace(175);
+    y = drawSectionHeading(
+      page,
+      "Painel Visual e Gráficos",
+      "Leitura rápida dos números para entender o cenário em segundos",
+      y,
+      fonts,
+    );
+
+    const chartGap = 10;
+    const halfWidth = (CONTENT_WIDTH - chartGap) / 2;
+    let index = 0;
+
+    while (index < validCharts.length) {
+      const current = validCharts[index]!;
+      if (current.kind === "stacked-bar") {
+        const stackedHeight = 96;
+        ensureSpace(stackedHeight + 12);
+        drawReportChart(page, current, MARGIN, y, CONTENT_WIDTH, stackedHeight, fonts);
+        y -= stackedHeight + 10;
+        index += 1;
+        continue;
+      }
+
+      const next = validCharts[index + 1];
+      if (next && next.kind !== "stacked-bar") {
+        const pairHeight = 156;
+        ensureSpace(pairHeight + 12);
+        drawReportChart(page, current, MARGIN, y, halfWidth, pairHeight, fonts);
+        drawReportChart(page, next, MARGIN + halfWidth + chartGap, y, halfWidth, pairHeight, fonts);
+        y -= pairHeight + 10;
+        index += 2;
+      } else {
+        const fullHeight = 152;
+        ensureSpace(fullHeight + 12);
+        drawReportChart(page, current, MARGIN, y, CONTENT_WIDTH, fullHeight, fonts);
+        y -= fullHeight + 10;
+        index += 1;
+      }
+    }
+  }
+
+  // Tabela detalhada profissional (com cabeçalho repetido e células com quebra de linha)
+  ensureSpace(90);
+  y -= 4;
+  y = drawSectionHeading(
+    page,
+    "Detalhamento Completo",
+    data.summary,
+    y,
+    fonts,
+  );
+
+  const displayRows = data.rows.map((row) => row.map((cell) => humanizeReportCell(cell, options.councilNames)));
+  const colWidths = computeColumnWidths(data.columns, displayRows);
+  const fontSize = data.columns.length >= 9 ? 6.4 : data.columns.length >= 7 ? 7.0 : 7.6;
+  const lineHeight = fontSize + 2.4;
+
+  const drawTableHeader = () => {
+    const headerLines = data.columns.map((col, idx) =>
+      wrapPdfText(col, fonts.bold, fontSize, Math.max(20, colWidths[idx]! - 6)).slice(0, 2),
+    );
+    const maxLines = Math.max(1, ...headerLines.map((l) => l.length));
+    const headerH = maxLines * lineHeight + 9;
+    ensureSpace(headerH + 18);
+    page.drawRectangle({ x: MARGIN, y: y - headerH, width: CONTENT_WIDTH, height: headerH, color: PDF_COLORS.navy });
+    let cx = MARGIN;
+    headerLines.forEach((lines, idx) => {
+      lines.forEach((line, lineIdx) => {
+        page.drawText(line, {
+          x: cx + 3.5,
+          y: y - 5 - fontSize - lineIdx * lineHeight,
+          size: fontSize,
+          font: fonts.bold,
+          color: PDF_COLORS.white,
+        });
+      });
+      cx += colWidths[idx]!;
+    });
+    y -= headerH;
+  };
+
+  if (displayRows.length === 0) {
+    page.drawRectangle({
+      x: MARGIN,
+      y: y - 28,
+      width: CONTENT_WIDTH,
+      height: 28,
+      color: PDF_COLORS.surface,
+      borderColor: PDF_COLORS.border,
+      borderWidth: 0.6,
+    });
+    page.drawText("Nenhum registro encontrado para os filtros selecionados.", {
+      x: MARGIN + 10,
+      y: y - 17,
+      size: 8.5,
+      font: fonts.regular,
+      color: PDF_COLORS.muted,
+    });
+    y -= 38;
+  } else {
+    drawTableHeader();
+    displayRows.forEach((row, rowIndex) => {
+      const cellLines = data.columns.map((_, idx) =>
+        wrapPdfText(row[idx] ?? "-", fonts.regular, fontSize, Math.max(20, colWidths[idx]! - 6)).slice(0, 4),
+      );
+      const maxLines = Math.max(1, ...cellLines.map((l) => l.length));
+      const rowH = maxLines * lineHeight + 7;
+
+      if (y - rowH < 52) {
+        ({ page, y } = newPage());
+        drawTableHeader();
+      }
+
+      const bg = rowIndex % 2 === 1 ? PDF_COLORS.surface : PDF_COLORS.white;
+      page.drawRectangle({
+        x: MARGIN,
+        y: y - rowH,
+        width: CONTENT_WIDTH,
+        height: rowH,
+        color: bg,
+        borderColor: PDF_COLORS.border,
+        borderWidth: 0.35,
+      });
+
+      let cx = MARGIN;
+      cellLines.forEach((lines, idx) => {
+        lines.forEach((line, lineIdx) => {
+          page.drawText(line, {
+            x: cx + 3.5,
+            y: y - 4 - fontSize - lineIdx * lineHeight,
+            size: fontSize,
+            font: idx === 0 ? fonts.bold : fonts.regular,
+            color: PDF_COLORS.ink,
+          });
+        });
+        cx += colWidths[idx]!;
+      });
+      y -= rowH;
+    });
+    y -= 10;
+  }
+
+  // Observações e transparência metodológica
+  if (data.limitations.length > 0) {
+    const noteLines = data.limitations.flatMap((item) => wrapPdfText(`- ${item}`, fonts.regular, 7.4, CONTENT_WIDTH - 20));
+    const notesH = 22 + noteLines.length * 10 + 8;
+    ensureSpace(notesH);
+    page.drawRectangle({
+      x: MARGIN,
+      y: y - notesH,
+      width: CONTENT_WIDTH,
+      height: notesH,
+      color: PDF_COLORS.surface,
+      borderColor: PDF_COLORS.border,
+      borderWidth: 0.6,
+    });
+    page.drawText("Notas metodológicas e transparência", {
+      x: MARGIN + 10,
+      y: y - 14,
+      size: 8.2,
+      font: fonts.bold,
+      color: PDF_COLORS.navy,
+    });
+    let ny = y - 26;
+    noteLines.forEach((line) => {
+      page.drawText(line, { x: MARGIN + 10, y: ny, size: 7.4, font: fonts.regular, color: PDF_COLORS.muted });
+      ny -= 10;
+    });
+  }
+
+  applyLetterheadFooters(pdf, branding, issuedAt, fonts);
   return pdf.save();
 }

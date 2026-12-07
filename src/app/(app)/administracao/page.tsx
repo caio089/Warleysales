@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRight, Building2, FileClock, ScrollText, UsersRound } from "lucide-react";
+import { ArrowUpRight, Building2, FileClock, UsersRound } from "lucide-react";
 import { loadScreen } from "@/server/screen";
 import { fail, ok } from "@/shared/lib/result";
 import { LoadingState } from "@/shared/ui/feedback-states";
@@ -13,7 +13,6 @@ export const metadata: Metadata = { title: "Administração" };
 const LINKS = [
   { href: "/conselhos", title: "Órgãos e empresas", text: "Cadastre e consulte as organizações atendidas.", icon: Building2 },
   { href: "/administracao/usuarios", title: "Usuários e vínculos", text: "Defina o papel de cada pessoa por órgão.", icon: UsersRound },
-  { href: "/administracao/auditoria", title: "Auditoria", text: "Consulte ações, responsáveis e alterações.", icon: ScrollText },
   { href: "/administracao/retencao", title: "Retenção documental", text: "Acompanhe prazos, autorizações e bloqueios.", icon: FileClock },
 ];
 

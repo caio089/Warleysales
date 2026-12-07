@@ -21,13 +21,13 @@ describe("SidebarNav", () => {
     expect(html).toContain('id="nav-group-outras" inert=""');
   });
 
-  it("opens Outras on nested audit route and marks only Auditoria active", () => {
-    route.pathname = "/administracao/auditoria";
+  it("abre Outras na rota de administração e não oferece Auditoria", () => {
+    route.pathname = "/administracao";
     const html = renderToStaticMarkup(<SidebarNav items={NAV_ITEMS} />);
     expect(html).toContain('aria-controls="nav-group-outras"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toContain('href="/administracao/auditoria"');
-    expect(html).not.toContain('href="/administracao" aria-current="page"');
+    expect(html).toContain('href="/administracao"');
+    expect(html).not.toContain('href="/administracao/auditoria"');
   });
 
   it("marks Administração active for nested user administration routes", () => {
@@ -36,7 +36,7 @@ describe("SidebarNav", () => {
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     expect(html).toContain('href="/administracao"');
     expect(html).toContain('aria-current="page"');
-    expect(html).not.toMatch(/href="\/administracao\/auditoria"[^>]*aria-current="page"/);
+    expect(html).not.toContain('href="/administracao/auditoria"');
   });
 
   it("keeps collapsed Início icon link labeled accessibly", () => {

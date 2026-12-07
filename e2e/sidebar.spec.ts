@@ -8,7 +8,7 @@ const destinations = [
   ['/calendario', 'Calendário', 'Agenda'], ['/reunioes', 'Reuniões', 'Agenda'],
   ['/conselhos', 'Órgãos e empresas', 'Outras opções'], ['/fornecedores', 'Fornecedores', 'Outras opções'],
   ['/alertas', 'Alertas', 'Outras opções'], ['/relatorios', 'Relatórios', 'Outras opções'],
-  ['/administracao/auditoria', 'Auditoria', 'Outras opções'], ['/administracao', 'Administração', 'Outras opções'],
+  ['/administracao', 'Administração', 'Outras opções'],
 ] as const;
 
 test('sidebar disclosures, link inventory, responsive controls, and dashboard render', async ({ page }) => {

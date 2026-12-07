@@ -20,11 +20,6 @@ describe("filterNavigation", () => {
     expect(labels(filterNavigation({ isCentralAdmin: false, roles: ["council_manager"] }))).toContain("Relatórios");
   });
 
-  it("gestor vê auditoria; operador não", () => {
-    expect(labels(filterNavigation({ isCentralAdmin: false, roles: ["council_manager"] }))).toContain("Auditoria");
-    expect(labels(filterNavigation({ isCentralAdmin: false, roles: ["council_operator"] }))).not.toContain("Auditoria");
-  });
-
   it("mostra apenas Solicitações ao colaborador normal", () => {
     expect(labels(filterNavigation({ isCentralAdmin: false, roles: ["request_collaborator"] }))).toEqual(["Solicitações"]);
   });
@@ -72,7 +67,7 @@ describe("NAV_ITEMS — integridade de grupos", () => {
     const agendaLabels = NAV_ITEMS.filter((item) => item.group === "agenda").map((item) => item.label);
     expect(agendaLabels).toEqual(["Calendário", "Reuniões"]);
     const outrasLabels = NAV_ITEMS.filter((item) => item.group === "outras").map((item) => item.label);
-    expect(outrasLabels).toEqual(["Órgãos e empresas", "Fornecedores", "Alertas", "Relatórios", "Auditoria", "Administração"]);
+    expect(outrasLabels).toEqual(["Órgãos e empresas", "Fornecedores", "Alertas", "Relatórios", "Administração"]);
   });
 });
 
@@ -87,7 +82,7 @@ describe("NAV_ITEMS — baseline", () => {
       ["/reunioes", operationalRoles, false], ["/estoque", operationalRoles, false],
       ["/entregas", operationalRoles, false],
       ["/alertas", operationalRoles, false], ["/relatorios", ["council_manager", "viewer", "director", "purchasing_collaborator"], false],
-      ["/administracao/auditoria", ["council_manager", "director", "purchasing_collaborator"], false], ["/administracao", [], true],
+      ["/administracao", [], true],
     ]);
   });
 });

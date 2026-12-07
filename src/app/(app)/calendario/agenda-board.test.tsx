@@ -139,6 +139,32 @@ describe("AgendaBoard", () => {
     expect(html).not.toContain("border-teal-600");
   });
 
+  it("resume o mês em uma linha por dia e deixa o restante no dia selecionado", () => {
+    const html = renderToStaticMarkup(
+      <AgendaBoard
+        today="2026-12-01"
+        initialDate="2026-12-07"
+        initialCouncil=""
+        councils={[crefCouncil, crcCouncil]}
+        writable={[]}
+        people={[]}
+        monthPlans={[]}
+        initialView="mes"
+        events={[
+          { id: "a", type: "processo", councilId: crefCouncil.value, day: "2026-12-08", title: "Assessoria jurídica em licitações" },
+          { id: "b", type: "processo", councilId: crcCouncil.value, day: "2026-12-08", title: "Fornecimento de água encanada" },
+          { id: "c", type: "processo", councilId: crcCouncil.value, day: "2026-12-08", title: "Energia elétrica do conselho" },
+        ]}
+      />,
+    );
+
+    expect(html).toContain("Assessoria jurídica em licitações");
+    expect(html).toContain("+2 eventos");
+    expect(html).not.toContain("Fornecimento de água encanada");
+    expect(html).not.toContain("Energia elétrica do conselho");
+    expect(html).toContain("lg:h-[6.25rem]");
+  });
+
   it("estiliza prazos sem dia definido com sigla e cor do órgão", () => {
     const html = renderToStaticMarkup(
       <AgendaBoard

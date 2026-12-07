@@ -79,18 +79,23 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
 
   const councilAcronym = (councilId: string) => councils.find((c) => c.value === councilId)?.label ?? "";
 
-  const eventButton = (event: AgendaEvent, compact = false) => {
+  const eventButton = (event: AgendaEvent, compact = false, dense = false) => {
     const acronym = councilAcronym(event.councilId);
     const meta = `${event.time ? `${event.time} · ` : ""}${categories[event.type]}${event.status && event.status !== "agendado" ? ` · ${statusLabels[event.status]}` : ""}`;
     return (
       <button key={event.id} type="button" onClick={() => show(event)}
         className={cn(
           "block w-full min-w-0 rounded-lg border-l-4 text-left transition-colors hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-ring",
-          compact ? "px-2 py-1" : "px-3 py-2",
+          dense ? "px-1.5 py-1" : compact ? "px-2 py-1" : "px-3 py-2",
           councilToneClasses(acronym, event.councilId),
           event.status && event.status !== "agendado" && "opacity-70",
         )}>
-        {compact ? (
+        {dense ? (
+          <span className="flex min-w-0 items-center gap-1 leading-tight">
+            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-foreground">{councilShortLabel(acronym)}</span>
+            <span className="min-w-0 truncate text-[11px] font-medium">{event.title}</span>
+          </span>
+        ) : compact ? (
           <>
             <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-tight">
               <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-foreground">{councilShortLabel(acronym)}</span>
@@ -187,9 +192,10 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
               const entries = byDay.get(day) ?? [];
               const isToday = day === today;
               const isSelected = day === date;
+              const extra = Math.max(0, entries.length - 1);
               return <div key={day} style={day === first ? { gridColumnStart: new Date(first).getUTCDay() + 1 } : undefined}
                 className={cn(
-                  "flex min-h-[4.25rem] min-w-0 flex-col rounded-xl border p-1 transition-colors sm:p-1.5 lg:min-h-[8.25rem]",
+                  "flex h-[4.25rem] min-w-0 flex-col overflow-hidden rounded-xl border p-1 transition-colors sm:p-1.5 lg:h-[6.25rem]",
                   isSelected
                     ? "border-primary bg-primary/5 ring-1 ring-primary/30"
                     : "border-border/70 bg-card hover:border-primary/30",
@@ -210,10 +216,11 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
                     <span className="block text-[10px] lg:hidden">&nbsp;</span>
                   )}
                 </button>
-                <div className="hidden flex-1 space-y-1 lg:block">{entries.slice(0, 3).map((event) => eventButton(event, true))}
-                  {entries.length > 3 && (
+                <div className="hidden min-h-0 space-y-1 lg:block">
+                  {entries.slice(0, 1).map((event) => eventButton(event, true, true))}
+                  {extra > 0 && (
                     <button type="button" className="w-full rounded-md px-1.5 py-0.5 text-left text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10" onClick={() => setDate(day)}>
-                      +{entries.length - 3} eventos
+                      +{extra} {extra === 1 ? "evento" : "eventos"}
                     </button>
                   )}
                 </div>

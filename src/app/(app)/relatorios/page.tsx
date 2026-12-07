@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BarChart3, Download, FileDown, ShieldCheck } from "lucide-react";
+import { BarChart3, Download, FileDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { AuditFilter } from "@/modules/audit/schemas";
-import { auditSources, operationalSources } from "@/modules/reports/analysis";
+import { operationalSources } from "@/modules/reports/analysis";
 import { demoCouncilIds, hasOperationalData, savingsForExport } from "@/modules/reports/export-data";
-import { loadLookups } from "@/server/lookups";
 import { loadScreen } from "@/server/screen";
-import { canReportOnPerson } from "@/shared/lib/authz/policy";
 import { formatCurrency, formatPercent } from "@/shared/lib/format";
-import { fail, ok } from "@/shared/lib/result";
-import { toFortalezaDate } from "@/shared/lib/time";
+import { ok } from "@/shared/lib/result";
 import { KpiCard } from "@/shared/ui/kpi-card";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Screen } from "@/shared/ui/screen";
@@ -19,7 +15,6 @@ import { ModuleInsightFallback } from "@/shared/ui/module-insight";
 import { presentationOf, PROCESS_STATUS } from "@/shared/ui/status-presentation";
 import { BarStatList } from "@/shared/ui/charts/bar-stat-list";
 import { DonutChart } from "@/shared/ui/charts/donut-chart";
-import { AuditTrailTab } from "./audit-trail-tab";
 import { ReportAnalysisPanel } from "./report-analysis";
 import { ReportCentral } from "./central";
 
@@ -164,89 +159,9 @@ async function OperationalContent({ officialOnly }: { officialOnly: boolean }) {
   );
 }
 
-async function AuditContent({ rawParams }: { rawParams: Record<string, string | string[] | undefined> }) {
-  const councilId = one(rawParams.councilId);
-  const entity = one(rawParams.entity);
-  const action = one(rawParams.action);
-  const actorId = one(rawParams.actorId);
-  const period = one(rawParams.period);
-  const resultFilter = one(rawParams.result);
-
-  const filter: AuditFilter = {};
-  if (councilId) filter.councilId = councilId;
-  if (entity) filter.entity = entity;
-  if (action) filter.action = action;
-  if (actorId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(actorId)) filter.actorId = actorId;
-  if (
-    resultFilter &&
-    resultFilter !== "todos" &&
-    (resultFilter === "success" || resultFilter === "denied" || resultFilter === "error")
-  ) {
-    filter.result = resultFilter;
-  }
-  if (period === "hoje") {
-    filter.startDate = toFortalezaDate(new Date());
-  } else if (period === "7d") {
-    filter.startDate = new Date(new Date().getTime() - 7 * 86_400_000).toISOString();
-  } else if (period === "30d") {
-    filter.startDate = new Date(new Date().getTime() - 30 * 86_400_000).toISOString();
-  }
-
-  const result = await loadScreen(async (ctx) => {
-    if (filter.actorId && !canReportOnPerson(ctx.actor, filter.actorId)) {
-      return fail("FORBIDDEN", "Você não pode emitir um relatório individual sobre sua própria atuação.");
-    }
-    const [entriesRes, lookupsRes] = await Promise.all([
-      ctx.services.audit.list(ctx.actor, filter),
-      loadLookups(ctx),
-    ]);
-    if (!entriesRes.ok) return entriesRes;
-    const lookups = lookupsRes.ok
-      ? lookupsRes.data
-      : { councils: [], councilLabel: {}, materials: [], materialLabel: {}, materialName: {} };
-    return ok({
-      entries: entriesRes.data,
-      lookups,
-    });
-  });
-  const sourceParams = new URLSearchParams();
-  if (councilId) sourceParams.set("councilId", councilId);
-  if (entity) sourceParams.set("entity", entity);
-  if (action) sourceParams.set("action", action);
-  if (actorId) sourceParams.set("actorId", actorId);
-  if (period) sourceParams.set("period", period);
-  if (resultFilter) sourceParams.set("result", resultFilter);
-
-  return (
-    <Screen result={result}>
-      {({ entries, lookups }) => (
-        <div className="space-y-6">
-          <Suspense fallback={<ModuleInsightFallback />}>
-            <ReportAnalysisPanel sources={auditSources(entries, sourceParams.toString())} />
-          </Suspense>
-        <AuditTrailTab
-          key={JSON.stringify([councilId, entity, action, actorId, period, resultFilter, entries[0]?.id])}
-          entries={entries}
-          councils={lookups.councils}
-          councilLabel={lookups.councilLabel}
-          initialFilters={{
-            councilId,
-            entity,
-            action,
-            actorId,
-            period,
-            result: resultFilter,
-          }}
-        />
-        </div>
-      )}
-    </Screen>
-  );
-}
-
 async function ReportTabs(props: ReportsPageProps) {
   const rawParams = props.searchParams ? await props.searchParams : {};
-  const tab = one(rawParams.tab) === "auditoria" ? "auditoria" : one(rawParams.tab) === "indicadores" ? "indicadores" : "central";
+  const tab = one(rawParams.tab) === "indicadores" ? "indicadores" : "central";
   const officialOnly = one(rawParams.mode) === "official";
 
   return (
@@ -282,29 +197,12 @@ async function ReportTabs(props: ReportsPageProps) {
             <BarChart3 className="size-4" aria-hidden />
             Indicadores Operacionais
           </Link>
-          <Link
-            href="/relatorios?tab=auditoria"
-            prefetch={false}
-            role="tab"
-            aria-selected={tab === "auditoria"}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all",
-              tab === "auditoria"
-                ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                : "border-border bg-card text-muted-foreground hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary hover:shadow-xs",
-            )}
-          >
-            <ShieldCheck className="size-4" aria-hidden />
-            Trilha de Auditoria & Conformidade
-          </Link>
         </div>
 
         {tab === "central" ? (
           <ReportCentral raw={rawParams} />
-        ) : tab === "indicadores" ? (
-          <OperationalContent officialOnly={officialOnly} />
         ) : (
-          <AuditContent rawParams={rawParams} />
+          <OperationalContent officialOnly={officialOnly} />
         )}
       </div>
   );

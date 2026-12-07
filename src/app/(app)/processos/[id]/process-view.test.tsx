@@ -210,7 +210,7 @@ describe("ProcessView", () => {
     // Tabpanel ativo de governança
     expect(html).toContain('id="panel-governanca"');
     expect(html).toContain("Governança &amp; Situação Administrativa");
-    expect(html).toContain("Trilha de Auditoria &amp; Conformidade");
+    expect(html).not.toContain("Trilha de Auditoria");
 
     // Conteúdo de documentação não renderizado
     expect(html).not.toContain("Documentos Obrigatórios (Lei 14.133 / PNCP)");

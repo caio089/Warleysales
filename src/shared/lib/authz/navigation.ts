@@ -6,7 +6,6 @@ import {
   CalendarDays,
   FileSignature,
   FileText,
-  History,
   LayoutDashboard,
   Package,
   ScrollText,
@@ -73,7 +72,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Entregas", href: "/entregas", icon: Truck, allowedRoles: ALL_ROLES, group: "estoque" },
   { label: "Alertas", href: "/alertas", icon: AlertTriangle, allowedRoles: ALL_ROLES, group: "outras" },
   { label: "Relatórios", href: "/relatorios", icon: BarChart3, allowedRoles: ["council_manager", "viewer", "director", "purchasing_collaborator"], group: "outras" },
-  { label: "Auditoria", href: "/administracao/auditoria", icon: History, allowedRoles: ["council_manager", "director", "purchasing_collaborator"], group: "outras" },
   { label: "Administração", href: "/administracao", icon: Settings, allowedRoles: [], centralOnly: true, group: "outras" },
 ];
 /**

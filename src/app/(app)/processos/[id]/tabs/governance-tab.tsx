@@ -1,6 +1,5 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
 import type { ProcessStatus } from "@/modules/processes/domain/process-status";
 import { ProcessActions } from "../process-actions";
 
@@ -49,27 +48,6 @@ export function GovernanceTab({
         closingReportRegistered={closingReportRegistered}
         documentalComplete={documentalComplete}
       />
-
-      <section
-        aria-labelledby="trilha-auditoria-heading"
-        className="surface-card flex items-start gap-4 p-5 sm:p-6"
-      >
-        <div className="rounded-xl border border-primary/20 bg-primary/10 p-2.5 text-primary">
-          <ShieldCheck className="size-5 shrink-0" aria-hidden="true" />
-        </div>
-        <div className="space-y-1">
-          <h3
-            id="trilha-auditoria-heading"
-            className="text-sm font-semibold text-foreground"
-          >
-            Trilha de Auditoria & Conformidade
-          </h3>
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            As ações acima também ficam registradas na trilha de auditoria do sistema. O detalhe
-            cronológico com data e horário está na aba Histórico.
-          </p>
-        </div>
-      </section>
     </div>
   );
 }
