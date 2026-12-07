@@ -37,6 +37,7 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
 }) {
   const [view, setView] = useState<View>(initialView);
   const [date, setDate] = useState(initialDate);
+  const [openDayList, setOpenDayList] = useState<string | null>(null);
   const [council, setCouncil] = useState(initialCouncil);
   const [type, setType] = useState("");
   const [person, setPerson] = useState("");
@@ -181,7 +182,7 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
       </div>
 
       {view === "mes" && <>
-        <div className="surface-card overflow-hidden p-2 sm:p-3">
+        <div className="surface-card p-2 sm:p-3">
           <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((weekday) => (
               <span className="py-1.5 text-center text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase" key={weekday}>
@@ -193,15 +194,17 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
               const isToday = day === today;
               const isSelected = day === date;
               const extra = Math.max(0, entries.length - 1);
+              const listOpen = openDayList === day;
               return <div key={day} style={day === first ? { gridColumnStart: new Date(first).getUTCDay() + 1 } : undefined}
                 className={cn(
-                  "flex h-[4.25rem] min-w-0 flex-col overflow-hidden rounded-xl border p-1 transition-colors sm:p-1.5 lg:h-[6.25rem]",
+                  "relative flex min-h-[4.25rem] min-w-0 flex-col rounded-xl border p-1 transition-colors sm:p-1.5 lg:min-h-[6.75rem]",
+                  listOpen && "z-30",
                   isSelected
                     ? "border-primary bg-primary/5 ring-1 ring-primary/30"
                     : "border-border/70 bg-card hover:border-primary/30",
                 )}>
                 <button type="button" aria-label={`${dateLabel(day)}: ${entries.length} eventos`} aria-pressed={isSelected} aria-current={isToday ? "date" : undefined}
-                  className="mb-1 flex w-full flex-col items-center justify-center gap-0.5 rounded-lg py-0.5 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring lg:flex-row lg:justify-between lg:px-1" onClick={() => setDate(day)}>
+                  className="mb-1 flex w-full shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg py-0.5 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring lg:flex-row lg:justify-between lg:px-1" onClick={() => { setDate(day); setOpenDayList(null); }}>
                   <span className={cn(
                     "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
                     isToday ? "bg-primary text-primary-foreground" : "text-foreground",
@@ -216,14 +219,32 @@ export function AgendaBoard({ today, initialDate, initialCouncil, events, counci
                     <span className="block text-[10px] lg:hidden">&nbsp;</span>
                   )}
                 </button>
-                <div className="hidden min-h-0 space-y-1 lg:block">
-                  {entries.slice(0, 1).map((event) => eventButton(event, true, true))}
+                <div className="hidden min-h-0 flex-1 flex-col justify-end gap-1 lg:flex">
+                  {entries[0] ? eventButton(entries[0], true, true) : null}
                   {extra > 0 && (
-                    <button type="button" className="w-full rounded-md px-1.5 py-0.5 text-left text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10" onClick={() => setDate(day)}>
+                    <button
+                      type="button"
+                      aria-expanded={listOpen}
+                      aria-label={`Ver mais ${extra} ${extra === 1 ? "evento" : "eventos"} em ${dateLabel(day)}`}
+                      className="relative z-20 shrink-0 rounded-md px-1.5 py-1 text-left text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setDate(day);
+                        setOpenDayList(listOpen ? null : day);
+                      }}
+                    >
                       +{extra} {extra === 1 ? "evento" : "eventos"}
                     </button>
                   )}
                 </div>
+                {listOpen && (
+                  <>
+                    <button type="button" aria-label="Fechar eventos do dia" className="fixed inset-0 z-30 cursor-default bg-transparent" onClick={() => setOpenDayList(null)} />
+                    <div className="absolute inset-x-0 top-full z-40 mt-1 max-h-72 space-y-1 overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-lg">
+                      {entries.map((event) => eventButton(event, true, true))}
+                    </div>
+                  </>
+                )}
               </div>;
             })}
           </div>

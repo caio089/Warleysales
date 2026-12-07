@@ -160,9 +160,10 @@ describe("AgendaBoard", () => {
 
     expect(html).toContain("Assessoria jurídica em licitações");
     expect(html).toContain("+2 eventos");
+    expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain("Fornecimento de água encanada");
     expect(html).not.toContain("Energia elétrica do conselho");
-    expect(html).toContain("lg:h-[6.25rem]");
+    expect(html).not.toContain("overflow-hidden");
   });
 
   it("estiliza prazos sem dia definido com sigla e cor do órgão", () => {
