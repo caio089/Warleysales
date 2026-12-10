@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/app/(app)/calendario/page.tsx": {
-    "mtime": 1796661419.4926732,
-    "seen": 1796661585.774743,
-    "ast_hash": "5f650a252ca683dbd5000070908fd9d6",
+    "mtime": 1796915541.9865663,
+    "seen": 1796915874.417321,
+    "ast_hash": "0850186dfa8b1d945dc929d58e9e5271",
     "semantic_hash": ""
   },
   "src/app/(app)/conselhos/[id]/page.test.tsx": {
@@ -1254,15 +1254,15 @@
     "semantic_hash": ""
   },
   "src/modules/calendar/plan-calendar.test.ts": {
-    "mtime": 1796644085.3139324,
-    "seen": 1796644172.319841,
-    "ast_hash": "961eb20a55f93cd6df58bb13bb023d26",
+    "mtime": 1796915558.7609081,
+    "seen": 1796915874.417498,
+    "ast_hash": "dce4762e06ba05da363829f048bf2b66",
     "semantic_hash": ""
   },
   "src/modules/calendar/plan-calendar.ts": {
-    "mtime": 1796644043.3449585,
-    "seen": 1796644172.319842,
-    "ast_hash": "0219abf7285e099638e19b19b1f8b86e",
+    "mtime": 1796915540.841099,
+    "seen": 1796915874.4174988,
+    "ast_hash": "73cfe0e547ec458a28a622dada240dad",
     "semantic_hash": ""
   },
   "src/modules/contracts/actions.ts": {
@@ -3444,9 +3444,9 @@
     "semantic_hash": ""
   },
   "src/modules/reports/detailed.ts": {
-    "mtime": 1796665544.2051127,
-    "seen": 1796665560.052593,
-    "ast_hash": "01a57e6fb1d9fcd2186f942c78f63835",
+    "mtime": 1796915543.2197676,
+    "seen": 1796915874.4176462,
+    "ast_hash": "83cc98bc8bf255c3d1192cae8c8719d0",
     "semantic_hash": ""
   },
   "supabase/migrations/20261126020000_profile_staff_category.sql": {
@@ -3831,6 +3831,12 @@
     "mtime": 1796665657.9943602,
     "seen": 1796665734.4124951,
     "ast_hash": "4719d63eba2adab7f1912fccfa96bd82",
+    "semantic_hash": ""
+  },
+  "scripts/import-pca-orgs-2027.mjs": {
+    "mtime": 1796915665.3609939,
+    "seen": 1796915874.41729,
+    "ast_hash": "04f007bd1410b57d422fbe76822f0fab",
     "semantic_hash": ""
   },
   "package-lock.json": {

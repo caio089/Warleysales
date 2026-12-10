@@ -32,6 +32,7 @@ export interface DetailedReport {
 }
 
 import { toFortalezaDate } from "@/shared/lib/time";
+import { councilSpreadsPlanDays } from "@/modules/calendar/plan-calendar";
 import { calendarPlanMonth, licitacoesNoMes, monthLabel, planCoverage } from "./licitacoes-month";
 
 const inRange = (value: Date | string | null | undefined, start?: string, end?: string) => {
@@ -109,7 +110,7 @@ export async function buildDetailedReport(services: Services, actor: Actor, filt
     if (!processes.ok) return processes;
     const councilLabel = Object.fromEntries(councils.data.map((council) => [council.id, council.acronym]));
     const processNumber = Object.fromEntries(processes.data.map(({ process }) => [process.id, process.number]));
-    const spreadFirstDaysCouncilIds = councils.data.filter((council) => council.acronym === "CREF15").map((council) => council.id);
+    const spreadFirstDaysCouncilIds = councils.data.filter((council) => councilSpreadsPlanDays(council.acronym)).map((council) => council.id);
     const planMonth = calendarPlanMonth(filter.month);
     const selected = licitacoesNoMes(
       requests.data.map((request) => ({
@@ -147,7 +148,7 @@ export async function buildDetailedReport(services: Services, actor: Actor, filt
     if (!audits.ok && filter.dateBasis !== "criacao") return audits;
     const councils = filter.month ? await services.councils.list(actor) : ok([]);
     if (!councils.ok) return councils;
-    const spreadFirstDaysCouncilIds = councils.data.filter((council) => council.acronym === "CREF15").map((council) => council.id);
+    const spreadFirstDaysCouncilIds = councils.data.filter((council) => councilSpreadsPlanDays(council.acronym)).map((council) => council.id);
     const coverage = filter.month
       ? planCoverage(requests.data.map((request) => ({
         id: request.id,

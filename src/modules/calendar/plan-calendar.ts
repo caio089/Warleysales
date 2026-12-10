@@ -3,6 +3,14 @@ import { planDossier } from "@/app/(app)/solicitacoes/request-facets";
 /** Ano das conclusões previstas no PCA quando o plano só informa o mês. */
 export const PLAN_YEAR = 2027;
 
+/** Órgãos cujo PCA só fecha o mês: cada um ocupa os primeiros dias do próprio mês, sem dividir a fila com outro. */
+export const PLAN_DAY_SPREAD_ACRONYMS = ["CREF15", "CRQ18", "SFAPI"] as const;
+
+export function councilSpreadsPlanDays(acronym: string): boolean {
+  const normalized = acronym.trim().toUpperCase();
+  return (PLAN_DAY_SPREAD_ACRONYMS as readonly string[]).includes(normalized);
+}
+
 const MONTH_TOKEN: Record<string, number> = {
   jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5,
   jul: 6, ago: 7, set: 8, out: 9, nov: 10, dez: 11,
@@ -54,6 +62,7 @@ export function plannedMonthIndexes(label: string): number[] {
   if (/2\s*trim/.test(text)) return [3, 4, 5];
   if (/3\s*trim/.test(text)) return [6, 7, 8];
   if (/4\s*trim/.test(text)) return [9, 10, 11];
+  if (/\bsemestral\b/.test(text)) return [4, 10];
 
   const tokens = [...text.matchAll(/\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b/g)].map((match) => MONTH_TOKEN[match[1]!]);
   if (tokens.length === 0) return [];
@@ -165,18 +174,21 @@ function placeSpreadConclusions(items: readonly SpreadConclusion[]): CalendarMar
   const marks: CalendarMark[] = [];
   const monthOf = new Map<SpreadConclusion, number>();
   const ranges = new Map<string, SpreadConclusion[]>();
-  const acrossYear: SpreadConclusion[] = [];
+  const acrossYear = new Map<string, SpreadConclusion[]>();
 
   for (const item of items) {
     if (item.fixedDay && item.months?.length === 1) {
       marks.push(conclusionMark(item, item.year, item.months[0]!, item.fixedDay));
       continue;
     }
+    const councilId = item.source.councilId;
     if (!item.months) {
-      acrossYear.push(item);
+      const pending = acrossYear.get(councilId) ?? [];
+      pending.push(item);
+      acrossYear.set(councilId, pending);
       continue;
     }
-    const key = `${item.year}:${item.months.join(",")}`;
+    const key = `${councilId}|${item.year}|${item.months.join(",")}`;
     const group = ranges.get(key) ?? [];
     group.push(item);
     ranges.set(key, group);
@@ -186,21 +198,23 @@ function placeSpreadConclusions(items: readonly SpreadConclusion[]): CalendarMar
     group.sort((left, right) => left.item - right.item);
     group.forEach((item, index) => monthOf.set(item, item.months![index % item.months!.length]!));
   }
-  acrossYear.sort((left, right) => left.item - right.item);
-  spacedMonths(acrossYear.length).forEach((month, index) => monthOf.set(acrossYear[index]!, month));
+  for (const pending of acrossYear.values()) {
+    pending.sort((left, right) => left.item - right.item);
+    spacedMonths(pending.length).forEach((month, index) => monthOf.set(pending[index]!, month));
+  }
 
   const buckets = new Map<string, SpreadConclusion[]>();
   for (const item of items) {
     if (item.fixedDay) continue;
     const month = monthOf.get(item);
     if (month == null) continue;
-    const key = `${item.year}-${month}`;
+    const key = `${item.source.councilId}|${item.year}|${month}`;
     const bucket = buckets.get(key) ?? [];
     bucket.push(item);
     buckets.set(key, bucket);
   }
   for (const [key, bucket] of buckets) {
-    const [yearText, monthText] = key.split("-");
+    const [, yearText, monthText] = key.split("|");
     const year = Number(yearText);
     const month = Number(monthText);
     const lastDay = daysInMonth(year, month);

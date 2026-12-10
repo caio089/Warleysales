@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { localTime, type AgendaEvent } from "@/modules/calendar/agenda";
 import { buildCalendarReport } from "@/modules/calendar/calendar-report";
-import { calendarMarks, PLAN_YEAR } from "@/modules/calendar/plan-calendar";
+import { calendarMarks, councilSpreadsPlanDays, PLAN_YEAR } from "@/modules/calendar/plan-calendar";
 import { loadScreen } from "@/server/screen";
 import { createSessionClient } from "@/server/supabase/session-client";
 import { can } from "@/shared/lib/authz/policy";
@@ -77,7 +77,7 @@ async function Content({ searchParams }: { searchParams: Promise<Query> }) {
       id: request.id, councilId: request.councilId, title: request.title,
       estimatedValue: request.estimatedValue, notes: request.events.map((event) => event.note),
     })), PLAN_YEAR, {
-      spreadFirstDaysCouncilIds: councils.data.filter((council) => council.acronym === "CREF15").map((council) => council.id),
+      spreadFirstDaysCouncilIds: councils.data.filter((council) => councilSpreadsPlanDays(council.acronym)).map((council) => council.id),
     });
     const events: AgendaEvent[] = [];
     const monthPlans: { id: string; month: string; councilId: string; title: string; href: string; personId?: string }[] = [];

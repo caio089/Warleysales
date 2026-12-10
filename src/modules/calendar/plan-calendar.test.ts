@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarMarks, countsByMonth, monthWeeks, plannedMonthIndexes, resolveCalendarCouncil } from "./plan-calendar";
+import { calendarMarks, councilSpreadsPlanDays, countsByMonth, monthWeeks, plannedMonthIndexes, resolveCalendarCouncil } from "./plan-calendar";
 
 const note = [
   "PCA 2027, item 3.",
@@ -19,6 +19,10 @@ describe("calendário do plano", () => {
     expect(plannedMonthIndexes("2º trim")).toEqual([3, 4, 5]);
     expect(plannedMonthIndexes("1º sem")).toEqual([0, 1, 2, 3, 4, 5]);
     expect(plannedMonthIndexes("A definir")).toEqual([]);
+    expect(plannedMonthIndexes("Semestral")).toEqual([4, 10]);
+    expect(councilSpreadsPlanDays("CRQ18")).toBe(true);
+    expect(councilSpreadsPlanDays("SFAPI")).toBe(true);
+    expect(councilSpreadsPlanDays("CRCPI")).toBe(false);
   });
 
   it("marca a conclusão em 2027 e o vencimento no dia informado", () => {
@@ -80,6 +84,42 @@ describe("calendário do plano", () => {
     expect(dayOf("e")).toBe("2027-06-15");
     expect(marks.find((mark) => mark.requestId === "crc" && mark.kind === "concluir")).toMatchObject({ day: "2027-10-01", month: 9 });
     expect(marks.filter((mark) => mark.requestId === "c" && mark.kind === "concluir")).toHaveLength(1);
+  });
+
+  it("distribui cada órgão na própria fila de dias, sem misturar CREF, CRQ e São Francisco", () => {
+    const planNote = (org: string, item: number, planned: string) => [
+      `PCA 2027 ${org}, item ${item}.`,
+      "Grupo: Frota.",
+      "Prioridade Alta.",
+      `Mês previsto: ${planned}.`,
+      "Vencimento atual: —.",
+      "Forma prevista: Pregão.",
+      "Valor no plano: a estimar.",
+      "Valor estimado não gravado: o plano não trouxe valor numérico fechado.",
+      "A quantidade 1 é só o marcador desta contratação.",
+    ].join(" ");
+    const source = (id: string, councilId: string, item: number, planned: string) => ({
+      id, councilId, title: `Item ${item}`, notes: [planNote(councilId, item, planned)],
+    });
+    const marks = calendarMarks([
+      source("sf-1", "sfapi", 1, "Jan"),
+      source("sf-11", "sfapi", 11, "Jan"),
+      source("sf-aberto", "sfapi", 6, "A definir"),
+      source("crq-1", "crq18", 1, "Jan"),
+      source("crq-11", "crq18", 11, "Jan"),
+      source("crq-aberto", "crq18", 8, "A definir"),
+      source("cref-1", "cref15", 1, "01/01/2027"),
+      source("cref-11", "cref15", 11, "01/01/2027"),
+    ], 2027, { spreadFirstDaysCouncilIds: ["sfapi", "crq18", "cref15"] });
+    const dayOf = (id: string) => marks.find((mark) => mark.requestId === id && mark.kind === "concluir")?.day;
+    expect(dayOf("sf-1")).toBe("2027-01-01");
+    expect(dayOf("sf-aberto")).toBe("2027-01-02");
+    expect(dayOf("sf-11")).toBe("2027-01-03");
+    expect(dayOf("crq-1")).toBe("2027-01-01");
+    expect(dayOf("crq-aberto")).toBe("2027-01-02");
+    expect(dayOf("crq-11")).toBe("2027-01-03");
+    expect(dayOf("cref-1")).toBe("2027-01-01");
+    expect(dayOf("cref-11")).toBe("2027-01-02");
   });
 
   it("abre a grade mensal no domingo e preserva datas e períodos sem duplicar a demanda", () => {
