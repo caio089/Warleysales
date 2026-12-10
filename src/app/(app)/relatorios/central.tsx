@@ -56,11 +56,12 @@ export async function ReportCentral({ raw }: { raw: Record<string, string | stri
       </details>
       <div className="flex flex-wrap gap-2">
         <Button type="submit">Visualizar relatório</Button>
+        <button type="submit" formAction="/api/reports/detailed" formMethod="get" className={buttonVariants({ variant: "outline" })}>Exportar PDF</button>
         <Link className={buttonVariants({ variant: "outline" })} href={`/relatorios?tab=central&kind=${filter.kind}`}>Limpar filtros</Link>
       </div>
     </form>
     <Screen result={presented}>{(data) => <section className="rounded-xl border border-border bg-card p-4 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">{data.title}</h2><a href={`/api/reports/detailed?${query}`} className={buttonVariants({ variant: "outline" })}>Exportar PDF</a></div>
+      <h2 className="text-lg font-semibold">{data.title}</h2>
       <p className="text-sm text-muted-foreground">{data.filters.join(" · ") || "Sem filtros adicionais"}</p><p>{data.summary}</p>
       <div className="grid gap-3 sm:grid-cols-3">{data.indicators.map((item) => <div key={item.label} className="rounded-lg border p-3"><div className="text-xs text-muted-foreground">{item.label}</div><strong>{item.value}</strong></div>)}</div>
       <div tabIndex={0} role="region" aria-label={data.title} className="overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring"><table className="w-full min-w-[1000px] text-left text-sm"><thead><tr>{data.columns.map((column) => <th key={column} scope="col" className="whitespace-nowrap border-b bg-secondary p-3">{column}</th>)}</tr></thead><tbody>{data.rows.map((row, index) => <tr key={index}>{row.map((value, col) => <td key={col} className={`border-b p-2 align-top ${["Objeto", "Atividade", "Registro"].includes(data.columns[col] ?? "") ? "max-w-80 break-words" : "whitespace-nowrap"}`}>{value}</td>)}</tr>)}</tbody></table></div>

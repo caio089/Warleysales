@@ -11,7 +11,11 @@ export async function GET(request: Request) {
   if (session.status !== "authenticated") return Response.json({ error: "Entre novamente para gerar o relatório." }, { status: 401 });
   const services = getServices();
   if (!services) return Response.json({ error: "Relatórios indisponíveis." }, { status: 503 });
-  const filter = parseDetailedFilter(Object.fromEntries(new URL(request.url).searchParams));
+  const params = new URL(request.url).searchParams;
+  const filter = parseDetailedFilter(Object.fromEntries(params));
+  if (params.getAll("councilId").some((value) => value && value !== filter.councilId)) {
+    return Response.json({ error: "Órgão inválido." }, { status: 400 });
+  }
   const result = await buildDetailedReport(services, session.actor, filter);
   if (!result.ok) return Response.json({ error: result.message }, { status: result.code === "FORBIDDEN" ? 403 : 400 });
   const names = await loadReportNames(services, session.actor);
