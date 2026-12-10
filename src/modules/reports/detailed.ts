@@ -33,7 +33,7 @@ export interface DetailedReport {
 
 import { toFortalezaDate } from "@/shared/lib/time";
 import { councilSpreadsPlanDays } from "@/modules/calendar/plan-calendar";
-import { calendarPlanMonth, licitacoesNoMes, monthLabel, planCoverage } from "./licitacoes-month";
+import { calendarPlanMonth, licitacaoValueLabel, licitacoesNoMes, monthLabel, planCoverage } from "./licitacoes-month";
 
 const inRange = (value: Date | string | null | undefined, start?: string, end?: string) => {
   if (!value) return false;
@@ -100,46 +100,66 @@ export async function buildDetailedReport(services: Services, actor: Actor, filt
 
   if (filter.kind === "licitacoes") {
     if (!filter.month) return fail("VALIDATION", "Selecione o mês do relatório de licitações.");
-    const [requests, councils, processes] = await Promise.all([
+    const [requests, councils, processes, contracts, directory] = await Promise.all([
       services.purchases.list(actor),
       services.councils.list(actor),
       services.processes.list(actor),
+      services.contracts.list(actor),
+      services.memberships.reportDirectory(actor),
     ]);
     if (!requests.ok) return requests;
     if (!councils.ok) return councils;
     if (!processes.ok) return processes;
+    if (!contracts.ok) return contracts;
     const councilLabel = Object.fromEntries(councils.data.map((council) => [council.id, council.acronym]));
+    const councilName = Object.fromEntries(councils.data.map((council) => [council.id, council.name || council.acronym]));
+    const personName = Object.fromEntries((directory.ok ? directory.data : []).map((person) => [person.id, person.fullName]));
+    const processById = new Map(processes.data.map(({ process }) => [process.id, process]));
     const processNumber = Object.fromEntries(processes.data.map(({ process }) => [process.id, process.number]));
+    const contractedByProcess = new Map<string, number>();
+    for (const view of contracts.data) {
+      const processId = view.contract.processId;
+      if (!processId || view.terms.value == null) continue;
+      contractedByProcess.set(processId, (contractedByProcess.get(processId) ?? 0) + view.terms.value);
+    }
     const spreadFirstDaysCouncilIds = councils.data.filter((council) => councilSpreadsPlanDays(council.acronym)).map((council) => council.id);
     const planMonth = calendarPlanMonth(filter.month);
     const selected = licitacoesNoMes(
-      requests.data.map((request) => ({
-        id: request.id,
-        councilId: request.councilId,
-        title: request.title,
-        estimatedValue: request.estimatedValue,
-        processId: request.processId,
-        notes: request.events.map((event) => event.note),
-      })),
+      requests.data.map((request) => {
+        const process = request.processId ? processById.get(request.processId) : undefined;
+        const responsible = process?.responsibleId ? personName[process.responsibleId] : undefined;
+        return {
+          id: request.id,
+          councilId: request.councilId,
+          title: request.title,
+          estimatedValue: process?.estimatedValue ?? request.estimatedValue,
+          contractedValue: request.processId ? contractedByProcess.get(request.processId) ?? null : null,
+          ownerName: responsible || councilName[request.councilId] || councilLabel[request.councilId],
+          processId: request.processId,
+          notes: request.events.map((event) => event.note),
+        };
+      }),
       councilLabel,
       processNumber,
       planMonth,
       spreadFirstDaysCouncilIds,
     ).filter((item) => scoped(item.councilId));
-    const rows = selected.map((item) => [item.title, item.council, item.dayLabel, item.priority, item.planned, item.origin, item.process]);
+    const rows = selected.map((item) => [item.title, item.council, item.dayLabel, item.priority, item.planned, item.origin, item.process, item.owner, licitacaoValueLabel(item.estimatedValue, item.contractedValue)]);
     const withDay = selected.filter((item) => item.day && !item.dayLabel.includes("provisório")).length;
+    const informedValue = selected.reduce((sum, item) => sum + (item.contractedValue ?? item.estimatedValue ?? 0), 0);
     return ok(report(
       `Licitações previstas em ${monthLabel(planMonth)}`,
       [`Mês: ${monthLabel(planMonth)}`, filter.councilId ? `Órgão: ${filter.councilId}` : ""].filter(Boolean),
-      ["Licitação", "Órgão", "Dia previsto", "Prioridade", "Como o plano informou", "Origem", "Processo"],
+      ["Licitação", "Órgão", "Dia previsto", "Prioridade", "Como o plano informou", "Origem", "Processo", "Dono", "Valor"],
       rows,
       [
         { label: "Licitações no mês", value: n(rows.length) },
         { label: "Com data fechada", value: n(withDay) },
         { label: "Dia provisório ou só o mês", value: n(rows.length - withDay) },
         { label: "Prioridade alta", value: n(selected.filter((item) => item.priority === "Alta").length) },
+        { label: "Valor informado", value: money(informedValue) },
       ],
-      ["Lista as licitações que o plano manda concluir nesse mês, as mesmas do calendário. O ano é o do plano (2027), mesmo se o mês tiver sido escolhido no ano anterior. Vencimento de contrato ou ata não entra aqui. Quando o plano cita só o mês, ou uma faixa, o dia exibido é provisório."],
+      ["Lista as licitações que o plano manda concluir nesse mês, as mesmas do calendário. O dono é o responsável do processo; se ninguém foi atribuído, aparece o órgão. O valor é o do contrato quando a licitação já saiu; caso contrário, o estimado do plano. O ano é o do plano (2027), mesmo se o mês tiver sido escolhido no ano anterior. Vencimento de contrato ou ata não entra aqui. Quando o plano cita só o mês, ou uma faixa, o dia exibido é provisório."],
     ));
   }
   if (filter.kind === "processos") {

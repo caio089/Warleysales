@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { licitacoesNoMes } from "./licitacoes-month";
+import { licitacaoValueLabel, licitacoesNoMes } from "./licitacoes-month";
 
 const note = [
   "PCA 2027, item 3.",
@@ -55,5 +55,14 @@ describe("licitações previstas no mês", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.title).toBe("Assessoria jurídica");
     expect(rows[0]?.dayLabel).toContain("/01/2027");
+  });
+
+  it("mostra o responsável e troca o estimado pelo valor do contrato", () => {
+    const owned = { ...source, ownerName: "Ana Souza", estimatedValue: 1000, contractedValue: 850 };
+    const rows = licitacoesNoMes([owned], { "org-1": "CRC" }, { "proc-1": "12/2027" }, "2027-10", []);
+    expect(rows[0]?.owner).toBe("Ana Souza");
+    expect(licitacaoValueLabel(rows[0]!.estimatedValue, rows[0]!.contractedValue)).toBe("R$ 850,00");
+    expect(licitacaoValueLabel(1000, null)).toBe("R$ 1.000,00 (estimado)");
+    expect(licitacaoValueLabel(null, null)).toBe("A estimar");
   });
 });

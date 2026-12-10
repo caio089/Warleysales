@@ -43,7 +43,7 @@ export const DETAILED_REPORT_CARDS: readonly DetailedReportCardItem[] = [
   {
     kind: "licitacoes",
     title: "Licitações do mês",
-    description: "Licitações previstas no plano para o mês escolhido, com prazos e prioridades.",
+    description: "Licitações previstas no plano para o mês escolhido, com dono, valor, prazos e prioridades.",
     monthMode: "required",
   },
   {

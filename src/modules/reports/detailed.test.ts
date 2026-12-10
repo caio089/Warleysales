@@ -129,10 +129,18 @@ describe("central de relatórios detalhados", () => {
     const missing = await buildDetailedReport(services, managerOf(COUNCIL_A), { kind: "licitacoes" });
     expect(missing.ok).toBe(false);
     const result = await buildDetailedReport(scoped, managerOf(COUNCIL_A), { kind: "licitacoes", month: "2027-10" });
-    expect(result.ok && result.data.rows).toEqual([["Locação", "CRA", "01/10/2027 (provisório)", "Alta", "Out", "Demanda do PCA 2027", "7/2027"]]);
+    expect(result.ok && result.data.rows).toEqual([["Locação", "CRA", "01/10/2027 (provisório)", "Alta", "Out", "Demanda do PCA 2027", "7/2027", "CRA", "R$ 10,00 (estimado)"]]);
     expect(result.ok && result.data.indicators[0]).toEqual({ label: "Licitações no mês", value: "1" });
     const otherMonth = await buildDetailedReport(scoped, managerOf(COUNCIL_A), { kind: "licitacoes", month: "2027-11" });
     expect(otherMonth.ok && otherMonth.data.rows).toEqual([]);
+    const responsibleId = "22222222-2222-4222-8222-222222222222";
+    const awarded = { ...scoped,
+      processes: { list: async () => ok([{ process: { id: processId, number: "7/2027", councilId: COUNCIL_A, responsibleId, estimatedValue: 10 } }]) },
+      contracts: { list: async () => ok([{ contract: { processId, supplierId: crypto.randomUUID() }, terms: { value: 850 } }]) },
+      memberships: { reportDirectory: async () => ok([{ id: responsibleId, fullName: "Ana Souza", active: true, staffCategory: "staff" }]) },
+    } as unknown as Services;
+    const closed = await buildDetailedReport(awarded, managerOf(COUNCIL_A), { kind: "licitacoes", month: "2027-10" });
+    expect(closed.ok && closed.data.rows[0]?.slice(-2)).toEqual(["Ana Souza", "R$ 850,00"]);
   });
   it("consolida somente estagiários classificados no período solicitado", async () => {
     const result = await buildDetailedReport(services, managerOf(COUNCIL_A), { kind: "estagiarios", start: "2026-11-01", end: "2026-11-30" });

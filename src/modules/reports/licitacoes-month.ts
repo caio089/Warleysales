@@ -6,6 +6,10 @@ export interface LicitacaoMonthSource {
   councilId: string;
   title: string;
   estimatedValue?: number | null;
+  /** Valor do contrato, quando a licitação já foi formalizada. */
+  contractedValue?: number | null;
+  /** Responsável do processo. Sem pessoa atribuída, o nome do órgão. */
+  ownerName?: string | null;
   processId?: string | null;
   notes: readonly (string | null | undefined)[];
 }
@@ -20,6 +24,18 @@ export interface LicitacaoDoMes {
   planned: string;
   origin: string;
   process: string;
+  owner: string;
+  estimatedValue: number | null;
+  contractedValue: number | null;
+}
+
+const money = (value: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value).replace(/\u00a0/g, " ");
+
+/** Contrato fechado entra como valor de saída. Sem contrato, fica o estimado do plano. */
+export function licitacaoValueLabel(estimated: number | null, contracted: number | null): string {
+  if (contracted != null) return money(contracted);
+  if (estimated != null) return `${money(estimated)} (estimado)`;
+  return "A estimar";
 }
 
 const exactPlanDate = /^(\d{2})\/(\d{2})\/(\d{4})$/;
@@ -97,6 +113,9 @@ export function licitacoesNoMes(
         planned: mark.detail || "Não informado",
         origin: mark.origin || "Não informada",
         process: processId ? processNumber[processId] ?? "Sem número" : "Ainda sem processo",
+        owner: source?.ownerName?.trim() || "Não atribuído",
+        estimatedValue: source?.estimatedValue ?? null,
+        contractedValue: source?.contractedValue ?? null,
       };
     })
     .sort((left, right) => (left.day ?? "9999").localeCompare(right.day ?? "9999") || left.title.localeCompare(right.title, "pt-BR"));
